@@ -80,7 +80,8 @@ class _SplashScreenState extends State<SplashScreen> {
 
     try {
       final info = await PackageInfo.fromPlatform();
-      if (Fmt.compareVersions(info.version, config.settings.minAppVersion) < 0) {
+      if (Fmt.compareVersions(info.version, config.settings.minAppVersion) <
+          0) {
         if (mounted) context.go('/update');
         return;
       }
@@ -92,8 +93,11 @@ class _SplashScreenState extends State<SplashScreen> {
     appReady.value = true;
     final next = widget.next;
     const notDeepLinks = ['/splash', '/onboarding', '/maintenance', '/update'];
-    final deepLink =
-        next != null && next.startsWith('/') && !notDeepLinks.any(next.startsWith) ? next : null;
+    final deepLink = next != null &&
+            next.startsWith('/') &&
+            !notDeepLinks.any(next.startsWith)
+        ? next
+        : null;
     if (!prefs.onboardingDone) {
       context.go('/onboarding');
     } else if (deepLink != null && deepLink != '/home') {
@@ -110,51 +114,67 @@ class _SplashScreenState extends State<SplashScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: Padding(
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
             padding: const EdgeInsets.all(32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Image.asset('assets/images/logo.png', width: 230),
-                const SizedBox(height: 12),
-                Text(
-                  'Street food & hidden gems near you',
-                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 40),
-                if (_error == null) ...[
-                  const SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3)),
-                  AnimatedOpacity(
-                    opacity: _slow ? 1 : 0,
-                    duration: const Duration(milliseconds: 400),
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 20),
-                      child: Text(
-                        'Warming up the kitchen…\nThe first load can take a few seconds.',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant, height: 1.5),
-                      ),
+            child: ConstrainedBox(
+              constraints:
+                  BoxConstraints(minHeight: constraints.maxHeight - 64),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Image.asset('assets/images/logo.png', width: 230),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Street food & hidden gems near you',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600),
                     ),
-                  ),
-                ] else ...[
-                  const Icon(Icons.wifi_off_rounded, size: 40, color: AppColors.brand),
-                  const SizedBox(height: 12),
-                  Text('Can\'t reach HungryBird', style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 6),
-                  Text(
-                    _error!,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                  ),
-                  const SizedBox(height: 20),
-                  FilledButton.icon(
-                    onPressed: _bootstrap,
-                    icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('Try again'),
-                  ),
-                ],
-              ],
+                    const SizedBox(height: 40),
+                    if (_error == null) ...[
+                      const SizedBox(
+                          width: 28,
+                          height: 28,
+                          child: CircularProgressIndicator(strokeWidth: 3)),
+                      AnimatedOpacity(
+                        opacity: _slow ? 1 : 0,
+                        duration: const Duration(milliseconds: 400),
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 20),
+                          child: Text(
+                            'Warming up the kitchen…\nThe first load can take a few seconds.',
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                                height: 1.5),
+                          ),
+                        ),
+                      ),
+                    ] else ...[
+                      const Icon(Icons.wifi_off_rounded,
+                          size: 40, color: AppColors.brand),
+                      const SizedBox(height: 12),
+                      Text('Can\'t reach HungryBird',
+                          style: theme.textTheme.titleMedium),
+                      const SizedBox(height: 6),
+                      Text(
+                        _error!,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant),
+                      ),
+                      const SizedBox(height: 20),
+                      FilledButton.icon(
+                        onPressed: _bootstrap,
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: const Text('Try again'),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
           ),
         ),

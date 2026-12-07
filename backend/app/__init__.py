@@ -33,6 +33,14 @@ def client_ip():
 limiter = Limiter(key_func=client_ip)
 
 DEFAULT_WEBSITE_ORIGIN = "https://hungry-bird-gamma.vercel.app"
+# The Flutter web build is commonly served from one of these local origins during
+# development. Allowing localhost does not expose the API to another host.
+LOCAL_APP_ORIGINS = [
+    "http://localhost",
+    "http://localhost:8080",
+    "http://127.0.0.1",
+    "http://127.0.0.1:8080",
+]
 
 ERROR_CODES = {
     400: "VALIDATION", 401: "UNAUTHORIZED", 403: "FORBIDDEN", 404: "NOT_FOUND",
@@ -100,9 +108,9 @@ def allowed_origins(config):
     for raw in (config.get("FRONTEND_URL") or "", config.get("CORS_ORIGINS") or ""):
         origins += [o.strip().rstrip("/") for o in raw.split(",") if o.strip()]
     if origins:
-        return origins
+        return list(dict.fromkeys(origins + LOCAL_APP_ORIGINS))
     # Local development: any origin (no cookies are used, auth is a Bearer header).
-    return [DEFAULT_WEBSITE_ORIGIN] if config.get("IS_PRODUCTION") else "*"
+    return list(dict.fromkeys([DEFAULT_WEBSITE_ORIGIN, *LOCAL_APP_ORIGINS])) if config.get("IS_PRODUCTION") else "*"
 
 
 def create_app(config_overrides=None):
