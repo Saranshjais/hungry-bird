@@ -19,7 +19,7 @@ const kalam = Kalam({
   display: 'swap',
 });
 
-const TITLE = 'HungryBird — Discover India\'s Best Street Food';
+const TITLE = 'Street Zaika — Discover India\'s Best Street Food';
 const DESCRIPTION = 'Find hidden gems, legendary street stalls, and local favourites shared by India\'s food community.';
 
 export const metadata = {
@@ -27,18 +27,18 @@ export const metadata = {
   title: TITLE,
   description: DESCRIPTION,
   keywords: ['street food', 'indian food', 'hidden gems', 'chaat', 'food community', 'food trails'],
-  authors: [{ name: 'HungryBird Team' }],
+  authors: [{ name: 'Street Zaika Team' }],
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
     url: SITE_URL,
-    siteName: 'HungryBird',
+    siteName: 'Street Zaika',
     images: [
       {
         url: '/app-mockup.png',
         width: 1200,
         height: 630,
-        alt: 'HungryBird - Street Food Compass',
+        alt: 'Street Zaika - Street Food Compass',
       },
     ],
     locale: 'en_IN',

@@ -3,8 +3,8 @@ import ContactForm from './ContactForm';
 import ContactDetails from './ContactDetails';
 
 export const metadata = {
-  title: 'Contact Us | HungryBird',
-  description: 'Get in touch with the HungryBird team.',
+  title: 'Contact Us | Street Zaika',
+  description: 'Get in touch with the Street Zaika team.',
 };
 
 export default function ContactPage() {

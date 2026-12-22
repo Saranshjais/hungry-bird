@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../core/api_client.dart';
 import '../models/premium.dart';
 import '../models/user.dart';
-import '../services/hungry_bird_api.dart';
+import '../services/street_zaika_api.dart';
 import '../services/payment_checkout.dart';
 import 'app_config_provider.dart';
 import 'auth_provider.dart';
@@ -20,14 +20,14 @@ class PurchaseOutcome {
   final AppUser? user;
 }
 
-/// HungryBird Premium: plans, the account's pass and buying one (Android only).
+/// Street Zaika Premium: plans, the account's pass and buying one (Android only).
 ///
 /// Everything here is inert while the admin switch `premium.enabled` is off.
 class PremiumProvider extends ChangeNotifier {
   PremiumProvider(this._api, {PaymentCheckout Function()? checkout})
       : _checkoutFactory = checkout ?? RazorpayCheckout.new;
 
-  final HungryBirdApi _api;
+  final StreetZaikaApi _api;
   final PaymentCheckout Function() _checkoutFactory;
   PaymentCheckout? _checkout;
 

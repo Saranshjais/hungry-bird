@@ -1,4 +1,4 @@
-# Hungry Bird — Source Report (Jaipur)
+# Street Zaika — Source Report (Jaipur)
 
 Research date: 2026-08-13. Every URL below was actually fetched or verified in live search results during this run.
 
@@ -26,7 +26,7 @@ Research date: 2026-08-13. Every URL below was actually fetched or verified in l
 - **Document:** "List of Street Vendors — Nagar Nigam Heritage & Greater Jaipur", 494 pages, 6.87 MB, order_2020 path (≈2020 vintage; no visible date in the text layer).
 - **Parsed result:** **12,312 vendor entries** (serials 1–12,312, continuous, zero duplicates) with vendor name, father/husband name, registration/certificate number. Extracted to `jaipur_gov_street_vendor_register_INTERNAL.csv`.
 - **Limitations:** no vending locations, wards, phones, or trade/food type — so it cannot seed food-discovery listings by itself. It is a *registry seed*: registration numbers can later confirm that a field-verified food vendor is officially registered.
-- **Privacy handling:** file is marked INTERNAL. Personal names from a government register are never published on Hungry Bird (§17–18 of the brief); gender column was deliberately not parsed (column alignment in the PDF text layer is unreliable and misalignment would fabricate data).
+- **Privacy handling:** file is marked INTERNAL. Personal names from a government register are never published on Street Zaika (§17–18 of the brief); gender column was deliberately not parsed (column alignment in the PDF text layer is unreliable and misalignment would fabricate data).
 
 ### B2. Supporting official documents (same repository, direct download)
 - Street Vendors Scheme 2017 (scanned, needs OCR): https://lsg.urban.rajasthan.gov.in/content/dam/raj/udh/lsgs/lsg-jaipur/pdf/Street%20Vendors%20Scheme-2017.pdf
@@ -40,7 +40,7 @@ There is **no fully programmatic government source of current, location-bearing 
 2. File an **RTI / written request** to Nagar Nigam Jaipur (Greater & Heritage) and the LSG Department for the current survey list with vending sites — the Street Vendors Act 2014 (Sec. 3) requires ULBs to publish survey lists, and the Jaipur Town Vending Committee demonstrably meets (notice dated 29.02.2024 on jaipurmc.org).
 3. data.gov.in aggregates can be pulled with a free API key for district-level context.
 
-## C. Most trustworthy sources (ranked for Hungry Bird's purposes)
+## C. Most trustworthy sources (ranked for Street Zaika's purposes)
 1. **Official business websites** — best for identity/contact of established vendors (but only ~5 of 23 sampled vendors have one; true street stalls almost never do).
 2. **LSG document repository** — authoritative registration data, but stale (≈2020) and location-less.
 3. **National press (Outlook Traveller, The Better India)** — reliable for existence, location, signature dish.

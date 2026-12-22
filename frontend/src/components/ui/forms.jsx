@@ -16,7 +16,7 @@ export function AuthLayout({ title, subtitle, children, below }) {
       <div className="sm:mx-auto sm:w-full sm:max-w-md z-10 px-4 sm:px-0">
         <Link href="/" className="flex justify-center mb-6">
           <span className="text-4xl font-extrabold text-stone-900 tracking-tight">
-            Hungry<span className="text-brand-500">Bird</span>
+            Street<span className="text-brand-500">Zaika</span>
           </span>
         </Link>
         <h1 className="text-center text-3xl font-extrabold text-stone-900 mb-2 leading-tight">{title}</h1>

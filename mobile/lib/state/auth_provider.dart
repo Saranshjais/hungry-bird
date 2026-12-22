@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/api_client.dart';
 import '../models/user.dart';
-import '../services/hungry_bird_api.dart';
+import '../services/street_zaika_api.dart';
 import '../services/local_store.dart';
 
 enum AuthStatus { unknown, guest, authenticated }
@@ -16,7 +16,7 @@ class AuthProvider extends ChangeNotifier {
     };
   }
 
-  final HungryBirdApi _api;
+  final StreetZaikaApi _api;
   final LocalStore _store;
 
   static const _kUser = 'cache_user';

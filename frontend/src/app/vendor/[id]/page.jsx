@@ -8,8 +8,8 @@ export async function generateMetadata({ params }) {
   const v = data && (data.vendor || (data.id ? data : null));
   if (!v) {
     return {
-      title: 'Vendor | HungryBird',
-      description: 'Discover hidden street food gems near you on HungryBird.',
+      title: 'Vendor | Street Zaika',
+      description: 'Discover hidden street food gems near you on Street Zaika.',
     };
   }
 
@@ -18,19 +18,19 @@ export async function generateMetadata({ params }) {
   const cuisine = v.cuisine_type || v.food_category || null;
 
   if (v.locked) {
-    const title = `Premium hidden gem${cuisine ? ` · ${cuisine}` : ''} in ${where} | HungryBird`;
+    const title = `Premium hidden gem${cuisine ? ` · ${cuisine}` : ''} in ${where} | Street Zaika`;
     return {
       title,
-      description: `A HungryBird Premium pick${cuisine ? ` for ${cuisine}` : ''} in ${where}. Unlock it with HungryBird Premium.`,
+      description: `A Street Zaika Premium pick${cuisine ? ` for ${cuisine}` : ''} in ${where}. Unlock it with Street Zaika Premium.`,
       robots: { index: false, follow: true },
     };
   }
 
-  const title = `${v.name}${cuisine ? ` — ${cuisine}` : ''}${cityName ? ` in ${cityName}` : ''} | HungryBird`;
+  const title = `${v.name}${cuisine ? ` — ${cuisine}` : ''}${cityName ? ` in ${cityName}` : ''} | Street Zaika`;
   const rating = vendorRating(v);
   const description = v.description
     ? String(v.description).slice(0, 155)
-    : `${v.name}${cuisine ? `, ${cuisine}` : ''} in ${where} on HungryBird${rating ? ` — rated ${rating.toFixed(1)} by the community` : ''}.`;
+    : `${v.name}${cuisine ? `, ${cuisine}` : ''} in ${where} on Street Zaika${rating ? ` — rated ${rating.toFixed(1)} by the community` : ''}.`;
   const image = vendorImage(v) || '/vendor-placeholder.png';
   const canonical = `/vendor/${v.id}`;
 

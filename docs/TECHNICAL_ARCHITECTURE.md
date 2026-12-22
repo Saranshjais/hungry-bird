@@ -1,8 +1,8 @@
-# HungryBird Technical Architecture
+# Street Zaika Technical Architecture
 
 ## 1. System overview
 
-HungryBird is a multi-client street-food discovery platform. The repository is a monorepo containing one shared HTTP API, two user-facing client implementations, an administration console, seed/import tooling, and product documentation.
+Street Zaika is a multi-client street-food discovery platform. The repository is a monorepo containing one shared HTTP API, two user-facing client implementations, an administration console, seed/import tooling, and product documentation.
 
 ```mermaid
 flowchart LR
@@ -138,7 +138,7 @@ Flutter app
     go_router navigation
       screens and views
         providers/state (Provider)
-          services/hungry_bird_api.dart
+          services/street_zaika_api.dart
             core/api_client.dart
               Flask API
 ```

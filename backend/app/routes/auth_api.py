@@ -20,7 +20,7 @@ from app.serializers import serialize_vendor
 auth_api = Blueprint("auth_api", __name__)
 
 # check_password_hash() against this when the account doesn't exist, so timing doesn't reveal it.
-_DUMMY_HASH = generate_password_hash("hungrybird-timing-equaliser")
+_DUMMY_HASH = generate_password_hash("streetzaika-timing-equaliser")
 
 
 def _login_key():

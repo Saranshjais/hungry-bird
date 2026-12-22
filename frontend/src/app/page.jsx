@@ -316,7 +316,7 @@ export default function HomePage() {
               <span className="gradient-text">Legendary</span> Specialties
             </h2>
             <p className="text-stone-500 text-sm max-w-md mx-auto mb-8">
-              {homeCity ? `Top-rated stalls in ${homeCity.name}, rated by the HungryBird community.` : 'Top-rated stalls, rated by the HungryBird community.'}
+              {homeCity ? `Top-rated stalls in ${homeCity.name}, rated by the Street Zaika community.` : 'Top-rated stalls, rated by the Street Zaika community.'}
             </p>
 
             {/* Filter Buttons (admin-managed categories) */}

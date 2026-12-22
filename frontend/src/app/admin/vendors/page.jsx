@@ -186,7 +186,7 @@ export default function AdminVendors() {
   const recalculate = async (vendor) => {
     const ok = await confirm({
       title: "Recalculate rating from real reviews?",
-      message: `"${vendor.name}" currently shows ${vendor.avg_rating != null ? `★ ${Number(vendor.avg_rating).toFixed(1)} from ${vendor.total_ratings || 0} ratings` : "no rating"}.\n\nThe rating is recomputed from the reviews people actually wrote on HungryBird. Imported or seeded numbers are discarded - with no reviews, the vendor shows no rating at all.`,
+      message: `"${vendor.name}" currently shows ${vendor.avg_rating != null ? `★ ${Number(vendor.avg_rating).toFixed(1)} from ${vendor.total_ratings || 0} ratings` : "no rating"}.\n\nThe rating is recomputed from the reviews people actually wrote on Street Zaika. Imported or seeded numbers are discarded - with no reviews, the vendor shows no rating at all.`,
       confirmLabel: "Recalculate",
     });
     if (!ok) return null;
@@ -253,13 +253,13 @@ export default function AdminVendors() {
 
   const downloadTemplate = () => {
     const csv = `${TEMPLATE_HEADERS.join(",")}\r\n`;
-    saveBlob(new Blob([`﻿${csv}`], { type: "text/csv;charset=utf-8" }), "hungrybird-vendor-template.csv");
+    saveBlob(new Blob([`﻿${csv}`], { type: "text/csv;charset=utf-8" }), "streetzaika-vendor-template.csv");
   };
 
   const exportCsv = async () => {
     setExporting(true);
     try {
-      await downloadFile("/vendors/export", `hungrybird-vendors-${new Date().toISOString().slice(0, 10)}.csv`);
+      await downloadFile("/vendors/export", `streetzaika-vendors-${new Date().toISOString().slice(0, 10)}.csv`);
       toast.success("Export downloaded");
     } catch (err) {
       toast.error(err.message);
@@ -653,7 +653,7 @@ export default function AdminVendors() {
                 <span className="inline-flex items-center gap-1 font-semibold">
                   <BadgeCheck size={14} className="text-sky-700" /> Verified by our team
                 </span>
-                <span className="block text-xs text-neutral-500 font-normal">Shows the public &ldquo;Verified&rdquo; badge. Only tick it after someone from HungryBird has checked the place.</span>
+                <span className="block text-xs text-neutral-500 font-normal">Shows the public &ldquo;Verified&rdquo; badge. Only tick it after someone from Street Zaika has checked the place.</span>
               </span>
             </label>
             {form.id && (

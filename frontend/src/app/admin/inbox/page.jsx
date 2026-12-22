@@ -106,7 +106,7 @@ export default function AdminInbox() {
     { value: "resolved", label: "Resolved", count: counts.resolved || 0 },
   ];
 
-  const replyHref = (m) => `mailto:${m.email}?subject=${encodeURIComponent(`Re: ${m.subject || "Your message to HungryBird"}`)}&body=${encodeURIComponent(`\n\n---\nOn ${formatDateTime(m.created_at)}, ${m.name} wrote:\n> ${(m.message || "").slice(0, 1200).split("\n").join("\n> ")}`)}`;
+  const replyHref = (m) => `mailto:${m.email}?subject=${encodeURIComponent(`Re: ${m.subject || "Your message to Street Zaika"}`)}&body=${encodeURIComponent(`\n\n---\nOn ${formatDateTime(m.created_at)}, ${m.name} wrote:\n> ${(m.message || "").slice(0, 1200).split("\n").join("\n> ")}`)}`;
 
   return (
     <div>

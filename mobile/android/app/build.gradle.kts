@@ -15,7 +15,7 @@ plugins {
 }
 
 android {
-    namespace = "com.hungrybird.hungry_bird_app"
+    namespace = "com.streetzaika.street_zaika_app"
     compileSdk = flutter.compileSdkVersion
     // Use the complete NDK installed by Android Studio on this machine.
     ndkVersion = "27.2.12479018"
@@ -26,7 +26,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.hungrybird.hungry_bird_app"
+        applicationId = "com.streetzaika.street_zaika_app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

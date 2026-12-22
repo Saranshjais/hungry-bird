@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'app.dart';
 import 'core/api_client.dart';
-import 'services/hungry_bird_api.dart';
+import 'services/street_zaika_api.dart';
 import 'services/local_store.dart';
 
 Future<void> main() async {
@@ -11,7 +11,7 @@ Future<void> main() async {
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
   final store = await LocalStore.create();
-  final api = HungryBirdApi(ApiClient());
+  final api = StreetZaikaApi(ApiClient());
 
-  runApp(HungryBirdApp(store: store, api: api));
+  runApp(StreetZaikaApp(store: store, api: api));
 }

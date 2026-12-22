@@ -3,7 +3,7 @@
 Unlike seed_jaipur_data.py, this importer never drops existing tables or rows.
 
 Only real values are stored: Google Maps star ratings / review counts are NOT copied (vendor
-ratings come only from HungryBird reviews), and missing hours, area, photo or description stay
+ratings come only from Street Zaika reviews), and missing hours, area, photo or description stay
 empty instead of getting a placeholder.
 """
 

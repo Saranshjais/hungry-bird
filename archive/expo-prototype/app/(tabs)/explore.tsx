@@ -115,7 +115,7 @@ export default function ExploreScreen() {
             </View>
           </View>
           <Image 
-            source={{ uri: 'https://ui-avatars.com/api/?name=Hungry+Bird&background=f97316&color=fff' }} 
+            source={{ uri: 'https://ui-avatars.com/api/?name=Street+Zaika&background=f97316&color=fff' }} 
             className="w-11 h-11 rounded-full border-2 border-white dark:border-stone-800 shadow-sm"
           />
         </View>

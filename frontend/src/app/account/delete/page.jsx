@@ -19,7 +19,7 @@ const DELETED = [
 ];
 
 const KEPT = [
-  'Reviews, ratings and stall suggestions you posted stay on HungryBird, but are no longer linked to your account. If you want them removed too, contact us before deleting.',
+  'Reviews, ratings and stall suggestions you posted stay on Street Zaika, but are no longer linked to your account. If you want them removed too, contact us before deleting.',
   'Payment records, where the law requires us to keep them (for example tax records).',
 ];
 
@@ -30,7 +30,7 @@ function DeletedNotice() {
         <CheckCircle2 size={32} className="text-emerald-500" />
       </div>
       <h2 className="text-xl font-extrabold text-stone-900 mb-2">Your account has been deleted</h2>
-      <p className="text-sm text-stone-500 mb-6">Thanks for being part of HungryBird. You can still browse the site without an account.</p>
+      <p className="text-sm text-stone-500 mb-6">Thanks for being part of Street Zaika. You can still browse the site without an account.</p>
       <Link href="/" className="btn-primary">Back to home</Link>
     </div>
   );
@@ -100,10 +100,10 @@ export default function DeleteAccountPage() {
   return (
     <div className="min-h-screen bg-[#fdfbf9] pt-24 sm:pt-28 pb-16">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-stone-900 leading-tight mb-3">Delete your HungryBird account</h1>
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-stone-900 leading-tight mb-3">Delete your Street Zaika account</h1>
         <p className="text-stone-600 mb-8">
-          You can permanently delete your HungryBird account and the personal data linked to it at any time. This
-          applies to accounts created on the website and in the HungryBird app.
+          You can permanently delete your Street Zaika account and the personal data linked to it at any time. This
+          applies to accounts created on the website and in the Street Zaika app.
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
@@ -154,7 +154,7 @@ export default function DeleteAccountPage() {
               {supportEmail && (
                 <p className="text-sm text-stone-500 m-0 flex flex-wrap items-center gap-1">
                   <Mail size={14} className="text-stone-400" /> Can't log in at all? Email{' '}
-                  <a href={`mailto:${supportEmail}?subject=${encodeURIComponent('Delete my HungryBird account')}`} className="font-bold text-brand-600 break-all">
+                  <a href={`mailto:${supportEmail}?subject=${encodeURIComponent('Delete my Street Zaika account')}`} className="font-bold text-brand-600 break-all">
                     {supportEmail}
                   </a>{' '}
                   from the address on your account.

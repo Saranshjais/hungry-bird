@@ -85,7 +85,7 @@ export default function AdminDashboard() {
 
   return (
     <div>
-      <PageHeader title="Dashboard" subtitle={`Welcome back${admin?.name ? `, ${admin.name}` : ""}. Here is what is happening on HungryBird.`}>
+      <PageHeader title="Dashboard" subtitle={`Welcome back${admin?.name ? `, ${admin.name}` : ""}. Here is what is happening on Street Zaika.`}>
         <span
           className={`inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full border ${
             connected ? "bg-emerald-50 text-emerald-700 border-emerald-200" : error ? "bg-rose-50 text-rose-700 border-rose-200" : "bg-neutral-50 text-neutral-500 border-neutral-200"

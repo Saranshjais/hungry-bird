@@ -1,6 +1,6 @@
 # RTI Application — Nagar Nigam Jaipur (Greater)
 
-> DRAFT prepared 2026-08-13 for Hungry Bird. Fill the bracketed fields, attach the
+> DRAFT prepared 2026-08-13 for Street Zaika. Fill the bracketed fields, attach the
 > ₹10 application fee, and file (see HOW_TO_FILE.md). Hindi translation optional —
 > RTI applications in Rajasthan are accepted in Hindi or English.
 

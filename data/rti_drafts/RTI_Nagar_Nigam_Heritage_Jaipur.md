@@ -1,9 +1,9 @@
 # RTI Application — Nagar Nigam Jaipur (Heritage)
 
-> DRAFT prepared 2026-08-13 for Hungry Bird. Identical scope to the Greater
+> DRAFT prepared 2026-08-13 for Street Zaika. Identical scope to the Greater
 > application; the walled-city bazaars (Johari, Tripolia, Kishanpole, Chandpole,
 > Bapu Bazaar, Ramganj) fall under Heritage, so this application matters most for
-> Hungry Bird's core street-food geography.
+> Street Zaika's core street-food geography.
 
 ---
 

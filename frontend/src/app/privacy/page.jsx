@@ -3,7 +3,7 @@ import SupportEmail from '../../components/SupportEmail';
 import { LEGAL_LAST_UPDATED } from '../../lib/site';
 
 export const metadata = {
-  title: 'Privacy Policy | HungryBird',
+  title: 'Privacy Policy | Street Zaika',
   alternates: { canonical: '/privacy' },
 };
 
@@ -51,7 +51,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-xl font-bold text-stone-900 mb-3">4. Payments</h2>
             <p>
-              If you buy HungryBird Premium, the payment is processed by Razorpay. We receive the payment status, amount and
+              If you buy Street Zaika Premium, the payment is processed by Razorpay. We receive the payment status, amount and
               Razorpay&apos;s order and payment IDs so we can activate your pass. We never see or store your UPI PIN, card or bank
               details.
             </p>
@@ -61,7 +61,7 @@ export default function PrivacyPage() {
             <h2 className="text-xl font-bold text-stone-900 mb-3">5. Data Sharing</h2>
             <p>
               We do not sell, trade, or rent your personal identification information to others. We share data only with the
-              service providers we need to run HungryBird (for example hosting, email delivery and payment processing), and only
+              service providers we need to run Street Zaika (for example hosting, email delivery and payment processing), and only
               for that purpose.
             </p>
           </section>

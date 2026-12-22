@@ -21,7 +21,7 @@ function Unavailable() {
     <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-stone-50 px-4 pt-24 pb-16 text-center">
       <Crown size={40} className="text-stone-300" />
       <h1 className="text-2xl font-extrabold text-stone-900 leading-tight">This page isn't available</h1>
-      <p className="text-stone-500 text-sm max-w-sm">Everything on HungryBird is free to explore right now.</p>
+      <p className="text-stone-500 text-sm max-w-sm">Everything on Street Zaika is free to explore right now.</p>
       <Link href="/" className="btn-primary">Back to home</Link>
     </div>
   );
@@ -176,9 +176,9 @@ function PremiumContent() {
       order_id: order.order_id,
       amount: order.amount_paise,
       currency: order.currency || 'INR',
-      name: order.name || 'HungryBird',
+      name: order.name || 'Street Zaika',
       description: order.description || plan.name,
-      image: `${window.location.origin}/logo.png`,
+      image: `${window.location.origin}/icon.png`,
       prefill: order.prefill || {},
       method: order.method,
       theme: { color: BRAND_COLOR },
@@ -209,7 +209,7 @@ function PremiumContent() {
       <div className="max-w-5xl mx-auto relative z-10">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <span className="eyebrow mb-4 inline-flex">
-            <Crown size={12} /> HungryBird Premium
+            <Crown size={12} /> Street Zaika Premium
           </span>
           <h1 className="text-[clamp(2.25rem,9vw,3.5rem)] font-extrabold text-stone-900 leading-[1.05] mb-4">
             Unlock every <span className="gradient-text">hidden gem</span>

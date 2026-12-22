@@ -291,14 +291,14 @@ def test_app_settings_validation_and_service_flags(client, app, tokens):
     assert client.put("/api/admin/app-settings", json={"instagram_url": "not a link"}, headers=h).status_code == 400
     ok = client.put("/api/admin/app-settings", headers=h, json={"settings": {
         "premium_enabled": True, "payment_methods": ["upi"], "premium_benefits": ["All hidden gems", " ", "Trails"],
-        "support_phone": "+91 98765 43210", "instagram_url": "https://instagram.com/hungrybird",
+        "support_phone": "+91 98765 43210", "instagram_url": "https://instagram.com/streetzaika",
         "payments_available": True,  # read-only: ignored
     }}).get_json()
     assert ok["settings"]["premium_benefits"] == ["All hidden gems", "Trails"]
     assert ok["payments_available"] is False
     config = client.get("/api/app/config").get_json()
     assert config["premium"]["enabled"] is True and config["support_phone"] == "+91 98765 43210"
-    assert config["instagram_url"] == "https://instagram.com/hungrybird"
+    assert config["instagram_url"] == "https://instagram.com/streetzaika"
 
 
 def test_notification_is_stored_even_without_push(client, app, tokens):

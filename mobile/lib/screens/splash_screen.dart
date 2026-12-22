@@ -140,7 +140,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 ] else ...[
                   const Icon(Icons.wifi_off_rounded, size: 40, color: AppColors.brand),
                   const SizedBox(height: 12),
-                  Text('Can\'t reach HungryBird', style: theme.textTheme.titleMedium),
+                  Text('Can\'t reach Street Zaika', style: theme.textTheme.titleMedium),
                   const SizedBox(height: 6),
                   Text(
                     _error!,

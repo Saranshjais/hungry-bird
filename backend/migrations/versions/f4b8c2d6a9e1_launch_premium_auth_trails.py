@@ -59,8 +59,8 @@ CATEGORY_KEYWORDS = {
 
 # Example passes only: premium stays switched off until the owner sets real prices and enables it.
 DEFAULT_PLANS = [
-    ('Monthly pass', '30 days of HungryBird Premium.', 4900, 30, 0),
-    ('Yearly pass', '365 days of HungryBird Premium.', 39900, 365, 1),
+    ('Monthly pass', '30 days of Street Zaika Premium.', 4900, 30, 0),
+    ('Yearly pass', '365 days of Street Zaika Premium.', 39900, 365, 1),
 ]
 
 # Content that used to be hard-coded in GET /api/trails.
@@ -135,7 +135,7 @@ def upgrade():
         ('premium_until', sa.Column('premium_until', sa.DateTime(), nullable=True)),
     ])
 
-    # --- vendors: premium content + "checked by the HungryBird team" ---
+    # --- vendors: premium content + "checked by the Street Zaika team" ---
     added = _add_missing_columns(inspector, 'vendors', [
         ('is_premium', sa.Column('is_premium', sa.Boolean(), nullable=False, server_default=sa.false())),
         ('team_verified', sa.Column('team_verified', sa.Boolean(), nullable=False, server_default=sa.false())),

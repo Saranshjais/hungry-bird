@@ -1,6 +1,6 @@
 export const metadata = {
-  title: 'Community reviews | HungryBird',
-  description: 'What people say about street food stalls on HungryBird, and about HungryBird itself.',
+  title: 'Community reviews | Street Zaika',
+  description: 'What people say about street food stalls on Street Zaika, and about Street Zaika itself.',
   alternates: { canonical: '/reviews' },
 };
 

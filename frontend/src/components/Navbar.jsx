@@ -159,7 +159,7 @@ export default function Navbar() {
           <div className="flex items-center gap-6 lg:gap-10 min-w-0">
             {/* Logo */}
             <Link href="/" className="flex items-center outline-none z-10 group flex-shrink-0">
-              <img src="/logo.png" alt="HungryBird Logo" className="h-12 sm:h-16 w-auto object-contain drop-shadow-md transition-transform group-hover:scale-105" />
+              <img src="/logo.png" alt="Street Zaika Logo" className="h-9 sm:h-11 w-auto object-contain drop-shadow-md transition-transform group-hover:scale-105" />
             </Link>
 
             {/* Desktop Navigation Links */}

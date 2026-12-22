@@ -184,7 +184,7 @@ function RatingSummary({ onShowReviews }) {
   const recalculate = async (r) => {
     const ok = await confirm({
       title: `Recalculate ${r.name}'s rating?`,
-      message: "The rating is recomputed from reviews written on HungryBird. Imported or seeded numbers are discarded; with no reviews the vendor shows no rating.",
+      message: "The rating is recomputed from reviews written on Street Zaika. Imported or seeded numbers are discarded; with no reviews the vendor shows no rating.",
       confirmLabel: "Recalculate",
     });
     if (!ok) return;
@@ -232,7 +232,7 @@ function RatingSummary({ onShowReviews }) {
       </div>
       <div className="admin-note info">
         <Info size={16} className="shrink-0 mt-0.5" />
-        <span>Some imported or seeded vendors carry ratings that didn&apos;t come from HungryBird reviews. {canFixRatings ? "Use Recalculate to reset a vendor to its real community rating." : "Someone who manages vendors can recalculate them from real reviews."}</span>
+        <span>Some imported or seeded vendors carry ratings that didn&apos;t come from Street Zaika reviews. {canFixRatings ? "Use Recalculate to reset a vendor to its real community rating." : "Someone who manages vendors can recalculate them from real reviews."}</span>
       </div>
       <ErrorBanner message={error} onRetry={load} />
       {loading ? (

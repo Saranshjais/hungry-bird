@@ -1,5 +1,5 @@
 export const metadata = {
-  title: 'Forgot password | HungryBird',
+  title: 'Forgot password | Street Zaika',
   robots: { index: false },
 };
 

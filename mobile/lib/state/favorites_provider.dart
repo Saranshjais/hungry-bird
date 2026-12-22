@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/api_client.dart';
 import '../models/vendor.dart';
-import '../services/hungry_bird_api.dart';
+import '../services/street_zaika_api.dart';
 import '../services/local_store.dart';
 import 'auth_provider.dart';
 
@@ -13,7 +13,7 @@ class FavoritesProvider extends ChangeNotifier {
     _loadGuest();
   }
 
-  final HungryBirdApi _api;
+  final StreetZaikaApi _api;
   final LocalStore _store;
 
   static const _kGuest = 'guest_favorites';

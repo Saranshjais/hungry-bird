@@ -10,7 +10,7 @@ import '../../state/premium_provider.dart';
 import '../../widgets/common.dart';
 import 'paywall.dart';
 
-/// HungryBird Premium: the account's pass, its history and — on Android only — the passes on sale.
+/// Street Zaika Premium: the account's pass, its history and — on Android only — the passes on sale.
 ///
 /// iOS never shows prices, plans or a buy button (App Store rule 3.1.1); it only reports status.
 class PremiumScreen extends StatefulWidget {
@@ -60,11 +60,11 @@ class _PremiumScreenState extends State<PremiumScreen> with WidgetsBindingObserv
 
     if (!premium.enabled) {
       return Scaffold(
-        appBar: AppBar(title: const Text('HungryBird Premium')),
+        appBar: AppBar(title: const Text('Street Zaika Premium')),
         body: const EmptyState(
           icon: Icons.workspace_premium_outlined,
           title: 'Premium isn\'t available right now',
-          message: 'Every stall and food trail on HungryBird is open to everyone at the moment.',
+          message: 'Every stall and food trail on Street Zaika is open to everyone at the moment.',
         ),
       );
     }
@@ -75,7 +75,7 @@ class _PremiumScreenState extends State<PremiumScreen> with WidgetsBindingObserv
     final active = premium.isPremium;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('HungryBird Premium')),
+      appBar: AppBar(title: const Text('Street Zaika Premium')),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: ListView(
@@ -201,7 +201,7 @@ class _Hero extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('HungryBird Premium', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
+                Text('Street Zaika Premium', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
                 SizedBox(height: 4),
                 Text(
                   'Every hidden gem and food trail, unlocked.',

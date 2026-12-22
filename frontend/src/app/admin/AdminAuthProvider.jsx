@@ -191,7 +191,7 @@ function AdminShell({ children }) {
             <Menu size={20} />
           </button>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="HungryBird" />
+          <img src="/logo.png" alt="Street Zaika" />
           {totalAlerts > 0 && (
             <span className="admin-nav-badge admin-topbar-badge" title="Items waiting for review">
               {totalAlerts}
@@ -204,7 +204,7 @@ function AdminShell({ children }) {
         <aside className={`admin-sidebar ${menuOpen ? "open" : ""}`}>
           <div className="admin-sidebar-header">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.png" alt="HungryBird Logo" />
+            <img src="/logo.png" alt="Street Zaika Logo" />
             <button type="button" className="admin-btn admin-btn-ghost admin-icon-btn admin-sidebar-close" onClick={() => setMenuOpen(false)} aria-label="Close menu">
               <X size={18} />
             </button>

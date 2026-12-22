@@ -2,9 +2,9 @@
 // the paywall and trail sheets, a completed purchase and the optional update prompt.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hungry_bird_app/screens/home/home_widgets.dart';
-import 'package:hungry_bird_app/screens/premium/paywall.dart';
-import 'package:hungry_bird_app/screens/premium/premium_screen.dart';
+import 'package:street_zaika_app/screens/home/home_widgets.dart';
+import 'package:street_zaika_app/screens/premium/paywall.dart';
+import 'package:street_zaika_app/screens/premium/premium_screen.dart';
 
 import 'fixtures.dart';
 import 'harness.dart';

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { LEGAL_LAST_UPDATED } from '../../lib/site';
 
 export const metadata = {
-  title: 'Terms of Service | HungryBird',
+  title: 'Terms of Service | Street Zaika',
   alternates: { canonical: '/terms' },
 };
 
@@ -17,7 +17,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-bold text-stone-900 mb-3">1. Acceptance of Terms</h2>
             <p>
-              By accessing and using HungryBird, you accept and agree to be bound by the terms and provision of this agreement. 
+              By accessing and using Street Zaika, you accept and agree to be bound by the terms and provision of this agreement. 
               In addition, when using these particular services, you shall be subject to any posted guidelines or rules applicable to such services.
             </p>
           </section>
@@ -25,7 +25,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-bold text-stone-900 mb-3">2. User Submissions</h2>
             <p>
-              By submitting a street food vendor to HungryBird, you grant us the right to use, modify, publicly perform, publicly display, 
+              By submitting a street food vendor to Street Zaika, you grant us the right to use, modify, publicly perform, publicly display, 
               reproduce, and distribute such content on and through the Service. You agree that the information you provide is accurate 
               to the best of your knowledge and does not infringe upon any third-party rights.
             </p>
@@ -43,16 +43,16 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-bold text-stone-900 mb-3">4. Premium Passes</h2>
             <p>
-              When offered, HungryBird Premium is sold as a one-time pass for the number of days shown before you pay. Payments are
+              When offered, Street Zaika Premium is sold as a one-time pass for the number of days shown before you pay. Payments are
               processed by Razorpay. A pass does not renew automatically; buying another pass adds its days to your current Premium
-              period. Premium is linked to your HungryBird account and ends if the account is deleted.
+              period. Premium is linked to your Street Zaika account and ends if the account is deleted.
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-bold text-stone-900 mb-3">5. Disclaimer of Warranties</h2>
             <p>
-              HungryBird is provided on an "as is" and "as available" basis. We do not guarantee the accuracy, completeness, or usefulness 
+              Street Zaika is provided on an "as is" and "as available" basis. We do not guarantee the accuracy, completeness, or usefulness 
               of any information on the site. We are not responsible for the food quality, hygiene, or business practices of any vendor 
               listed on our platform.
             </p>
@@ -61,7 +61,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-bold text-stone-900 mb-3">6. Limitation of Liability</h2>
             <p>
-              HungryBird shall not be liable for any indirect, incidental, special, consequential or punitive damages, including without limitation, 
+              Street Zaika shall not be liable for any indirect, incidental, special, consequential or punitive damages, including without limitation, 
               loss of profits, data, use, goodwill, or other intangible losses, resulting from your access to or use of or inability to access 
               or use the Service.
             </p>

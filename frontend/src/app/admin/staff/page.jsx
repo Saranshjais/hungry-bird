@@ -370,7 +370,7 @@ export default function AdminStaff() {
               <input className="admin-input" required maxLength={100} value={creating.name} onChange={(e) => setCreating({ ...creating, name: e.target.value })} placeholder="e.g. Neha Sharma" />
             </Field>
             <Field label="Email" required hint="Can be used to log in">
-              <input className="admin-input" type="email" required maxLength={150} value={creating.email} onChange={(e) => setCreating({ ...creating, email: e.target.value })} placeholder="name@hungrybird.in" />
+              <input className="admin-input" type="email" required maxLength={150} value={creating.email} onChange={(e) => setCreating({ ...creating, email: e.target.value })} placeholder="name@streetzaika.in" />
             </Field>
             <Field label="Username (optional)">
               <input className="admin-input" maxLength={80} value={creating.username} onChange={(e) => setCreating({ ...creating, username: e.target.value.replace(/\s/g, "") })} placeholder="e.g. neha" />

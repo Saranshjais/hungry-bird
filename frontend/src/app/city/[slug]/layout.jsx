@@ -17,9 +17,9 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const city = (await activeCities()).find((c) => c.slug === slug);
-  if (!city) return { title: 'City | HungryBird' };
-  const title = `Best street food in ${city.name} — hidden gems & local favourites | HungryBird`;
-  const description = city.description || `Discover street food stalls, hidden gems and food trails in ${city.name}, shared by the HungryBird community.`;
+  if (!city) return { title: 'City | Street Zaika' };
+  const title = `Best street food in ${city.name} — hidden gems & local favourites | Street Zaika`;
+  const description = city.description || `Discover street food stalls, hidden gems and food trails in ${city.name}, shared by the Street Zaika community.`;
   const image = cityImage(city);
   return {
     title,

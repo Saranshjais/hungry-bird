@@ -17,13 +17,13 @@ function MaintenanceScreen({ message, supportEmail }) {
   return (
     <main className="min-h-screen min-h-dvh bg-[#FDF8EE] flex items-center justify-center px-4 py-16">
       <div className="max-w-md w-full text-center">
-        <img src="/logo.png" alt="HungryBird" className="h-24 w-auto mx-auto mb-6 object-contain" />
+        <img src="/logo.png" alt="Street Zaika" className="h-12 w-auto mx-auto mb-6 object-contain" />
         <div className="w-14 h-14 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center mx-auto mb-5">
           <Wrench size={26} />
         </div>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-stone-900 leading-tight mb-3">We'll be right back</h1>
         <p className="text-stone-600 font-medium mb-8 break-words">
-          {message || 'HungryBird is down for scheduled maintenance. Please check back shortly.'}
+          {message || 'Street Zaika is down for scheduled maintenance. Please check back shortly.'}
         </p>
         {supportEmail && (
           <a href={`mailto:${supportEmail}`} className="inline-flex items-center gap-2 text-sm font-bold text-brand-600 hover:text-brand-700 break-all">

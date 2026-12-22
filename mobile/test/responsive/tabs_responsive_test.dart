@@ -4,9 +4,9 @@
 // See harness.dart for the optional results/screenshot outputs.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hungry_bird_app/screens/home/home_screen.dart';
-import 'package:hungry_bird_app/screens/home/home_widgets.dart';
-import 'package:hungry_bird_app/widgets/city_picker.dart';
+import 'package:street_zaika_app/screens/home/home_screen.dart';
+import 'package:street_zaika_app/screens/home/home_widgets.dart';
+import 'package:street_zaika_app/widgets/city_picker.dart';
 
 import 'fixtures.dart';
 import 'harness.dart';

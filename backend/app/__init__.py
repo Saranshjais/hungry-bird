@@ -179,7 +179,7 @@ def create_app(config_overrides=None):
     @app.route("/")
     def index():
         return {
-            "message": "HungryBird API is running!",
+            "message": "Street Zaika API is running!",
             "version": "1.1.0",
             "endpoints": {
                 "cities": "/api/cities",

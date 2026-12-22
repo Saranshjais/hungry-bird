@@ -42,7 +42,7 @@ BASE_CONFIG = {
     "RATELIMIT_ENABLED": False,
     "CACHE_TYPE": "NullCache",
     "SMTP_HOST": "smtp.example.test",
-    "SMTP_FROM": "HungryBird <no-reply@example.test>",
+    "SMTP_FROM": "Street Zaika <no-reply@example.test>",
     "RAZORPAY_KEY_ID": "",
     "RAZORPAY_KEY_SECRET": "",
     "RAZORPAY_WEBHOOK_SECRET": "",

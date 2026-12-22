@@ -21,7 +21,7 @@ class AppConfig {
   );
 
   static const String mapTileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-  static const String mapUserAgentPackage = 'com.hungrybird.hungry_bird_app';
+  static const String mapUserAgentPackage = 'com.streetzaika.street_zaika_app';
 
   /// Default map centre (Jaipur) when a city has no coordinates.
   static const double fallbackLat = 26.9124;

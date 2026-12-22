@@ -151,9 +151,9 @@ class ApiClient {
     } on TimeoutException {
       throw ApiException('The server is taking too long to respond. Please try again.');
     } on http.ClientException {
-      throw ApiException('Could not reach HungryBird. Check your internet connection.');
+      throw ApiException('Could not reach Street Zaika. Check your internet connection.');
     } catch (_) {
-      throw ApiException('Could not reach HungryBird. Check your internet connection.');
+      throw ApiException('Could not reach Street Zaika. Check your internet connection.');
     }
 
     dynamic data;

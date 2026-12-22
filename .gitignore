@@ -23,6 +23,8 @@ lib64/
 
 # Internal-only research data: personal data, never publish (see data/README.md)
 data/*INTERNAL*
+data/street_zaika_jaipur_dataset_*.zip
+# older exports still carry the previous product name
 data/hungry_bird_jaipur_dataset_*.zip
 
 # Virtual environments

@@ -1,8 +1,8 @@
 // Vendor detail (+ its sheets), "see all" lists and notifications.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hungry_bird_app/screens/vendor/vendor_detail_screen.dart';
-import 'package:hungry_bird_app/screens/vendor/vendor_sheets.dart';
+import 'package:street_zaika_app/screens/vendor/vendor_detail_screen.dart';
+import 'package:street_zaika_app/screens/vendor/vendor_sheets.dart';
 
 import 'fixtures.dart';
 import 'harness.dart';

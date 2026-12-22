@@ -480,7 +480,7 @@ export default function CityPage() {
               <ChevronLeft size={15} /> All Cities
             </Link>
             <span className="eyebrow mb-3 block w-fit bg-white/20 text-white border-white/20">
-              <Sparkles size={11} /> HungryBird Curated
+              <Sparkles size={11} /> Street Zaika Curated
             </span>
             <h1 className="text-4xl sm:text-5xl font-extrabold text-white leading-none break-words">
               {city.name}

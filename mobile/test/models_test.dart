@@ -3,16 +3,16 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:hungry_bird_app/core/api_client.dart';
-import 'package:hungry_bird_app/core/formatters.dart';
-import 'package:hungry_bird_app/models/app_content.dart';
-import 'package:hungry_bird_app/models/city.dart';
-import 'package:hungry_bird_app/models/premium.dart';
-import 'package:hungry_bird_app/models/review.dart';
-import 'package:hungry_bird_app/models/trail.dart';
-import 'package:hungry_bird_app/models/user.dart';
-import 'package:hungry_bird_app/models/vendor.dart';
-import 'package:hungry_bird_app/screens/auth/auth_widgets.dart';
+import 'package:street_zaika_app/core/api_client.dart';
+import 'package:street_zaika_app/core/formatters.dart';
+import 'package:street_zaika_app/models/app_content.dart';
+import 'package:street_zaika_app/models/city.dart';
+import 'package:street_zaika_app/models/premium.dart';
+import 'package:street_zaika_app/models/review.dart';
+import 'package:street_zaika_app/models/trail.dart';
+import 'package:street_zaika_app/models/user.dart';
+import 'package:street_zaika_app/models/vendor.dart';
+import 'package:street_zaika_app/screens/auth/auth_widgets.dart';
 
 void main() {
   group('Vendor.fromJson', () {
@@ -316,7 +316,7 @@ void main() {
 
   test('payment order → Razorpay options (UPI only by default)', () {
     final order = PaymentOrder.fromJson({
-      'order_id': 'order_1', 'amount_paise': 4900, 'currency': 'INR', 'key_id': 'rzp_test', 'name': 'HungryBird',
+      'order_id': 'order_1', 'amount_paise': 4900, 'currency': 'INR', 'key_id': 'rzp_test', 'name': 'Street Zaika',
       'description': 'Monthly pass', 'prefill': {'email': 'a@b.in', 'contact': ''},
     });
     final options = order.checkoutOptions();

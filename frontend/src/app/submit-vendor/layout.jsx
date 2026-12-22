@@ -1,6 +1,6 @@
 export const metadata = {
-  title: 'Add a hidden stall | HungryBird',
-  description: 'Know a great street food stall? Drop a pin and share it with the HungryBird community.',
+  title: 'Add a hidden stall | Street Zaika',
+  description: 'Know a great street food stall? Drop a pin and share it with the Street Zaika community.',
   alternates: { canonical: '/submit-vendor' },
 };
 

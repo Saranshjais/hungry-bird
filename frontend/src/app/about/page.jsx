@@ -70,19 +70,19 @@ export default function AboutPage() {
         <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10">
           
           <motion.div style={{ y: y1, opacity }} className="max-w-xl">
-            {/* clamp() shrinks the heading below ~400px so "HungryBird!" fits on narrow phones */}
+            {/* clamp() shrinks the heading below ~400px so "Street Zaika!" stays readable on narrow phones */}
             <h1 className="text-[clamp(2.5rem,15vw,3.75rem)] md:text-7xl font-black text-stone-900 tracking-tight leading-[1.05] mb-6">
               Hello, <br/>
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-500 to-amber-500">
-                HungryBird!
+                Street Zaika!
               </span>
             </h1>
             <p className="text-xl text-stone-600 font-medium leading-relaxed mb-8">
-              HungryBird isn't just a food app. It's a feeling. That electric energy of a bustling market, the smell of roasted spices, the sizzle of a hot tawa, and easy conversation over a paper plate: that's what we're capturing, every single day.
+              Street Zaika isn't just a food app. It's a feeling. That electric energy of a bustling market, the smell of roasted spices, the sizzle of a hot tawa, and easy conversation over a paper plate: that's what we're capturing, every single day.
             </p>
             <div className="inline-flex items-center gap-3 px-5 py-3 rounded-2xl bg-white border border-stone-200 shadow-sm">
               <MapPin className="text-brand-500 flex-shrink-0" size={24} />
-              <span className="font-bold text-stone-800 tracking-tight">Bhaiya! Hungry Bird Pe Ho Kya?</span>
+              <span className="font-bold text-stone-800 tracking-tight">Bhaiya! Street Zaika Pe Ho Kya?</span>
             </div>
           </motion.div>
 
@@ -134,7 +134,7 @@ export default function AboutPage() {
               Saransh Jaiswal has been building digital spaces people love for a while now. Based in Jaipur, Rajasthan, he's obsessed with creating platforms that feel good to use and connect people over shared passions.
             </p>
             <p>
-              HungryBird started with a simple idea: The street food scene deserved a platform with real craft behind it. A place where you can find authentic Aloo Tikki, legendary Dal Baati, and food worth traveling for—all wrapped in an app that makes the discovery feel a little better.
+              Street Zaika started with a simple idea: The street food scene deserved a platform with real craft behind it. A place where you can find authentic Aloo Tikki, legendary Dal Baati, and food worth traveling for—all wrapped in an app that makes the discovery feel a little better.
             </p>
           </div>
         </div>
@@ -172,7 +172,7 @@ export default function AboutPage() {
                 </span>, you’re very likely to have everything you need.
               </p>
               <p className="text-xl text-stone-400 leading-relaxed font-medium">
-                The name? It's not just poetic. The "Hungry Bird" catches the early morning specials and the late-night leftovers. Once you've tasted the food, you get it.
+                The name? "Zaika" means flavour, and the best of it lives on the street: in early-morning poha, late-night chai and every cart in between. Once you've tasted the food, you get it.
               </p>
             </div>
 
@@ -205,7 +205,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ── 4. Testimonials (approved reviews of HungryBird; hidden until there are some) ── */}
+      {/* ── 4. Testimonials (approved reviews of Street Zaika; hidden until there are some) ── */}
       {testimonials.length > 0 && (
         <section className="py-24 bg-brand-50 overflow-hidden">
           <div className="text-center mb-16 px-4">
@@ -237,7 +237,7 @@ export default function AboutPage() {
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-brand-500/20 rounded-full blur-[120px] pointer-events-none" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div className="text-center lg:text-left">
-            <img src="/logo.png" alt="HungryBird" className="h-24 w-auto object-contain mx-auto lg:mx-0 mb-6 drop-shadow-lg" />
+            <img src="/logo.png" alt="Street Zaika" className="h-14 w-auto object-contain mx-auto lg:mx-0 mb-6 drop-shadow-lg" />
             <h2 className="text-4xl md:text-5xl font-black text-white leading-tight tracking-tight mb-5">
               Ready to explore your <br className="hidden sm:block" />
               <span className="text-brand-500">city&apos;s street food?</span>
@@ -255,7 +255,7 @@ export default function AboutPage() {
             </div>
           </div>
           <div className="relative max-w-xl w-full mx-auto">
-            <img src="/3-phones-1.png" alt="The HungryBird app on three phones" className="w-full h-auto drop-shadow-2xl" loading="lazy" />
+            <img src="/3-phones-1.png" alt="The Street Zaika app on three phones" className="w-full h-auto drop-shadow-2xl" loading="lazy" />
           </div>
         </div>
       </section>

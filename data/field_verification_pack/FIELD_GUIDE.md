@@ -1,4 +1,4 @@
-# Hungry Bird — Field Verification Guide (Jaipur, Round 1)
+# Street Zaika — Field Verification Guide (Jaipur, Round 1)
 
 Prepared: 2026-08-13 · Sheet: `field_visit_sheet.csv` (21 visits, 3 priorities)
 
@@ -31,7 +31,7 @@ is what needs confirming.
 6. **Actual price** — price of the signature item today (menu/board photo if possible).
 7. **Actual hours & closed days** — ask the vendor directly.
 8. **Photos** — stall front, food, board. Get verbal OK; note refusals.
-9. **Consent (optional)** — ask if they'd like to be listed on Hungry Bird; note
+9. **Consent (optional)** — ask if they'd like to be listed on Street Zaika; note
    interest and any public phone they volunteer.
 
 ## Hard rules

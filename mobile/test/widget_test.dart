@@ -5,10 +5,10 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:hungry_bird_app/app.dart';
-import 'package:hungry_bird_app/core/api_client.dart';
-import 'package:hungry_bird_app/services/hungry_bird_api.dart';
-import 'package:hungry_bird_app/services/local_store.dart';
+import 'package:street_zaika_app/app.dart';
+import 'package:street_zaika_app/core/api_client.dart';
+import 'package:street_zaika_app/services/street_zaika_api.dart';
+import 'package:street_zaika_app/services/local_store.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -119,17 +119,17 @@ void main() {
     SharedPreferences.setMockInitialValues({'pref_onboarding_done': true});
     FlutterSecureStorage.setMockInitialValues({});
     PackageInfo.setMockInitialValues(
-      appName: 'HungryBird',
-      packageName: 'com.hungrybird.hungry_bird_app',
+      appName: 'Street Zaika',
+      packageName: 'com.streetzaika.street_zaika_app',
       version: '1.0.0',
       buildNumber: '1',
       buildSignature: '',
     );
     final store = await LocalStore.create();
     final calls = <String>[];
-    final api = HungryBirdApi(ApiClient(client: _fakeBackend(calls), baseUrl: 'https://api.test'));
+    final api = StreetZaikaApi(ApiClient(client: _fakeBackend(calls), baseUrl: 'https://api.test'));
 
-    await tester.pumpWidget(HungryBirdApp(store: store, api: api));
+    await tester.pumpWidget(StreetZaikaApp(store: store, api: api));
     await _pumpFor(tester, const Duration(seconds: 2));
 
     // Home
@@ -179,22 +179,22 @@ void main() {
     });
     FlutterSecureStorage.setMockInitialValues({});
     PackageInfo.setMockInitialValues(
-      appName: 'HungryBird',
-      packageName: 'com.hungrybird.hungry_bird_app',
+      appName: 'Street Zaika',
+      packageName: 'com.streetzaika.street_zaika_app',
       version: '1.0.0',
       buildNumber: '1',
       buildSignature: '',
     );
     final store = await LocalStore.create();
     final calls = <String>[];
-    final api = HungryBirdApi(ApiClient(client: _fakeBackend(calls), baseUrl: 'https://api.test'));
+    final api = StreetZaikaApi(ApiClient(client: _fakeBackend(calls), baseUrl: 'https://api.test'));
 
-    await tester.pumpWidget(HungryBirdApp(store: store, api: api));
+    await tester.pumpWidget(StreetZaikaApp(store: store, api: api));
     await _pumpFor(tester, const Duration(seconds: 2));
 
     await tester.tap(find.bySemanticsLabel('Profile'));
     await _pumpFor(tester, const Duration(milliseconds: 600));
-    expect(find.text('Join the HungryBird flock'), findsOneWidget);
+    expect(find.text('Join the Street Zaika family'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(OutlinedButton, 'Log in'));
     await _pumpFor(tester, const Duration(milliseconds: 600));
@@ -224,7 +224,7 @@ void main() {
     await _pumpFor(tester, const Duration(milliseconds: 400));
     await tester.tap(find.widgetWithText(FilledButton, 'Log out'));
     await _pumpFor(tester, const Duration(milliseconds: 800));
-    expect(find.text('Join the HungryBird flock'), findsOneWidget);
+    expect(find.text('Join the Street Zaika family'), findsOneWidget);
     expect(await store.readToken(), isNull);
   });
 }

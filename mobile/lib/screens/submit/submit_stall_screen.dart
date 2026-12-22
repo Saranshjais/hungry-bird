@@ -10,7 +10,7 @@ import '../../core/config.dart';
 import '../../core/theme.dart';
 import '../../models/city.dart';
 import '../../models/user.dart';
-import '../../services/hungry_bird_api.dart';
+import '../../services/street_zaika_api.dart';
 import '../../services/location_service.dart';
 import '../../state/app_config_provider.dart';
 import '../../state/auth_provider.dart';
@@ -98,7 +98,7 @@ class _SubmitStallScreenState extends State<SubmitStallScreen> {
     final categories = context.read<AppConfigProvider>().categories;
     final categoryName = categories.where((c) => c.slug == _category).map((c) => c.name).firstOrNull ?? _category;
     try {
-      await context.read<HungryBirdApi>().submitStall(StallSubmission(
+      await context.read<StreetZaikaApi>().submitStall(StallSubmission(
             cityId: _city!.id,
             stallName: _name.text.trim(),
             cuisineType: categoryName,

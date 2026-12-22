@@ -518,7 +518,7 @@ Future<void> showTrailSheet(BuildContext context, FoodTrail trail) {
               if (trail.locked) ...[
                 LockedHeading(
                   title: trail.stopsLabel.isEmpty ? 'Premium food trail' : '${trail.stopsLabel} to discover',
-                  subtitle: 'The stops are part of HungryBird Premium.',
+                  subtitle: 'The stops are part of Street Zaika Premium.',
                 ),
                 const SizedBox(height: 16),
                 PaywallPanel(onUnlocked: () => Navigator.of(sheetContext).pop()),
