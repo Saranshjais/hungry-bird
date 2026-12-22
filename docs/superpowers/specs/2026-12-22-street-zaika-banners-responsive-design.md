@@ -24,7 +24,7 @@ rebrand looks finished rather than find-and-replaced.
   repo, headline in the logo face (Yatra One), short supporting line, orange `#F97316` / ink
   `#1C1917`, small flame-S mark.
 - All text inside a centre safe area so nothing is cropped at any carousel ratio
-  (from ~1.9:1 on narrow phones to ~2.6:1 on tablets).
+  (1.64:1 on a 320pt phone up to 3.14:1 at 600pt wide; tablets above 600pt are ~2.4:1).
 - Slogans only, no claims (keeps the rule stated on `AppBanner.fallback`). Proposed:
   "Discover the zaika in every gully", "Find your next favourite stall", "Walk a food trail",
   "Know a hidden gem? Add it".
