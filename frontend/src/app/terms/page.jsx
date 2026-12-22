@@ -25,9 +25,10 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-bold text-stone-900 mb-3">2. User Submissions</h2>
             <p>
-              By submitting a street food vendor to Street Zaika, you grant us the right to use, modify, publicly perform, publicly display, 
+              By submitting a street food vendor, or a review with or without photos and videos, to Street Zaika, you grant us the right to use, modify, publicly perform, publicly display, 
               reproduce, and distribute such content on and through the Service. You agree that the information you provide is accurate 
-              to the best of your knowledge and does not infringe upon any third-party rights.
+              to the best of your knowledge and does not infringe upon any third-party rights. Only upload photos and videos you
+              took yourself or have permission to share. We may remove content that is reported or breaks these terms.
             </p>
           </section>
 

@@ -302,6 +302,50 @@ class Rating(db.Model):
 
     vendor = db.relationship("Vendor", backref=db.backref("ratings", lazy=True, cascade="all, delete-orphan"))
     user = db.relationship("User", backref=db.backref("ratings", lazy=True))
+    media = db.relationship("ReviewMedia", back_populates="rating", order_by="ReviewMedia.id",
+                            cascade="all, delete-orphan")
+
+
+class ReviewMedia(db.Model):
+    """A customer's photo or video on a review. The file itself lives on Cloudinary.
+
+    Always delete rows through the ORM (never query.delete()): app.review_media listens for that and
+    removes the remote file. The foreign key has no ON DELETE CASCADE for the same reason.
+    """
+    __tablename__ = "review_media"
+
+    id = db.Column(db.Integer, primary_key=True)
+    rating_id = db.Column(db.Integer, db.ForeignKey("ratings.id"), nullable=False, index=True)
+    type = db.Column(db.String(10), nullable=False)  # "image", "video"
+    # "uploading" only reserves a place while the file is on its way; it is never shown to clients.
+    status = db.Column(db.String(20), nullable=False)  # "uploading", "processing", "ready", "failed"
+    public_id = db.Column(db.String(200), nullable=False)  # the reduced file we keep
+    # Videos only: the customer's original, set until it has been deleted from Cloudinary.
+    source_public_id = db.Column(db.String(200), nullable=True, index=True)
+    url = db.Column(db.String(500), nullable=True)
+    thumb_url = db.Column(db.String(500), nullable=True)
+    width = db.Column(db.Integer, nullable=True)
+    height = db.Column(db.Integer, nullable=True)
+    duration = db.Column(db.Float, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    checked_at = db.Column(db.DateTime, nullable=True)  # last look at Cloudinary (throttle)
+    lease_until = db.Column(db.DateTime, nullable=True)  # one worker at a time finishes a video
+
+    rating = db.relationship("Rating", back_populates="media")
+
+    def to_dict(self):
+        ready = self.status == "ready"
+        return {
+            "id": self.id,
+            "type": self.type,
+            "status": self.status,
+            "url": self.url if ready else None,
+            "thumb_url": self.thumb_url if ready else None,
+            "width": self.width,
+            "height": self.height,
+            "duration": self.duration if self.type == "video" else None,
+        }
+
 
 class SiteReview(db.Model):
     __tablename__ = "site_reviews"
@@ -493,6 +537,8 @@ class AppBanner(db.Model):
     image_url = db.Column(db.String(500), nullable=False)
     link_type = db.Column(db.String(20), default="none")  # "none", "vendor", "city", "category", "url"
     link_value = db.Column(db.String(500), nullable=True)
+    # False when the artwork already carries its own headline: the app then draws no text over it.
+    show_title = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())
     is_active = db.Column(db.Boolean, default=True)
     sort_order = db.Column(db.Integer, default=0)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -503,12 +549,26 @@ class AppBanner(db.Model):
             "title": self.title,
             "subtitle": self.subtitle,
             "image_url": self.image_url,
+            "show_title": self.show_title is not False,
             "link_type": self.link_type or "none",
             "link_value": self.link_value,
             "is_active": bool(self.is_active),
             "sort_order": self.sort_order or 0,
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }
+
+
+class AppImage(db.Model):
+    """An image uploaded from the admin panel, served at /api/images/<id>.
+
+    Kept in the database because the API host's disk is wiped on every deploy.
+    """
+    __tablename__ = "app_images"
+
+    id = db.Column(db.String(32), primary_key=True)  # uuid4 hex
+    content_type = db.Column(db.String(30), nullable=False)
+    data = db.Column(db.LargeBinary, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
 class AppSetting(db.Model):

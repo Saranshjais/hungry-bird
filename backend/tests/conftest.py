@@ -19,6 +19,8 @@ for _var in (
     "PROXY_FIX_X_FOR", "CLIENT_IP_HEADER",
     "SMTP_HOST", "SMTP_PORT", "SMTP_USERNAME", "SMTP_PASSWORD", "SMTP_FROM", "SMTP_SECURITY",
     "RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET",
+    "CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET", "CLOUDINARY_URL",
+    "PUBLIC_API_URL", "RENDER_EXTERNAL_URL",
 ):
     os.environ.pop(_var, None)
 
@@ -26,9 +28,17 @@ from app import create_app, db, limiter  # noqa: E402
 import app.emailer as hb_emailer  # noqa: E402
 from app.helpers import issue_user_token, save_settings  # noqa: E402
 from app.models import AdminUser, City, User, Vendor  # noqa: E402
+from sqlalchemy import event  # noqa: E402
+from sqlalchemy.engine import Engine  # noqa: E402
 from werkzeug.security import generate_password_hash  # noqa: E402
 
 PASSWORD = "Passw0rd123"
+
+
+@event.listens_for(Engine, "connect")
+def _no_disk_sync(connection, record):
+    # Test databases are thrown away: waiting for the disk on every commit only makes the suite slow.
+    connection.execute("PRAGMA synchronous=OFF")
 
 
 def fast_hash(password):

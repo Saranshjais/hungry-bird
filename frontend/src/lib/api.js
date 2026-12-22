@@ -99,7 +99,11 @@ export async function api(path, opts = {}) {
     if (signal) signal.removeEventListener('abort', onAbort);
   }
 
-  const text = await res.text();
+  return readResponse({ status: res.status, text: await res.text(), bearer, path });
+}
+
+// Shared by api() and uploadFile(): parses the body, drops a rejected token, throws ApiError on failure.
+function readResponse({ status, text, bearer, path }) {
   let data = null;
   if (text) {
     try {
@@ -109,21 +113,63 @@ export async function api(path, opts = {}) {
     }
   }
 
-  if (res.status === 401 && bearer) {
+  if (status === 401 && bearer) {
     // Only drop the token we actually sent (a newer one may have been stored meanwhile).
     if (getToken() === bearer) setToken(null);
     if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT, { detail: { path } }));
   }
 
-  if (!res.ok || (data && data.success === false)) {
-    const fallback = res.status === 401 ? 'Please log in to continue.' : res.status >= 500 ? 'Something went wrong on our side.' : 'Request failed.';
+  if (status < 200 || status >= 300 || (data && data.success === false)) {
+    const fallback = status === 401 ? 'Please log in to continue.' : status === 413 ? 'This file is too large.' : status >= 500 ? 'Something went wrong on our side.' : 'Request failed.';
     throw new ApiError((data && (data.error || data.message)) || fallback, {
-      status: res.status,
-      code: (data && data.code) || null,
+      status,
+      code: (data && data.code) || (status === 413 ? 'FILE_TOO_LARGE' : null),
       data,
     });
   }
   return data ?? {};
+}
+
+/**
+ * POST one file (multipart, field `file`) with upload progress, which fetch() can't report.
+ * Resolves / throws exactly like api().
+ * @param {object} opts  timeout (ms), signal, onProgress(fraction 0..1)
+ */
+export function uploadFile(path, file, { timeout = 5 * 60 * 1000, signal, onProgress } = {}) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new ApiError('Request cancelled', { code: 'ABORTED' }));
+      return;
+    }
+    const bearer = getToken();
+    const xhr = new XMLHttpRequest();
+    const onAbort = () => xhr.abort();
+    const fail = (message, code) => reject(new ApiError(message, { code }));
+
+    xhr.open('POST', `${API_URL}${path}`);
+    xhr.timeout = timeout;
+    xhr.setRequestHeader('Accept', 'application/json');
+    if (bearer) xhr.setRequestHeader('Authorization', `Bearer ${bearer}`);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && e.total > 0) onProgress?.(e.loaded / e.total);
+    };
+    xhr.onload = () => {
+      try {
+        resolve(readResponse({ status: xhr.status, text: xhr.responseText, bearer, path }));
+      } catch (e) {
+        reject(e);
+      }
+    };
+    xhr.onerror = () => fail('We could not reach the server.', 'NETWORK');
+    xhr.ontimeout = () => fail('The server is taking too long to respond.', 'TIMEOUT');
+    xhr.onabort = () => fail('Request cancelled', 'ABORTED');
+    xhr.onloadend = () => signal?.removeEventListener('abort', onAbort);
+    signal?.addEventListener('abort', onAbort, { once: true });
+
+    const form = new FormData();
+    form.append('file', file, file.name || 'upload');
+    xhr.send(form);
+  });
 }
 
 // Friendly sentences for the contract's machine codes (CONTRACT "Conventions").
@@ -142,13 +188,22 @@ const CODE_MESSAGES = {
   PREMIUM_DISABLED: "Premium isn't available right now.",
   PREMIUM_REQUIRED: 'This is a Premium stall. Unlock Street Zaika Premium to rate it.',
   PAYMENT_VERIFICATION_FAILED: "We couldn't confirm this payment. If money was taken, contact support with your payment ID.",
+  UNSUPPORTED_MEDIA: "This file type isn't supported. Use JPG, PNG, WebP, HEIC, MP4, MOV or WebM.",
+  MEDIA_LIMIT: 'This review already has the maximum number of photos or videos.',
+  VIDEO_TOO_LONG: 'This video is too long.',
+  FILE_TOO_LARGE: 'This file is too large.',
+  MEDIA_NOT_CONFIGURED: "Photos and videos can't be added right now. Please try again later.",
+  MEDIA_UPLOAD_FAILED: "We couldn't save this file. Please try again.",
   NETWORK: 'We could not reach the server. Check your connection and try again.',
   TIMEOUT: 'The server is taking too long to respond. Please try again in a moment.',
 };
 
 // For these the server's own sentence is more specific (e.g. "Please wait 42 seconds…",
 // "You have already rated this place today."), so it wins when present.
-const PREFER_SERVER_MESSAGE = new Set(['RATE_LIMITED']);
+const PREFER_SERVER_MESSAGE = new Set([
+  'RATE_LIMITED', 'UNSUPPORTED_MEDIA', 'MEDIA_LIMIT', 'VIDEO_TOO_LONG', 'FILE_TOO_LARGE', 'MEDIA_NOT_CONFIGURED',
+  'MEDIA_UPLOAD_FAILED',
+]);
 
 export function errorMessage(err, overrides = {}) {
   if (!err) return '';

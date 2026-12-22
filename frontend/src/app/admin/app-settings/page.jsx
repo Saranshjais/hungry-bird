@@ -1,14 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { Bell, BellOff, Construction, Crown, Image as ImageIcon, Link2, Megaphone, Pencil, Plus, RotateCcw, Save, Send, Server, Settings, Smartphone, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Bell, BellOff, Construction, Image as ImageIcon, Images, Link2, Megaphone, Pencil, Plus, RotateCcw, Save, Send, Settings, Smartphone, Trash2, Upload, X } from "lucide-react";
 import { adminFetch, formatDateTime, isValidUrl, timeAgo } from "../lib/api";
 import { useCan, useCanRead } from "../lib/hooks";
 import { useToast } from "../components/Toast";
 import Modal, { useConfirm } from "../components/Modal";
 import { EmptyState, ErrorBanner, Field, ImagePreview, Loading, PageHeader, ReadOnlyNote, Spinner, Switch, Tabs, Thumb } from "../components/ui";
-import { PREMIUM_SETTING_KEYS, readServices, SERVICE_KEYS, ServiceStatus } from "../components/Premium";
+import { PREMIUM_SETTING_KEYS, readServices, SERVICE_KEYS } from "../components/Premium";
+import IntegrationsCard from "../components/Integrations";
 
 // Settings this page edits and saves (premium_* keys belong to the Premium section; service flags are read-only).
 const CONFIG_KEYS = [
@@ -113,6 +113,10 @@ function LinkFields({ type, value, onChange, cities, categories, disabled }) {
 
 export default function AppSettings() {
   const [tab, setTab] = useState("banners");
+  // Links such as /admin/app-settings#integrations open the Configuration tab directly.
+  useEffect(() => {
+    if (window.location.hash === "#integrations") setTab("config");
+  }, []);
   const canReadCities = useCanRead("cities");
   const canReadCategories = useCanRead("categories");
   const [cities, setCities] = useState([]);
@@ -180,6 +184,7 @@ export default function AppSettings() {
           config={config}
           reload={loadConfig}
           onSaved={(settings) => setConfig((c) => ({ ...c, settings: { ...(c.settings || {}), ...settings } }))}
+          onServices={(services) => setConfig((c) => ({ ...c, services }))}
         />
       )}
     </div>
@@ -188,7 +193,213 @@ export default function AppSettings() {
 
 // ==================== BANNERS ====================
 
-const EMPTY_BANNER = { title: "", subtitle: "", image_url: "", link_type: "none", link_value: "", sort_order: "", is_active: true };
+// The artwork bundled in the app, offered as an editable starting point (files in public/app-banners).
+const STARTER_BANNERS = [
+  "Discover the zaika in every gully",
+  "Find your next favourite stall",
+  "Walk a food trail",
+  "Know a hidden gem? Add it",
+];
+const BANNER_MAX_WIDTH = 1600;
+
+/** Shrinks a photo to banner size so it loads fast on phones; small-enough images are sent untouched. */
+async function shrinkImage(file) {
+  const bitmap = await createImageBitmap(file).catch(() => null);
+  if (!bitmap) throw new Error("That file could not be read as an image. Use a JPG, PNG or WebP.");
+  const scale = Math.min(1, BANNER_MAX_WIDTH / bitmap.width);
+  if (scale === 1 && file.size <= 500 * 1024) return file;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.86));
+  return blob || file;
+}
+
+/** Uploads an image for a banner and returns its public URL. */
+async function uploadBannerImage(file) {
+  const body = new FormData();
+  body.append("image", await shrinkImage(file), "banner");
+  return (await adminFetch("/banners/image", { method: "POST", body, isForm: true })).image_url;
+}
+
+const EMPTY_BANNER = { title: "", subtitle: "", image_url: "", show_title: true, link_type: "none", link_value: "", sort_order: "", is_active: true };
+
+const BULK_MAX_FILES = 20;
+const BULK_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+/** "monsoon-chaat_trail.jpg" -> "Monsoon chaat trail" */
+function titleFromFile(name) {
+  const text = name.replace(/\.[^.]+$/, "").replace(/[-_\s]+/g, " ").trim();
+  return (text.charAt(0).toUpperCase() + text.slice(1)).slice(0, 150) || "Banner";
+}
+
+/** Pick several images at once; each one becomes its own banner. Failed ones stay in the list to retry. */
+function BulkBannerModal({ open, onClose, nextOrder, onAdded }) {
+  const toast = useToast();
+  const [items, setItems] = useState([]);
+  const [showTitle, setShowTitle] = useState(false);
+  const [isActive, setIsActive] = useState(true);
+  const [progress, setProgress] = useState(null); // { done, total } while uploading
+  const [dragging, setDragging] = useState(false);
+  const input = useRef(null);
+  const previews = useRef(new Set());
+  const nextKey = useRef(0);
+  const busy = !!progress;
+
+  const release = (item) => {
+    URL.revokeObjectURL(item.preview);
+    previews.current.delete(item.preview);
+  };
+
+  useEffect(() => {
+    const urls = previews.current;
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
+
+  const addFiles = (fileList) => {
+    const files = Array.from(fileList || []);
+    const images = files.filter((f) => BULK_IMAGE_TYPES.includes(f.type));
+    if (images.length < files.length) toast.error("Only JPG, PNG and WebP images can be added.");
+    const room = BULK_MAX_FILES - items.length;
+    if (images.length > room) toast.error(`You can upload up to ${BULK_MAX_FILES} images at a time.`);
+    const added = images.slice(0, Math.max(room, 0)).map((file) => {
+      const preview = URL.createObjectURL(file);
+      previews.current.add(preview);
+      return { key: nextKey.current++, file, preview, title: titleFromFile(file.name), image_url: null, error: null };
+    });
+    setItems((list) => [...list, ...added]);
+  };
+
+  const patch = (key, changes) => setItems((list) => list.map((x) => (x.key === key ? { ...x, ...changes } : x)));
+
+  const discard = (item) => {
+    release(item);
+    setItems((list) => list.filter((x) => x.key !== item.key));
+  };
+
+  const close = () => {
+    if (busy) return;
+    items.forEach(release);
+    setItems([]);
+    onClose();
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (items.some((x) => !x.title.trim())) return toast.error("Give every banner a title.");
+    let added = 0;
+    setProgress({ done: 0, total: items.length });
+    // One at a time: keeps the order and stays light on the API server.
+    for (const [i, item] of items.entries()) {
+      try {
+        let image_url = item.image_url;
+        if (!image_url) {
+          image_url = await uploadBannerImage(item.file);
+          patch(item.key, { image_url }); // a retry reuses the image that is already uploaded
+        }
+        await adminFetch("/banners", {
+          method: "POST",
+          body: { title: item.title.trim(), image_url, show_title: showTitle, is_active: isActive, sort_order: nextOrder + added },
+        });
+        added += 1;
+        discard(item);
+      } catch (err) {
+        patch(item.key, { error: err.message });
+      }
+      setProgress({ done: i + 1, total: items.length });
+    }
+    setProgress(null);
+    if (added) {
+      toast.success(`${added} banner${added === 1 ? "" : "s"} added`);
+      onAdded();
+    }
+    const failed = items.length - added;
+    if (failed) toast.error(`${failed} image${failed === 1 ? "" : "s"} could not be added. Check the list and try again.`);
+    else onClose();
+  };
+
+  return (
+    <Modal
+      open={open}
+      onClose={close}
+      busy={busy}
+      size="lg"
+      title="Bulk upload banners"
+      footer={
+        <>
+          <button type="button" className="admin-btn" onClick={close} disabled={busy}>
+            Cancel
+          </button>
+          <button type="submit" form="bulk-banner-form" className="admin-btn admin-btn-brand" disabled={busy || items.length === 0}>
+            <Upload size={15} /> {busy ? `Uploading ${progress.done} of ${progress.total}...` : `Add ${items.length || ""} banner${items.length === 1 ? "" : "s"}`}
+          </button>
+        </>
+      }
+    >
+      <form id="bulk-banner-form" className="flex flex-col gap-4" onSubmit={submit}>
+        <input
+          ref={input}
+          type="file"
+          multiple
+          accept={BULK_IMAGE_TYPES.join(",")}
+          className="hidden"
+          aria-label="Banner image files"
+          onChange={(e) => {
+            addFiles(e.target.files);
+            e.target.value = "";
+          }}
+        />
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => input.current?.click()}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            if (!busy) addFiles(e.dataTransfer.files);
+          }}
+          className={`w-full rounded-xl border-2 border-dashed p-6 text-center text-sm text-neutral-600 ${dragging ? "border-orange-500 bg-orange-50" : "border-neutral-300 bg-neutral-50"}`}
+        >
+          <Images size={24} className="mx-auto mb-2 text-neutral-400" />
+          <span className="font-semibold">Choose images</span> or drop them here
+          <span className="block text-xs text-neutral-500 mt-1">JPG, PNG or WebP, up to {BULK_MAX_FILES} at a time. Best size 1200×560.</span>
+        </button>
+
+        {items.map((item) => (
+          <div key={item.key} className="flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={item.preview} alt="" className="w-28 h-[52px] rounded-lg object-cover bg-neutral-100 shrink-0" />
+            <div className="flex-1 min-w-0">
+              <input className="admin-input" aria-label={`Title for ${item.file.name}`} maxLength={150} disabled={busy} value={item.title} onChange={(e) => patch(item.key, { title: e.target.value })} />
+              {item.error && <div className="text-xs text-rose-600 mt-1">{item.error}</div>}
+            </div>
+            <button type="button" className="admin-btn admin-btn-ghost admin-icon-btn" title="Remove" aria-label={`Remove ${item.file.name}`} disabled={busy} onClick={() => discard(item)}>
+              <X size={15} />
+            </button>
+          </div>
+        ))}
+
+        <label className="admin-check">
+          <input type="checkbox" disabled={busy} checked={showTitle} onChange={(e) => setShowTitle(e.target.checked)} />
+          Show the titles on top of the images
+        </label>
+        <label className="admin-check">
+          <input type="checkbox" disabled={busy} checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
+          Active (show in the app straight away)
+        </label>
+      </form>
+    </Modal>
+  );
+}
 
 function BannersTab({ banners, loading, error, reload, setBanners, cities, categories }) {
   const toast = useToast();
@@ -196,15 +407,53 @@ function BannersTab({ banners, loading, error, reload, setBanners, cities, categ
   const canWrite = useCan("app");
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [addingStarters, setAddingStarters] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const fileInput = useRef(null);
+
+  const pickImage = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setUploading(true);
+    try {
+      const url = await uploadBannerImage(file);
+      setForm((f) => (f ? { ...f, image_url: url } : f));
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const addStarters = async () => {
+    setAddingStarters(true);
+    try {
+      for (const [i, title] of STARTER_BANNERS.entries()) {
+        const res = await fetch(`/app-banners/banner_${i + 1}.jpg`);
+        if (!res.ok) throw new Error("Could not load the starter artwork.");
+        const image_url = await uploadBannerImage(await res.blob());
+        await adminFetch("/banners", { method: "POST", body: { title, image_url, show_title: false, sort_order: i } });
+      }
+      toast.success("Starter banners are live in the app");
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setAddingStarters(false);
+      reload({ quiet: true });
+    }
+  };
 
   const save = async (e) => {
     e.preventDefault();
-    if (!form.title.trim() || !form.image_url.trim()) return toast.error("Title and image URL are required.");
+    if (!form.title.trim() || !form.image_url.trim()) return toast.error("Add a title and an image.");
     setSaving(true);
     const body = {
       title: form.title.trim(),
       subtitle: form.subtitle,
       image_url: form.image_url.trim(),
+      show_title: form.show_title,
       link_type: form.link_type || "none",
       link_value: form.link_type === "none" ? "" : String(form.link_value || ""),
       sort_order: form.sort_order === "" ? 0 : Number(form.sort_order),
@@ -248,11 +497,16 @@ function BannersTab({ banners, loading, error, reload, setBanners, cities, categ
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <p className="text-sm text-neutral-500 m-0">Active banners rotate in the carousel at the top of the app&apos;s home screen, lowest sort order first. Recommended image size 1200×500.</p>
+        <p className="text-sm text-neutral-500 m-0">Active banners rotate in the carousel at the top of the app&apos;s home screen, lowest sort order first. Recommended image size 1200×560, with nothing important near the edges.</p>
         {canWrite && (
-          <button type="button" className="admin-btn admin-btn-brand" onClick={() => setForm({ ...EMPTY_BANNER, sort_order: banners.length })}>
-            <Plus size={15} /> Add banner
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="admin-btn" onClick={() => setBulkOpen(true)} disabled={loading || !!error}>
+              <Images size={15} /> Bulk upload
+            </button>
+            <button type="button" className="admin-btn admin-btn-brand" onClick={() => setForm({ ...EMPTY_BANNER, sort_order: banners.length })}>
+              <Plus size={15} /> Add banner
+            </button>
+          </div>
         )}
       </div>
       <ErrorBanner message={error} onRetry={() => reload()} />
@@ -260,7 +514,14 @@ function BannersTab({ banners, loading, error, reload, setBanners, cities, categ
         <Loading label="Loading banners..." />
       ) : banners.length === 0 ? (
         <div className="admin-card">
-          <EmptyState icon={ImageIcon} title="No banners yet" message="Add a banner to promote vendors, cities or campaigns on the app home screen." />
+          <EmptyState icon={ImageIcon} title="No banners yet" message="The app is showing its four built-in banners. Add them here to edit them, or add your own: once any banner is live, it replaces the built-in ones." />
+          {canWrite && (
+            <div className="flex justify-center pb-6">
+              <button type="button" className="admin-btn" onClick={addStarters} disabled={addingStarters}>
+                <ImageIcon size={15} /> {addingStarters ? "Adding..." : "Add the 4 built-in banners"}
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="flex flex-col gap-3">
@@ -294,6 +555,13 @@ function BannersTab({ banners, loading, error, reload, setBanners, cities, categ
         </div>
       )}
 
+      <BulkBannerModal
+        open={bulkOpen}
+        onClose={() => setBulkOpen(false)}
+        nextOrder={banners.reduce((max, b) => Math.max(max, b.sort_order + 1), 0)}
+        onAdded={() => reload({ quiet: true })}
+      />
+
       <Modal
         open={!!form}
         onClose={() => setForm(null)}
@@ -305,7 +573,7 @@ function BannersTab({ banners, loading, error, reload, setBanners, cities, categ
             <button type="button" className="admin-btn" onClick={() => setForm(null)} disabled={saving}>
               Cancel
             </button>
-            <button type="submit" form="banner-form" className="admin-btn admin-btn-brand" disabled={saving}>
+            <button type="submit" form="banner-form" className="admin-btn admin-btn-brand" disabled={saving || uploading}>
               <Save size={15} /> {saving ? "Saving..." : "Save banner"}
             </button>
           </>
@@ -319,12 +587,22 @@ function BannersTab({ banners, loading, error, reload, setBanners, cities, categ
             <Field label="Subtitle">
               <input className="admin-input" maxLength={250} value={form.subtitle} onChange={(e) => setForm({ ...form, subtitle: e.target.value })} />
             </Field>
-            <Field label="Image URL" required className="span-all">
+            <div className="span-all">
+              <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" aria-label="Banner image file" onChange={pickImage} />
+              <button type="button" className="admin-btn" onClick={() => fileInput.current?.click()} disabled={uploading || saving}>
+                <Upload size={15} /> {uploading ? "Uploading..." : form.image_url ? "Replace image" : "Upload image"}
+              </button>
+            </div>
+            <Field label="Image URL" required className="span-all" hint="Filled in when you upload, or paste a link to an image already online">
               <input className="admin-input" type="url" required maxLength={500} value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} placeholder="https://..." />
             </Field>
             <div className="span-all">
               <ImagePreview src={form.image_url} height={150} />
             </div>
+            <label className="admin-check span-all">
+              <input type="checkbox" checked={form.show_title} onChange={(e) => setForm({ ...form, show_title: e.target.checked })} />
+              Show the title and subtitle on top of the image (turn off if the image already has text)
+            </label>
             <LinkFields type={form.link_type} value={form.link_value} cities={cities} categories={categories} onChange={(patch) => setForm({ ...form, ...patch })} />
             <Field label="Sort order" hint="Lower numbers show first">
               <input className="admin-input" type="number" step={1} value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: e.target.value })} />
@@ -576,10 +854,12 @@ function PhonePreview({ settings, banners }) {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={banner.image_url} alt="" className="w-full h-full object-cover" />
             )}
-            <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/60 to-transparent text-white">
-              <div className="text-[11px] font-bold leading-tight">{banner?.title || "No active banner"}</div>
-              {banner?.subtitle && <div className="text-[9px] opacity-90">{banner.subtitle}</div>}
-            </div>
+            {banner?.show_title !== false && (
+              <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/60 to-transparent text-white">
+                <div className="text-[11px] font-bold leading-tight">{banner?.title || "No active banner"}</div>
+                {banner?.subtitle && <div className="text-[9px] opacity-90">{banner.subtitle}</div>}
+              </div>
+            )}
           </div>
           <div className="flex gap-1.5">
             {["🌮", "☕", "🍬", "🍔"].map((e) => (
@@ -613,35 +893,10 @@ function PhonePreview({ settings, banners }) {
   );
 }
 
-const SERVICE_ROWS = [
-  {
-    key: "payments_available",
-    label: "Payments (Razorpay)",
-    ok: "Configured",
-    bad: "Not configured",
-    help: "Needed to sell Premium. Set RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET on the backend server.",
-  },
-  {
-    key: "email_available",
-    label: "Email (SMTP)",
-    ok: "Configured",
-    bad: "Not configured",
-    help: "Sends sign-up verification and password-reset codes. Set SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD, SMTP_FROM (and SMTP_SECURITY) on the backend server.",
-  },
-  {
-    key: "push_available",
-    label: "Push notifications",
-    ok: "Available",
-    bad: "Not available",
-    help: "Device pushes need the app to register for push. Until then broadcasts only appear in the app's notification inbox.",
-  },
-];
-
-function ConfigTab({ cities, banners, config, reload, onSaved }) {
+function ConfigTab({ cities, banners, config, reload, onSaved, onServices }) {
   const toast = useToast();
   const confirm = useConfirm();
   const canWrite = useCan("app");
-  const canSeePremium = useCanRead("premium");
   const [saved, setSaved] = useState(null);
   const [settings, setSettings] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -722,34 +977,9 @@ function ConfigTab({ cities, banners, config, reload, onSaved }) {
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-      <form className="xl:col-span-2 flex flex-col gap-5 min-w-0" onSubmit={save} noValidate>
-        <div className="admin-card !mb-0">
-          <h3 className="admin-card-title">
-            <Server size={17} className="text-neutral-500" /> Server services
-          </h3>
-          <p className="text-xs text-neutral-500 mt-0 mb-3">Read-only. These are switched on with environment variables on the backend server, not from this panel.</p>
-          <div className="flex flex-col divide-y divide-neutral-100">
-            {SERVICE_ROWS.map((row) => (
-              <div key={row.key} className="py-2.5 first:pt-0 last:pb-0 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-                <div className="min-w-0 flex-1" style={{ minWidth: 180 }}>
-                  <div className="font-semibold text-sm text-neutral-900">{row.label}</div>
-                  {services[row.key] !== true && <div className="text-xs text-neutral-500 leading-relaxed">{row.help}</div>}
-                </div>
-                <ServiceStatus value={services[row.key]} okText={row.ok} badText={row.bad} />
-              </div>
-            ))}
-          </div>
-          {canSeePremium && (
-            <div className="text-xs text-neutral-500 mt-3 flex items-center gap-1.5">
-              <Crown size={13} className="text-amber-600" /> Premium on/off, benefits and payment methods are managed in{" "}
-              <Link href="/admin/premium" className="text-blue-600 hover:underline">
-                Premium
-              </Link>
-              .
-            </div>
-          )}
-        </div>
-
+      <div className="xl:col-span-2 flex flex-col gap-5 min-w-0">
+      <IntegrationsCard services={services} onServices={onServices} />
+      <form className="flex flex-col gap-5 min-w-0" onSubmit={save} noValidate>
         <div className={`admin-card !mb-0 ${settings.maintenance_mode ? "!border-amber-300" : ""}`}>
           <h3 className="admin-card-title">
             <Construction size={17} className="text-amber-500" /> Maintenance
@@ -882,6 +1112,7 @@ function ConfigTab({ cities, banners, config, reload, onSaved }) {
           </div>
         )}
       </form>
+      </div>
 
       <div className="xl:sticky xl:top-6 self-start w-full min-w-0">
         <div className="admin-card">

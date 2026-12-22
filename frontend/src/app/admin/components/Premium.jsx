@@ -189,8 +189,11 @@ export function PremiumStatusBanner({ config, toggle = false, compact = false })
         <div className="admin-note !mb-0 mt-4">
           <TriangleAlert size={16} className="shrink-0 mt-0.5" />
           <span>
-            <strong>Payments are not configured</strong>, so nobody can buy Premium yet (manual grants still work). Set{" "}
-            <code>RAZORPAY_KEY_ID</code>, <code>RAZORPAY_KEY_SECRET</code> and <code>RAZORPAY_WEBHOOK_SECRET</code> in the backend server&apos;s environment and restart it.
+            <strong>Payments are not configured</strong>, so nobody can buy Premium yet (manual grants still work). A Super Admin can enter the Razorpay keys in{" "}
+            <Link href="/admin/app-settings#integrations" className="font-semibold underline">
+              Mobile App Settings → Configuration
+            </Link>
+            .
             {premiumEnabled && " Premium is already on, so free users currently see locked content with no way to unlock it."}
           </span>
         </div>

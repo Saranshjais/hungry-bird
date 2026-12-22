@@ -1,6 +1,6 @@
 """Razorpay (Orders API + Standard Checkout) over plain REST, and Premium pass bookkeeping.
 
-Env: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET.
+Credentials come from app.integrations (admin panel, else RAZORPAY_* environment variables).
 Amounts always come from the plan stored here, never from the client.
 """
 import hashlib
@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 import requests
 from flask import current_app
 
-from app import db
+from app import db, integrations
 from app.models import Payment, SubscriptionEvent, User
 
 RAZORPAY_API = "https://api.razorpay.com/v1"
@@ -21,14 +21,25 @@ class PaymentProviderError(Exception):
     pass
 
 
-def payments_available(config=None):
-    cfg = config or current_app.config
-    return bool(cfg.get("RAZORPAY_KEY_ID") and cfg.get("RAZORPAY_KEY_SECRET"))
+def payments_available():
+    return integrations.is_configured("razorpay")
 
 
 def _auth():
-    cfg = current_app.config
-    return cfg["RAZORPAY_KEY_ID"], cfg["RAZORPAY_KEY_SECRET"]
+    creds = integrations.credentials("razorpay")
+    return creds["RAZORPAY_KEY_ID"], creds["RAZORPAY_KEY_SECRET"]
+
+
+def check_credentials():
+    """Ask Razorpay whether the keys in use are accepted. Raises PaymentProviderError with a human message."""
+    try:
+        resp = requests.get(f"{RAZORPAY_API}/orders?count=1", auth=_auth(), timeout=HTTP_TIMEOUT_SECONDS)
+    except requests.RequestException as exc:
+        raise PaymentProviderError("Razorpay could not be reached. Please try again.") from exc
+    if resp.status_code == 401:
+        raise PaymentProviderError("Razorpay rejected these keys. Check the Key ID and Key secret.")
+    if resp.status_code >= 400:
+        raise PaymentProviderError(f"Razorpay answered with an error (HTTP {resp.status_code}).")
 
 
 def create_order(amount_paise, receipt, notes):
@@ -66,7 +77,7 @@ def _hmac_hex(secret, message):
 
 
 def checkout_signature_valid(order_id, payment_id, signature):
-    secret = current_app.config.get("RAZORPAY_KEY_SECRET") or ""
+    secret = integrations.credentials("razorpay")["RAZORPAY_KEY_SECRET"]
     if not (secret and order_id and payment_id and signature):
         return False
     expected = _hmac_hex(secret, f"{order_id}|{payment_id}".encode("utf-8"))
@@ -74,7 +85,7 @@ def checkout_signature_valid(order_id, payment_id, signature):
 
 
 def webhook_signature_valid(raw_body, signature):
-    secret = current_app.config.get("RAZORPAY_WEBHOOK_SECRET") or ""
+    secret = integrations.credentials("razorpay")["RAZORPAY_WEBHOOK_SECRET"]
     if not (secret and signature):
         return False
     return hmac.compare_digest(_hmac_hex(secret, raw_body or b""), str(signature))

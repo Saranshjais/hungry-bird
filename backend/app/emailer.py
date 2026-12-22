@@ -1,7 +1,7 @@
 """Outgoing email over SMTP (standard library only).
 
-Configured with SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD, SMTP_FROM and
-SMTP_SECURITY (starttls | ssl | none).
+Credentials come from app.integrations (admin panel, else SMTP_* environment variables);
+SMTP_SECURITY is starttls, ssl or none.
 """
 import smtplib
 import ssl
@@ -9,6 +9,8 @@ from email.message import EmailMessage
 from email.utils import formataddr, parseaddr
 
 from flask import current_app
+
+from app import integrations
 
 SMTP_TIMEOUT_SECONDS = 10
 
@@ -21,9 +23,8 @@ class EmailSendError(Exception):
     pass
 
 
-def email_available(config=None):
-    cfg = config or current_app.config
-    return bool(cfg.get("SMTP_HOST") and cfg.get("SMTP_FROM"))
+def email_available():
+    return integrations.is_configured("smtp")
 
 
 def mask_email(email):
@@ -33,9 +34,9 @@ def mask_email(email):
 
 def send_email(to, subject, text, html=None):
     """Send one message. Raises EmailNotConfigured or EmailSendError."""
-    cfg = current_app.config
-    if not email_available(cfg):
+    if not email_available():
         raise EmailNotConfigured()
+    cfg = integrations.credentials("smtp")
 
     sender_name, sender_addr = parseaddr(cfg["SMTP_FROM"])
     msg = EmailMessage()

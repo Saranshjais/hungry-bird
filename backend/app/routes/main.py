@@ -1,12 +1,13 @@
-from flask import Blueprint, jsonify, request, current_app
+from flask import Blueprint, Response, jsonify, request, current_app
 from urllib.parse import urljoin, urlparse
 from datetime import datetime, timedelta
 import re
 import requests
+from sqlalchemy.orm import selectinload
 
-from app import db, cache, limiter
+from app import db, cache, limiter, review_media
 from app.models import (
-    City, Vendor, VendorSubmission, Rating, ReelSubmission, Category, AppBanner, SiteReview,
+    City, Vendor, VendorSubmission, Rating, ReelSubmission, Category, AppBanner, AppImage, SiteReview,
     AppNotification, ContactMessage, Report, Favorite, SubscriptionPlan, Trail, REPORT_TARGETS,
 )
 from app.helpers import (
@@ -354,6 +355,7 @@ def _review_dict(r, viewer):
         "author_name": r.author_name or "Anonymous",
         "is_mine": bool(viewer and r.user_id == viewer.id),
         "created_at": r.created_at.isoformat() if r.created_at else None,
+        "media": review_media.visible_media(r, viewer),
     }
 
 
@@ -377,9 +379,11 @@ def get_vendor_detail(vendor_id):
 
     reviews = (
         Rating.query.filter_by(vendor_id=vendor.id)
+        .options(selectinload(Rating.media))
         .order_by(Rating.created_at.desc())
         .all()
     )
+    review_media.refresh_soon([m for r in reviews for m in r.media])
 
     same_city = public_vendor_query().filter(Vendor.city_id == vendor.city_id, Vendor.id != vendor.id)
     if locks_apply(user):
@@ -799,7 +803,16 @@ def app_config():
         "categories": [c.to_dict() for c in categories],
         "premium": premium_config(),
         "push_available": push_available(),
+        "review_media": review_media.public_config(),
     })
+
+
+@main_bp.route("/images/<image_id>", methods=["GET"])
+def app_image(image_id):
+    """An image uploaded from the admin panel. Ids are never reused, so clients may cache forever."""
+    image = db.get_or_404(AppImage, image_id)
+    return Response(image.data, mimetype=image.content_type,
+                    headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
 @main_bp.route("/categories", methods=["GET"])

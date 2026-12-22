@@ -25,7 +25,7 @@ function EmailBadge({ user }) {
 }
 
 const RESET_ERRORS = {
-  EMAIL_NOT_CONFIGURED: "Email isn't set up on the server (SMTP settings missing), so no reset email could be sent.",
+  EMAIL_NOT_CONFIGURED: "Email isn't set up yet (Mobile App Settings → Configuration), so no reset email could be sent.",
   EMAIL_SEND_FAILED: "The reset email could not be sent (the mail server refused it). Please try again in a few minutes.",
   RATE_LIMITED: "Too many codes were sent to this email recently. Try again in a little while.",
 };

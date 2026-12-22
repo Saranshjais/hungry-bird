@@ -199,7 +199,7 @@ Important configuration groups:
 - Client: `NEXT_PUBLIC_API_URL` and Flutter `--dart-define=API_BASE_URL=...`.
 - Operations: rate-limit storage URI, admin bootstrap credentials, minimum app version, maintenance mode, notification settings.
 
-Secrets must remain in Render/Vercel/native build secret configuration and out of source control.
+Razorpay and SMTP credentials are entered in the admin panel (Super Admin only) and stored encrypted in `app_settings` with a key derived from `SECRET_KEY` (`app/integrations.py`); the environment variables are only a fallback. All other secrets must remain in Render/Vercel/native build secret configuration and out of source control.
 
 ## 8. Main runtime flows
 

@@ -143,11 +143,13 @@ def create_app(config_overrides=None):
     from app.routes.admin_api import admin_api_bp
     from app.routes.auth_api import auth_api
     from app.routes.premium_api import premium_api
+    from app.routes.reviews_api import reviews_api
 
     app.register_blueprint(main_bp, url_prefix="/api")
     app.register_blueprint(admin_api_bp)
     app.register_blueprint(auth_api)
     app.register_blueprint(premium_api)
+    app.register_blueprint(reviews_api)
 
     # The schema is owned by Alembic (`flask db upgrade`); only the first admin is created here.
     with app.app_context():

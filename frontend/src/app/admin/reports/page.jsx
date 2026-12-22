@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { CircleCheck, CircleSlash, Clapperboard, ExternalLink, Flag, MessageSquareText, RotateCcw, ShieldAlert, Store, Trash2, User } from "lucide-react";
 import { adminFetch, can, formatDate, formatDateTime } from "../lib/api";
-import { useAdmin, useCan } from "../lib/hooks";
+import { useAdmin, useCan, useCanRead } from "../lib/hooks";
 import { useToast } from "../components/Toast";
 import Modal, { useConfirm } from "../components/Modal";
 import { EmptyState, ErrorBanner, Field, Loading, PageHeader, ReadOnlyNote, StatusBadge, Tabs } from "../components/ui";
@@ -15,7 +16,7 @@ const TARGETS = {
 };
 
 const TAKE_DOWN_TEXT = {
-  review: "The review will be permanently deleted and the vendor's rating recalculated.",
+  review: "The review, with any photos and videos, will be permanently deleted and the vendor's rating recalculated.",
   reel: "The reel will be hidden (rejected) so it no longer shows on the website.",
   vendor: "The vendor will be hidden from the app and the website (status set to Hidden). You can unhide it later from Vendors.",
 };
@@ -28,6 +29,7 @@ export default function AdminReports() {
   const confirm = useConfirm();
   const { admin, refreshCounts } = useAdmin();
   const canWrite = useCan("reports");
+  const canOpenReviews = useCanRead("reviews");
   // The backend says per report (`can_take_down`); otherwise check the target's area ourselves.
   const canTakeDown = (r) => canWrite && (typeof r.can_take_down === "boolean" ? r.can_take_down : can(TARGET_AREA[r.target_type] || "vendors", admin));
 
@@ -189,6 +191,11 @@ export default function AdminReports() {
                       <a href={`/vendor/${r.target.vendor_id}`} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline inline-flex items-center gap-1">
                         Open on website <ExternalLink size={12} />
                       </a>
+                      {r.target_type === "review" && r.target.exists && canOpenReviews && (
+                        <Link href={`/admin/ratings?vendor=${r.target.vendor_id}&review=${r.target_id}`} className="block text-blue-600 hover:underline">
+                          Open in admin Reviews
+                        </Link>
+                      )}
                     </div>
                   )}
                   {r.status !== "pending" && (

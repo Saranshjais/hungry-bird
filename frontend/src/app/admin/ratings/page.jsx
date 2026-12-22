@@ -1,18 +1,36 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { BarChart3, Calculator, CircleCheck, CircleX, ExternalLink, Info, MessageSquareText, Quote, Star, Trash2, X } from "lucide-react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { BarChart3, Calculator, CircleCheck, CircleX, ExternalLink, Info, MessageSquareText, Pencil, Quote, Star, Trash2, X } from "lucide-react";
 import { adminFetch, canSeePersonalData, formatDate, formatDateTime, qs } from "../lib/api";
 import { useAdmin, useCan, useDebounce, usePageFor } from "../lib/hooks";
 import { useToast } from "../components/Toast";
-import { useConfirm } from "../components/Modal";
-import { EmptyState, ErrorBanner, Loading, PageHeader, Pagination, ReadOnlyNote, SearchInput, Stars, StatusBadge, Tabs } from "../components/ui";
+import Modal, { useConfirm } from "../components/Modal";
+import { describeMedia, mediaNoun, mediaOf, mediaThumbId, ReviewMediaThumbs, ReviewMediaViewer } from "../components/ReviewMedia";
+import { EmptyState, ErrorBanner, Field, Loading, PageHeader, Pagination, ReadOnlyNote, SearchInput, Stars, StatusBadge, Tabs } from "../components/ui";
 
 const PER_PAGE = 25;
+const MAX_REVIEW_TEXT = 1000;
 
-export default function AdminReviews() {
+export default function AdminReviewsPage() {
+  return (
+    <Suspense fallback={<Loading label="Loading reviews..." />}>
+      <AdminReviewsFromUrl />
+    </Suspense>
+  );
+}
+
+/** ?vendor=<id>&review=<id> opens one vendor's reviews with a review highlighted (used by Reports). */
+function AdminReviewsFromUrl() {
+  const params = useSearchParams();
+  const id = (name) => (/^\d+$/.test(params.get(name) || "") ? Number(params.get(name)) : null);
+  return <AdminReviews key={params.toString()} vendorId={id("vendor")} reviewId={id("review")} />;
+}
+
+function AdminReviews({ vendorId, reviewId }) {
   const [tab, setTab] = useState("reviews");
-  const [vendorFilter, setVendorFilter] = useState(null); // { id, name }
+  const [vendorFilter, setVendorFilter] = useState(vendorId ? { id: vendorId, name: "" } : null); // { id, name }
 
   const showVendorReviews = (vendor) => {
     setVendorFilter(vendor);
@@ -32,14 +50,24 @@ export default function AdminReviews() {
           { value: "site", label: "Website testimonials", icon: Quote },
         ]}
       />
-      {tab === "reviews" && <VendorReviews vendorFilter={vendorFilter} clearVendor={() => setVendorFilter(null)} />}
+      {tab === "reviews" && <VendorReviews vendorFilter={vendorFilter} highlightId={reviewId} clearVendor={() => setVendorFilter(null)} />}
       {tab === "summary" && <RatingSummary onShowReviews={showVendorReviews} />}
       {tab === "site" && <SiteReviews />}
     </div>
   );
 }
 
-function VendorReviews({ vendorFilter, clearVendor }) {
+/** Focus the first of these element ids that is still on the page, without moving the scroll position. */
+function focusFirst(...ids) {
+  requestAnimationFrame(() => {
+    const el = ids.map((id) => document.getElementById(id)).find(Boolean);
+    el?.focus({ preventScroll: true });
+  });
+}
+
+const editButtonId = (reviewId) => `review-edit-${reviewId}`;
+
+function VendorReviews({ vendorFilter, clearVendor, highlightId }) {
   const toast = useToast();
   const confirm = useConfirm();
   const { admin } = useAdmin();
@@ -52,6 +80,10 @@ function VendorReviews({ vendorFilter, clearVendor }) {
   const [data, setData] = useState({ reviews: [], total: 0, page: 1, pages: 1 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [viewer, setViewer] = useState(null); // { reviewId, mediaId }
+  const [removingMedia, setRemovingMedia] = useState(false);
+  const [editing, setEditing] = useState(null); // the review being edited
+  const scrolledToHighlight = useRef(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -70,10 +102,65 @@ function VendorReviews({ vendorFilter, clearVendor }) {
     load();
   }, [load]);
 
+  const highlighted = highlightId ? data.reviews.find((r) => r.id === highlightId) : null;
+  useEffect(() => {
+    if (!highlighted || scrolledToHighlight.current) return;
+    scrolledToHighlight.current = true;
+    document.getElementById(`review-row-${highlighted.id}`)?.scrollIntoView({ block: "center" });
+  }, [highlighted]);
+
+  const patchReview = (id, change) => setData((d) => ({ ...d, reviews: d.reviews.map((r) => (r.id === id ? { ...r, ...change(r) } : r)) }));
+
+  const viewed = viewer && data.reviews.find((r) => r.id === viewer.reviewId);
+
+  const closeViewer = () => {
+    setViewer(null);
+    focusFirst(mediaThumbId({ id: viewer.mediaId }), editButtonId(viewer.reviewId));
+  };
+
+  const removeMedia = async (r, m) => {
+    const noun = mediaNoun(m);
+    setRemovingMedia(true);
+    try {
+      const ok = await confirm({
+        title: `Remove this ${noun}?`,
+        message: `The ${noun} will be permanently deleted from ${r.author_name}'s review. The rating and comment stay.`,
+        confirmLabel: `Remove ${noun}`,
+        danger: true,
+      });
+      if (!ok) return;
+      const res = await adminFetch(`/reviews/${r.id}/media/${m.id}`, { method: "DELETE" });
+      toast.success(res.message || `The ${noun} was removed`);
+      const list = mediaOf(r);
+      const index = list.findIndex((x) => x.id === m.id);
+      const next = list[index + 1] || list[index - 1];
+      patchReview(r.id, (row) => ({ media: mediaOf(row).filter((x) => x.id !== m.id) }));
+      if (next) setViewer({ reviewId: r.id, mediaId: next.id });
+      else closeViewer();
+    } catch (err) {
+      toast.error(err.message);
+      if (err.status === 404) {
+        // Someone else (or the customer) already removed it: show what is really there.
+        closeViewer();
+        load();
+      }
+    } finally {
+      setRemovingMedia(false);
+    }
+  };
+
+  const closeEditor = () => {
+    setEditing(null);
+    focusFirst(editButtonId(editing.id));
+  };
+
   const remove = async (r) => {
+    const media = mediaOf(r);
     const ok = await confirm({
       title: "Delete this review?",
-      message: `The ${r.rating_value}★ review by ${r.author_name} on ${r.vendor_name || "this vendor"} will be removed and the vendor's average rating recalculated.`,
+      message:
+        `The ${r.rating_value}★ review by ${r.author_name} on ${r.vendor_name || "this vendor"} will be removed and the vendor's average rating recalculated.` +
+        (media.length ? `\n\nIts ${describeMedia(media)} will be permanently deleted too.` : ""),
       confirmLabel: "Delete review",
       danger: true,
     });
@@ -98,7 +185,7 @@ function VendorReviews({ vendorFilter, clearVendor }) {
         {!canSeePersonalData(admin) && <span className="text-xs text-neutral-500 px-2">Reviewer emails and IPs are only shown to roles that can see user data.</span>}
         {vendorFilter && (
           <span className="admin-badge brand !text-sm !py-1">
-            Vendor: {vendorFilter.name}
+            Vendor: {vendorFilter.name || data.reviews.find((r) => r.vendor_id === vendorFilter.id)?.vendor_name || `#${vendorFilter.id}`}
             <button type="button" onClick={clearVendor} className="ml-1 flex" aria-label="Clear vendor filter">
               <X size={13} />
             </button>
@@ -107,6 +194,13 @@ function VendorReviews({ vendorFilter, clearVendor }) {
       </div>
 
       <ErrorBanner message={error} onRetry={load} />
+
+      {highlightId && !highlighted && !loading && !error && data.reviews.length > 0 && page === 1 && !q && !lowOnly && vendorFilter && (
+        <div className="admin-note info">
+          <Info size={16} className="shrink-0 mt-0.5" />
+          <span>{data.pages > 1 ? "The reported review isn't on this page. Look through the next pages to find it." : "The reported review is no longer here. It may have been deleted."}</span>
+        </div>
+      )}
 
       {loading && data.reviews.length === 0 ? (
         <Loading label="Loading reviews..." />
@@ -117,7 +211,7 @@ function VendorReviews({ vendorFilter, clearVendor }) {
       ) : (
         <>
           <div className="admin-table-container" style={{ opacity: loading ? 0.6 : 1 }}>
-            <table className="admin-table">
+            <table className="admin-table admin-reviews-table">
               <thead>
                 <tr>
                   <th>Vendor</th>
@@ -130,18 +224,20 @@ function VendorReviews({ vendorFilter, clearVendor }) {
               </thead>
               <tbody>
                 {data.reviews.map((r) => (
-                  <tr key={r.id}>
+                  <tr key={r.id} id={`review-row-${r.id}`} className={r.id === highlightId ? "bg-amber-50" : ""}>
                     <td style={{ minWidth: 160 }}>
                       <a href={`/vendor/${r.vendor_id}`} target="_blank" rel="noreferrer" className="font-semibold text-neutral-900 hover:text-brand-600 inline-flex items-center gap-1">
                         {r.vendor_name || `Vendor #${r.vendor_id}`} <ExternalLink size={11} className="text-neutral-400" />
                       </a>
                       <div className="text-xs text-neutral-500">{r.city_name || ""}</div>
+                      {r.id === highlightId && <span className="admin-badge pending mt-1">Reported review</span>}
                     </td>
                     <td>
                       <span className={`font-semibold whitespace-nowrap ${r.rating_value <= 2 ? "text-rose-600" : "text-amber-600"}`}>★ {r.rating_value}</span>
                     </td>
-                    <td style={{ minWidth: 260, maxWidth: 480 }}>
-                      {r.review_text ? <div className="text-sm text-neutral-700 whitespace-pre-line line-clamp-4">{r.review_text}</div> : <span className="text-neutral-400 italic text-xs">Rating only</span>}
+                    <td className="review-body" style={{ minWidth: 260, maxWidth: 480 }}>
+                      {r.review_text ? <div className="text-sm text-neutral-700 whitespace-pre-line line-clamp-4">{r.review_text}</div> : <span className="text-neutral-400 italic text-xs">{mediaOf(r).length ? "No comment" : "Rating only"}</span>}
+                      <ReviewMediaThumbs review={r} className="mt-2" onOpen={(m) => setViewer({ reviewId: r.id, mediaId: m.id })} />
                     </td>
                     <td style={{ minWidth: 150 }}>
                       <div className="font-medium">{r.author_name}</div>
@@ -153,9 +249,14 @@ function VendorReviews({ vendorFilter, clearVendor }) {
                     </td>
                     {canWrite && (
                       <td className="actions">
-                        <button type="button" className="admin-btn admin-btn-ghost admin-icon-btn !text-rose-600" title="Delete review" onClick={() => remove(r)}>
-                          <Trash2 size={15} />
-                        </button>
+                        <div className="admin-actions">
+                          <button type="button" id={editButtonId(r.id)} className="admin-btn admin-btn-ghost admin-icon-btn" title="Edit comment" aria-label={`Edit the comment by ${r.author_name}`} onClick={() => setEditing(r)}>
+                            <Pencil size={15} />
+                          </button>
+                          <button type="button" className="admin-btn admin-btn-ghost admin-icon-btn !text-rose-600" title="Delete review" aria-label={`Delete the review by ${r.author_name}`} onClick={() => remove(r)}>
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
                       </td>
                     )}
                   </tr>
@@ -166,7 +267,95 @@ function VendorReviews({ vendorFilter, clearVendor }) {
           <Pagination page={data.page} pages={data.pages} total={data.total} perPage={data.per_page || PER_PAGE} onChange={setPage} noun="reviews" />
         </>
       )}
+
+      {viewed && (
+        <ReviewMediaViewer
+          review={viewed}
+          mediaId={viewer.mediaId}
+          onSelect={(m) => setViewer({ reviewId: viewed.id, mediaId: m.id })}
+          onClose={closeViewer}
+          onRemove={(m) => removeMedia(viewed, m)}
+          canRemove={canWrite}
+          busy={removingMedia}
+        />
+      )}
+      {editing && (
+        <EditCommentModal
+          review={editing}
+          onClose={closeEditor}
+          onSaved={(text) => {
+            patchReview(editing.id, () => ({ review_text: text }));
+            closeEditor();
+          }}
+        />
+      )}
     </>
+  );
+}
+
+/** Edit a review's comment. The customer's star rating is shown but can't be changed. */
+function EditCommentModal({ review, onClose, onSaved }) {
+  const toast = useToast();
+  const [text, setText] = useState(review.review_text || "");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const length = [...text].length; // characters as the server counts them (an emoji is one)
+  const tooLong = length > MAX_REVIEW_TEXT;
+  const unchanged = text.trim() === (review.review_text || "").trim();
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (saving || tooLong || unchanged) return;
+    setSaving(true);
+    setError("");
+    try {
+      const res = await adminFetch(`/reviews/${review.id}`, { method: "PUT", body: { review_text: text.trim() } });
+      toast.success(res.message || "Comment updated");
+      onSaved(res.review ? res.review.review_text : text.trim());
+    } catch (err) {
+      setError(err.message);
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      busy={saving}
+      title="Edit comment"
+      subtitle={`${review.author_name} on ${review.vendor_name || `Vendor #${review.vendor_id}`}`}
+      footer={
+        <>
+          <button type="button" className="admin-btn" onClick={onClose} disabled={saving}>
+            Cancel
+          </button>
+          <button type="submit" form="edit-review-comment" className="admin-btn admin-btn-primary" disabled={saving || tooLong || unchanged}>
+            {saving ? "Saving..." : "Save comment"}
+          </button>
+        </>
+      }
+    >
+      <form id="edit-review-comment" className="admin-form" onSubmit={submit}>
+        <Field label="Rating" hint="Stars stay as the customer gave them and can't be changed.">
+          <Stars value={review.rating_value} />
+        </Field>
+        <Field label="Comment">
+          <textarea className="admin-textarea" rows={6} autoFocus aria-label="Comment" aria-describedby="edit-review-hint" aria-invalid={tooLong} value={text} onChange={(e) => setText(e.target.value)} />
+          <div id="edit-review-hint" className="admin-hint flex justify-between gap-3">
+            <span>{tooLong ? "This comment is too long." : "Leave empty to remove the comment."}</span>
+            <span className={`tabular-nums whitespace-nowrap ${tooLong ? "text-rose-600 font-semibold" : ""}`}>
+              {length} / {MAX_REVIEW_TEXT}
+            </span>
+          </div>
+        </Field>
+        {error && (
+          <div className="admin-error !mb-0" role="alert">
+            {error}
+          </div>
+        )}
+      </form>
+    </Modal>
   );
 }
 

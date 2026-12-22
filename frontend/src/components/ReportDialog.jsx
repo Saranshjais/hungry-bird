@@ -2,7 +2,7 @@
 
 // "Report a problem" dialog → POST /api/reports (target_type: vendor | review | reel).
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Flag, X, CheckCircle2, Loader2 } from 'lucide-react';
 import { api, errorMessage } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
@@ -23,6 +23,9 @@ export default function ReportDialog({ targetType, targetId, title = 'Report a p
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
+  const panelRef = useRef(null);
+
+  useEffect(() => panelRef.current?.focus(), []);
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
@@ -64,7 +67,7 @@ export default function ReportDialog({ targetType, targetId, title = 'Report a p
 
   return (
     <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-labelledby="report-title" className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] supports-[height:100dvh]:max-h-[90dvh] overflow-y-auto">
+      <div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="report-title" className="outline-none bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] supports-[height:100dvh]:max-h-[90dvh] overflow-y-auto">
         <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-3 border-b border-stone-100 sticky top-0 bg-white">
           <h2 id="report-title" className="text-lg font-extrabold text-stone-900 flex items-center gap-2">
             <Flag size={17} className="text-red-500" /> {title}

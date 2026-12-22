@@ -5,7 +5,7 @@ import time
 from flask import Blueprint, current_app, jsonify, request
 
 from app import db, limiter
-from app import payments
+from app import integrations, payments
 from app.helpers import PAYMENT_METHODS, api_error, get_settings, token_required, user_or_ip_key
 from app.models import Payment, SubscriptionEvent, SubscriptionPlan, utc_iso
 
@@ -83,7 +83,7 @@ def create_payment_order(current_user):
         "order_id": order["id"],
         "amount_paise": plan.price_paise,
         "currency": "INR",
-        "key_id": current_app.config["RAZORPAY_KEY_ID"],
+        "key_id": integrations.credentials("razorpay")["RAZORPAY_KEY_ID"],
         "name": "Street Zaika",
         "description": f"{plan.name} — {plan.duration_days} days of Premium",
         "prefill": {"name": current_user.name or "", "email": current_user.email or "", "contact": current_user.phone or ""},
@@ -118,7 +118,7 @@ def verify_payment(current_user):
 @premium_api.route("/api/payments/webhook", methods=["POST"])
 def razorpay_webhook():
     """Razorpay webhook: activates the pass even if the app was closed before /verify."""
-    if not current_app.config.get("RAZORPAY_WEBHOOK_SECRET"):
+    if not integrations.credentials("razorpay")["RAZORPAY_WEBHOOK_SECRET"]:
         return api_error("Payments are not available right now.", "PAYMENTS_NOT_CONFIGURED", 503)
     raw = request.get_data(cache=True)
     if not payments.webhook_signature_valid(raw, request.headers.get("X-Razorpay-Signature")):

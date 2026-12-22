@@ -20,7 +20,7 @@ export default function PrivacyPage() {
             <p>
               When you create an account, submit a street food vendor or leave a review, we may ask you to provide certain
               personally identifiable information that can be used to contact or identify you, such as your name, email address and
-              (optionally) phone number. We also automatically collect information like your IP address when you interact with our
+              (optionally) phone number. If you add photos or videos to a review, we collect those files too. We also automatically collect information like your IP address when you interact with our
               platform.
             </p>
           </section>
@@ -40,7 +40,16 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-bold text-stone-900 mb-3">3. Location</h2>
+            <h2 className="text-xl font-bold text-stone-900 mb-3">3. Review Photos and Videos</h2>
+            <p>
+              Photos and videos you add to a review are shown publicly with your review and name. They are stored and resized for
+              us by Cloudinary, a media hosting provider. You can remove a photo or video, or delete the whole review, on the
+              stall&apos;s page while you are logged in. Please don&apos;t upload pictures of people who haven&apos;t agreed to it.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-xl font-bold text-stone-900 mb-3">4. Location</h2>
             <p>
               If you use &ldquo;Near me&rdquo; or &ldquo;Detect location&rdquo;, your browser shares your location with the page so we can sort
               stalls by distance or pick your nearest city. On the website this happens in your browser and is not stored on our
@@ -49,7 +58,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-bold text-stone-900 mb-3">4. Payments</h2>
+            <h2 className="text-xl font-bold text-stone-900 mb-3">5. Payments</h2>
             <p>
               If you buy Street Zaika Premium, the payment is processed by Razorpay. We receive the payment status, amount and
               Razorpay&apos;s order and payment IDs so we can activate your pass. We never see or store your UPI PIN, card or bank
@@ -58,16 +67,16 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-bold text-stone-900 mb-3">5. Data Sharing</h2>
+            <h2 className="text-xl font-bold text-stone-900 mb-3">6. Data Sharing</h2>
             <p>
               We do not sell, trade, or rent your personal identification information to others. We share data only with the
-              service providers we need to run Street Zaika (for example hosting, email delivery and payment processing), and only
+              service providers we need to run Street Zaika (for example hosting, photo and video storage, email delivery and payment processing), and only
               for that purpose.
             </p>
           </section>
 
           <section>
-            <h2 className="text-xl font-bold text-stone-900 mb-3">6. Security</h2>
+            <h2 className="text-xl font-bold text-stone-900 mb-3">7. Security</h2>
             <p>
               The security of your Personal Information is important to us, but remember that no method of transmission over the
               Internet, or method of electronic storage, is 100% secure. While we strive to use commercially acceptable means to
@@ -76,7 +85,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-bold text-stone-900 mb-3">7. Deleting Your Account</h2>
+            <h2 className="text-xl font-bold text-stone-900 mb-3">8. Deleting Your Account</h2>
             <p>
               You can delete your account and the personal data linked to it at any time on our{' '}
               <Link href="/account/delete" className="font-bold text-brand-600">account deletion page</Link>, which also explains
@@ -85,7 +94,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-bold text-stone-900 mb-3">8. Contact Us</h2>
+            <h2 className="text-xl font-bold text-stone-900 mb-3">9. Contact Us</h2>
             <p>
               If you have any questions about this Privacy Policy, please contact us at <SupportEmail />.
             </p>

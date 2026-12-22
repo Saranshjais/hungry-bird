@@ -35,7 +35,10 @@ class Config:
     # Request size: JSON bodies stay small; upload endpoints raise this per request.
     MAX_CONTENT_LENGTH = 2 * 1024 * 1024
     MAX_REEL_UPLOAD_BYTES = 50 * 1024 * 1024
+    MAX_IMAGE_UPLOAD_BYTES = 5 * 1024 * 1024
     MAX_BULK_UPLOAD_BYTES = 10 * 1024 * 1024
+    MAX_REVIEW_PHOTO_BYTES = 10 * 1024 * 1024
+    MAX_REVIEW_VIDEO_BYTES = 50 * 1024 * 1024
 
     # API Keys
     GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY")
@@ -65,6 +68,13 @@ class Config:
     RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "")
     RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "")
     RAZORPAY_WEBHOOK_SECRET = os.getenv("RAZORPAY_WEBHOOK_SECRET", "")
+
+    # Review photos and videos (Cloudinary). Without all three the feature is switched off.
+    CLOUDINARY_CLOUD_NAME = os.getenv("CLOUDINARY_CLOUD_NAME", "").strip()
+    CLOUDINARY_API_KEY = os.getenv("CLOUDINARY_API_KEY", "").strip()
+    CLOUDINARY_API_SECRET = os.getenv("CLOUDINARY_API_SECRET", "").strip()
+    # This API's own https address, for Cloudinary's "video is ready" call. Render sets it by itself.
+    PUBLIC_API_URL = (os.getenv("PUBLIC_API_URL") or os.getenv("RENDER_EXTERNAL_URL") or "").strip().rstrip("/")
 
     # Pagination / limits (future-proofing)
     ITEMS_PER_PAGE = 12

@@ -980,6 +980,18 @@
   to { transform: none; opacity: 1; }
 }
 
+/* Full-screen photo / video viewer (below .admin-modal-backdrop, so confirmations open on top) */
+.admin-media-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(10, 10, 10, 0.94);
+  display: flex;
+  flex-direction: column;
+  animation: admin-fade-in 0.15s ease;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
 /* ===== Toasts ===== */
 .admin-toast-stack {
   position: fixed;
@@ -1536,6 +1548,42 @@
 
   .admin-modal-backdrop {
     padding: 8px;
+  }
+
+  /* Vendor reviews: one card per review instead of a sideways-scrolling table */
+  .admin-reviews-table,
+  .admin-reviews-table tbody {
+    display: block;
+  }
+
+  .admin-reviews-table thead {
+    display: none;
+  }
+
+  .admin-reviews-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    align-items: start;
+    padding: 14px;
+    border-bottom: 1px solid #e5e5e5;
+  }
+
+  .admin-reviews-table tr:last-child {
+    border-bottom: none;
+  }
+
+  .admin-reviews-table td {
+    min-width: 0 !important; /* the desktop column widths are inline */
+    max-width: none !important;
+    padding: 0;
+    border: none;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-reviews-table td.review-body,
+  .admin-reviews-table td.actions {
+    grid-column: 1 / -1;
   }
 }
 

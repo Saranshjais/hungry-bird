@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import {
-  MapPin, Star, Sparkles, ChevronLeft, Clock, Navigation, ShieldCheck, Flame, Loader2, MessageCircle,
-  Heart, Flag, Phone, Globe, AtSign, CalendarX, Landmark, IndianRupee, Lock, Crown, Check, RefreshCw, LogIn,
+  MapPin, Star, Sparkles, ChevronLeft, Clock, Navigation, ShieldCheck, Flame, Loader2,
+  Heart, Flag, Phone, Globe, AtSign, CalendarX, Landmark, IndianRupee, Lock, Crown, Check, RefreshCw,
 } from 'lucide-react';
 import { api, errorMessage } from '../../../lib/api';
 import { useAuth } from '../../../context/AuthContext';
@@ -19,164 +19,15 @@ import {
 import { loginHref } from '../../../components/RequireAuth';
 import LockedVendorCard, { lockedMeta, LockedRating } from '../../../components/vendors/LockedVendorCard';
 import ReportDialog from '../../../components/ReportDialog';
+import CustomerMediaStrip from '../../../components/reviews/CustomerMediaStrip';
+import MediaViewer from '../../../components/reviews/MediaViewer';
+import ReviewForm from '../../../components/reviews/ReviewForm';
+import ReviewItem from '../../../components/reviews/ReviewItem';
+import StarRow from '../../../components/reviews/StarRow';
+import { vendorMediaItems } from '../../../components/reviews/reviewMedia';
+import { useProcessingPoll } from '../../../components/reviews/useProcessingPoll';
 
 const VendorMap = dynamic(() => import('./VendorMap'), { ssr: false });
-
-function StarRow({ value = 0, size = 14 }) {
-  return (
-    <div className="flex items-center" aria-hidden="true">
-      {[1, 2, 3, 4, 5].map(star => (
-        <Star
-          key={star}
-          size={size}
-          className={Math.round(value) >= star ? "fill-brand-500 text-brand-500" : "fill-stone-100 text-stone-200"}
-        />
-      ))}
-    </div>
-  );
-}
-
-function ReviewForm({ vendorId, myReview, onSubmitted }) {
-  const { user } = useAuth();
-  const { allowGuestReviews } = useConfig();
-  const [selectedStar, setSelectedStar] = useState(myReview ? Math.round(myReview.rating_value) : 0);
-  const [reviewText, setReviewText] = useState(myReview?.review_text || "");
-  const [authorName, setAuthorName] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState(null);
-  const [saved, setSaved] = useState(false);
-  const next = `/vendor/${vendorId}`;
-
-  if (!user && !allowGuestReviews) {
-    return (
-      <div className="panel bg-white p-5 sm:p-6 text-center">
-        <h3 className="font-extrabold text-stone-900 text-base mb-2 flex items-center justify-center gap-2">
-          <MessageCircle size={18} className="text-brand-500" /> Rate this stall
-        </h3>
-        <p className="text-sm text-stone-500 mb-4">Log in to rate and review stalls.</p>
-        <Link href={loginHref(next)} className="btn-primary"><LogIn size={15} /> Log in to review</Link>
-      </div>
-    );
-  }
-
-  const submit = async () => {
-    if (!selectedStar || isSubmitting) return;
-    setIsSubmitting(true);
-    setError(null);
-    setSaved(false);
-    try {
-      const data = await api(`/api/vendors/${vendorId}/rate`, {
-        method: 'POST',
-        body: {
-          rating: selectedStar,
-          review_text: reviewText.trim(),
-          ...(user ? {} : { author_name: authorName.trim() }),
-        },
-      });
-      onSubmitted({
-        avg_rating: data.avg_rating,
-        total_ratings: data.total_ratings,
-        review: data.review || {
-          id: `local-${Date.now()}`,
-          rating_value: selectedStar,
-          review_text: reviewText.trim(),
-          author_name: user ? user.name : authorName.trim() || 'Anonymous',
-          is_mine: !!user,
-          created_at: new Date().toISOString(),
-        },
-      });
-      setSaved(true);
-      if (!user) {
-        setSelectedStar(0);
-        setReviewText("");
-        setAuthorName("");
-      }
-    } catch (e) {
-      setError(e);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  return (
-    <div className="panel bg-white p-5 sm:p-6">
-      <h3 className="font-extrabold text-stone-900 text-base mb-1 flex items-center gap-2">
-        <MessageCircle size={18} className="text-brand-500" /> {myReview ? 'Update your review' : 'Rate this stall'}
-      </h3>
-      {myReview && <p className="text-xs text-stone-500 mb-3">You've reviewed this stall — posting again updates your review.</p>}
-      <div className="flex items-center gap-1.5 mb-4 mt-3" role="radiogroup" aria-label="Your rating">
-        {[1, 2, 3, 4, 5].map(star => (
-          <button
-            key={star}
-            type="button"
-            role="radio"
-            aria-checked={selectedStar === star}
-            aria-label={`${star} star${star > 1 ? 's' : ''}`}
-            onClick={() => setSelectedStar(star)}
-            className="p-1 transition-transform hover:scale-110 active:scale-95"
-          >
-            <Star
-              size={26}
-              className={star <= selectedStar ? "text-amber-500" : "text-stone-300"}
-              fill={star <= selectedStar ? "#f59e0b" : "transparent"}
-            />
-          </button>
-        ))}
-      </div>
-
-      <AnimatePresence>
-        {selectedStar > 0 && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden flex flex-col gap-2.5"
-          >
-            {!user && (
-              <input
-                type="text"
-                placeholder="Your name (optional)"
-                maxLength={100}
-                value={authorName}
-                onChange={e => setAuthorName(e.target.value)}
-                className="w-full text-sm p-3 border border-stone-200 rounded-xl outline-none focus:border-brand-500 transition-colors"
-              />
-            )}
-            <textarea
-              placeholder="What did you order? How was it?"
-              maxLength={1000}
-              value={reviewText}
-              onChange={e => setReviewText(e.target.value)}
-              className="w-full text-sm p-3 border border-stone-200 rounded-xl outline-none focus:border-brand-500 min-h-[80px] resize-none transition-colors"
-            />
-            {error && (
-              <p className="text-xs text-red-500 font-semibold">
-                {error.status === 401 ? (
-                  <>Please <Link href={loginHref(next)} className="underline">log in</Link> to post a review.</>
-                ) : (
-                  errorMessage(error, { default: "Couldn't submit your review. Please try again." })
-                )}
-              </p>
-            )}
-            {saved && <p className="text-xs text-emerald-600 font-semibold flex items-center gap-1"><Check size={13} /> Thanks — your review is posted.</p>}
-            {!user && (
-              <p className="text-[11px] text-stone-400">
-                Posting as a guest. <Link href={loginHref(next)} className="font-bold text-stone-600 underline">Log in</Link> to post under your name.
-              </p>
-            )}
-            <button
-              onClick={submit}
-              disabled={isSubmitting}
-              className="btn-orange justify-center mt-1"
-            >
-              {isSubmitting ? <Loader2 size={16} className="animate-spin" /> : myReview ? 'Update Review' : 'Submit Review'}
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
 
 function FavoriteButton({ vendorId, initial }) {
   const { user } = useAuth();
@@ -303,6 +154,7 @@ function LockedVendorView({ vendor }) {
 
 export default function VendorDetailPage() {
   const { id } = useParams();
+  const { user } = useAuth();
   const premiumOn = useConfig().premium.enabled;
   const [vendor, setVendor] = useState(null);
   const [reviews, setReviews] = useState([]);
@@ -311,6 +163,10 @@ export default function VendorDetailPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
   const [report, setReport] = useState(null); // { type, id, title }
+  const [viewer, setViewer] = useState(null); // { items: [{ media, review }], index }
+  const [formBusy, setFormBusy] = useState(false);
+  const formRef = useRef(null);
+  const reviewsHeadingRef = useRef(null);
 
   const load = useCallback(() => {
     if (!id) return;
@@ -343,10 +199,41 @@ export default function VendorDetailPage() {
       const i = list.findIndex(r => r.id === review.id || (review.is_mine && r.is_mine));
       if (i === -1) return [review, ...list];
       const copy = list.slice();
-      copy[i] = review;
+      copy[i] = { ...review, media: review.media ?? list[i].media };
       return copy;
     });
   };
+
+  const updateMedia = (reviewId, change) =>
+    setReviews(list => list.map(r => (r.id === reviewId ? { ...r, media: change(r.media || []) } : r)));
+  // A new video replaces one that couldn't be processed (the server drops it too).
+  const handleMediaAdded = (reviewId, media) =>
+    updateMedia(reviewId, list => [
+      ...list.filter(m => m.id !== media.id && !(media.type === 'video' && m.type === 'video' && m.status === 'failed')), media,
+    ]);
+  const handleMediaRemoved = (reviewId, mediaId) =>
+    updateMedia(reviewId, list => list.filter(m => m.id !== mediaId));
+
+  // Only the files we asked about: others may have been added or removed while the answer was on its way.
+  useProcessingPoll(reviews, (reviewId, askedIds, fresh) =>
+    updateMedia(reviewId, list => list.flatMap(m => (askedIds.includes(m.id) ? fresh.filter(f => f.id === m.id) : [m]))));
+
+  const handleReviewDeleted = (review, { avg_rating, total_ratings }) => {
+    setReviews(list => list.filter(r => r.id !== review.id));
+    if (total_ratings !== undefined) {
+      setVendor(v => ({ ...v, rating: avg_rating ?? null, avg_rating: avg_rating ?? null, total_ratings }));
+    }
+    reviewsHeadingRef.current?.focus();
+  };
+
+  const editMyReview = () => {
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    formRef.current?.querySelector('textarea')?.focus({ preventScroll: true });
+  };
+
+  const reportReview = review => setReport({ type: 'review', id: review.id, title: 'Report this review' });
+  const closeViewer = useCallback(() => setViewer(null), []);
+  const customerMedia = useMemo(() => vendorMediaItems(reviews), [reviews]);
 
   if (loading && !vendor) {
     return (
@@ -496,9 +383,11 @@ export default function VendorDetailPage() {
             )}
           </div>
 
+          <CustomerMediaStrip items={customerMedia} onOpen={index => setViewer({ items: customerMedia, index })} />
+
           {/* Reviews */}
           <div className="space-y-4">
-            <h3 className="font-extrabold text-stone-900 text-lg">
+            <h3 ref={reviewsHeadingRef} tabIndex={-1} className="font-extrabold text-stone-900 text-lg outline-none">
               Reviews {reviews.length > 0 && <span className="text-stone-400 font-medium text-base">({reviews.length})</span>}
             </h3>
 
@@ -510,28 +399,29 @@ export default function VendorDetailPage() {
 
             <div className="space-y-3">
               {reviews.map(r => (
-                <div key={r.id} className="panel bg-white p-4">
-                  <div className="flex items-center justify-between gap-3 mb-2">
-                    <span className="font-bold text-stone-900 text-sm min-w-0 truncate">
-                      {r.author_name || 'Anonymous'}{r.is_mine && <span className="ml-1.5 text-[10px] font-bold text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded">You</span>}
-                    </span>
-                    <StarRow value={r.rating_value} size={13} />
-                  </div>
-                  {r.review_text && <p className="text-stone-500 text-sm leading-relaxed break-words">{r.review_text}</p>}
-                  {!r.is_mine && typeof r.id === 'number' && (
-                    <button
-                      type="button"
-                      onClick={() => setReport({ type: 'review', id: r.id, title: 'Report this review' })}
-                      className="mt-1 -mb-1 inline-flex items-center gap-1 text-[11px] font-bold text-stone-400 hover:text-red-500 py-1.5"
-                    >
-                      <Flag size={11} /> Report
-                    </button>
-                  )}
-                </div>
+                <ReviewItem
+                  key={r.id}
+                  review={r}
+                  canManage={!!user && r.is_mine && typeof r.id === 'number'}
+                  busy={formBusy}
+                  onOpenMedia={(items, index) => setViewer({ items, index })}
+                  onEdit={editMyReview}
+                  onDeleted={handleReviewDeleted}
+                  onReport={reportReview}
+                />
               ))}
             </div>
 
-            <ReviewForm vendorId={vendor.id} myReview={myReview} onSubmitted={handleReviewSubmitted} />
+            <div ref={formRef}>
+              <ReviewForm
+                vendorId={vendor.id}
+                myReview={myReview}
+                onSubmitted={handleReviewSubmitted}
+                onMediaAdded={handleMediaAdded}
+                onMediaRemoved={handleMediaRemoved}
+                onBusyChange={setFormBusy}
+              />
+            </div>
           </div>
         </div>
 
@@ -633,6 +523,10 @@ export default function VendorDetailPage() {
           )}
         </div>
       </div>
+
+      {viewer && (
+        <MediaViewer items={viewer.items} startIndex={viewer.index} paused={!!report} onReport={reportReview} onClose={closeViewer} />
+      )}
 
       {report && (
         <ReportDialog targetType={report.type} targetId={report.id} title={report.title} onClose={() => setReport(null)} />

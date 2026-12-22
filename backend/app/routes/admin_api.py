@@ -2,27 +2,34 @@ import csv
 import datetime
 import io
 import os
+import re
+import smtplib
+import uuid
 from collections import defaultdict
 from functools import wraps
 
 import jwt
 import pandas as pd
 from flask import Blueprint, Response, current_app, g, jsonify, request
+from sqlalchemy.orm import selectinload
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import db, limiter
-from app import codes
-from app.emailer import EmailNotConfigured, EmailSendError, email_available
+from app import codes, integrations
+from app.emailer import EmailNotConfigured, EmailSendError, email_available, send_email
 from app.helpers import (
     ADMIN_TOKEN_AUDIENCE, category_filter, client_ip, finite_float, get_settings,
     recompute_vendor_rating, save_settings, slugify, iso,
 )
 from app.models import (
-    ADMIN_ROLES, AdminUser, AppBanner, AppNotification, Category, City, ContactMessage,
-    Payment, Rating, ReelSubmission, Report, SiteReview, SubscriptionEvent, SubscriptionPlan,
+    ADMIN_ROLES, AdminUser, AppBanner, AppImage, AppNotification, Category, City, ContactMessage,
+    Payment, Rating, ReelSubmission, Report, ReviewMedia, SiteReview, SubscriptionEvent, SubscriptionPlan,
     Trail, User, Vendor, VendorSubmission, utc_iso,
 )
-from app.payments import extend_premium, payments_available, revoke_premium
+from app.payments import (
+    PaymentProviderError, check_credentials, extend_premium, payments_available, revoke_premium,
+)
+from app.review_media import refresh_soon, visible_media
 from app.utils import push_available, push_recipient_tokens, send_push_batch
 
 admin_api_bp = Blueprint("admin_api", __name__, url_prefix="/api/admin")
@@ -1010,7 +1017,8 @@ def get_reviews():
         query = query.filter(Rating.vendor_id == vendor_id)
     if max_rating is not None and max_rating == max_rating:
         query = query.filter(Rating.rating_value <= max_rating)
-    reviews, meta = _paginate(query.order_by(Rating.created_at.desc()))
+    reviews, meta = _paginate(query.options(selectinload(Rating.media)).order_by(Rating.created_at.desc()))
+    refresh_soon([m for r in reviews for m in r.media])
     personal = _sees_personal_data()
     data = [{
         "id": r.id, "vendor_id": r.vendor_id, "vendor_name": r.vendor.name if r.vendor else None,
@@ -1020,8 +1028,34 @@ def get_reviews():
         "user_email": (r.user.email if r.user else None) if personal else None,
         "user_ip": r.user_ip if personal else None,
         "created_at": iso(r.created_at),
+        "media": visible_media(r, staff=True),
     } for r in reviews]
     return jsonify({"reviews": data, **meta})
+
+
+@admin_api_bp.route("/reviews/<int:review_id>", methods=["PUT"])
+@admin_required("reviews")
+def update_review(review_id):
+    """Staff correct the comment only; the stars stay as the customer gave them."""
+    review = db.get_or_404(Rating, review_id)
+    data = _json()
+    if not isinstance(data, dict) or not isinstance(data.get("review_text", 0), (str, type(None))):
+        return jsonify({"success": False, "error": "review_text is required", "code": "VALIDATION"}), 400
+    text = _clean_str(data["review_text"])
+    if text and len(text) > 1000:
+        return jsonify({"success": False, "error": "Reviews can be at most 1000 characters", "code": "VALIDATION"}), 400
+    review.review_text = text
+    db.session.commit()
+    return jsonify({"message": "Review updated.", "review": {"id": review.id, "review_text": review.review_text}})
+
+
+@admin_api_bp.route("/reviews/<int:review_id>/media/<int:media_id>", methods=["DELETE"])
+@admin_required("reviews")
+def delete_review_media(review_id, media_id):
+    media = ReviewMedia.query.filter_by(id=media_id, rating_id=review_id).first_or_404()
+    db.session.delete(media)
+    db.session.commit()
+    return jsonify({"message": "File deleted."})
 
 
 @admin_api_bp.route("/reviews/<int:review_id>", methods=["DELETE"])
@@ -1781,11 +1815,114 @@ def update_app_settings():
     return jsonify({"message": "App configuration saved.", "settings": {**settings, **status}, **status})
 
 
+# ==================== INTEGRATIONS (Razorpay, SMTP) ====================
+# Super Admin only. Responses never contain a secret, only whether one is saved.
+
+def _integrations_response(**extra):
+    items = {name: integrations.describe(name) for name in integrations.FIELDS}
+    return jsonify({"integrations": items, "services": _service_status(), **extra})
+
+
+@admin_api_bp.route("/integrations", methods=["GET"])
+@admin_required(super_only=True)
+def get_integrations():
+    return _integrations_response()
+
+
+@admin_api_bp.route("/integrations/<any(razorpay, smtp):name>", methods=["PUT"])
+@admin_required(super_only=True)
+def save_integration(name):
+    data = _json()
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid request", "code": "VALIDATION"}), 400
+    try:
+        integrations.save(name, data)
+    except ValueError as exc:
+        return jsonify({"error": str(exc), "code": "VALIDATION"}), 400
+    current_app.logger.info("%s credentials saved by admin %s", name, g.admin.id)
+    return _integrations_response(message="Saved. The new credentials are in use now.")
+
+
+@admin_api_bp.route("/integrations/<any(razorpay, smtp):name>", methods=["DELETE"])
+@admin_required(super_only=True)
+def remove_integration(name):
+    integrations.remove(name)
+    current_app.logger.info("%s credentials removed by admin %s", name, g.admin.id)
+    return _integrations_response(message="Credentials removed.")
+
+
+@admin_api_bp.route("/integrations/<any(razorpay, smtp):name>/test", methods=["POST"])
+@limiter.limit("10 per minute")
+@admin_required(super_only=True)
+def test_integration(name):
+    """Try the saved credentials: a read-only Razorpay call, or an email to the signed-in admin."""
+    if not integrations.is_configured(name):
+        return jsonify({"error": "Save the credentials first.", "code": "NOT_CONFIGURED"}), 409
+    try:
+        if name == "razorpay":
+            check_credentials()
+            return jsonify({"message": "Razorpay accepted the keys."})
+        send_email(g.admin.email, "Street Zaika test email",
+                   "This is a test from the Street Zaika admin panel. Email is working.")
+        return jsonify({"message": f"Test email sent to {g.admin.email}."})
+    except PaymentProviderError as exc:
+        message = str(exc)
+    except EmailSendError as exc:
+        cause = exc.__cause__
+        if isinstance(cause, smtplib.SMTPAuthenticationError):
+            message = "The mail server rejected the username or password."
+        elif isinstance(cause, (smtplib.SMTPSenderRefused, smtplib.SMTPRecipientsRefused)):
+            message = "The mail server refused the sender or recipient address."
+        elif isinstance(cause, smtplib.SMTPException) and not isinstance(cause, smtplib.SMTPConnectError):
+            message = "The mail server refused the message. Check the security and login settings."
+        else:
+            message = "Could not connect to the mail server. Check the host, port and security."
+    return jsonify({"error": message, "code": "TEST_FAILED"}), 502
+
+
 @admin_api_bp.route("/banners", methods=["GET"])
 @admin_required("app")
 def get_banners():
     banners = AppBanner.query.order_by(AppBanner.sort_order.asc(), AppBanner.id.desc()).all()
     return jsonify({"banners": [b.to_dict() for b in banners]})
+
+
+_UPLOADED_IMAGE_RE = re.compile(r"/api/images/([0-9a-f]{32})$")
+
+
+def _image_type(data):
+    """Content type from the file's own bytes (never from its name), or None if unsupported."""
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
+def _drop_unused_image(url):
+    """Delete an uploaded image once no banner uses it. Call after flushing the banner change."""
+    match = _UPLOADED_IMAGE_RE.search(url or "")
+    if match and not AppBanner.query.filter(AppBanner.image_url.endswith(match.group(0))).first():
+        AppImage.query.filter_by(id=match.group(1)).delete()
+
+
+@admin_api_bp.route("/banners/image", methods=["POST"])
+@admin_required("app")
+def upload_banner_image():
+    request.max_content_length = current_app.config["MAX_IMAGE_UPLOAD_BYTES"]
+    file = request.files.get("image")
+    data = file.read() if file else b""
+    if not data:
+        return jsonify({"error": "Please choose an image"}), 400
+    content_type = _image_type(data)
+    if not content_type:
+        return jsonify({"error": "Please upload a JPG, PNG or WebP image"}), 400
+    image = AppImage(id=uuid.uuid4().hex, content_type=content_type, data=data)
+    db.session.add(image)
+    db.session.commit()
+    return jsonify({"image_url": f"{request.host_url.rstrip('/')}/api/images/{image.id}"}), 201
 
 
 def _apply_banner_fields(banner, data):
@@ -1801,6 +1938,8 @@ def _apply_banner_fields(banner, data):
         banner.link_type = data["link_type"]
     if "link_value" in data:
         banner.link_value = _clean_str(data["link_value"], 500)
+    if "show_title" in data:
+        banner.show_title = _to_bool(data["show_title"])
     if "is_active" in data:
         banner.is_active = _to_bool(data["is_active"])
     if "sort_order" in data:
@@ -1829,10 +1968,14 @@ def add_banner():
 @admin_required("app")
 def update_banner(banner_id):
     banner = db.get_or_404(AppBanner, banner_id)
+    old_image = banner.image_url
     error = _apply_banner_fields(banner, _json())
     if error:
         db.session.rollback()
         return jsonify({"error": error}), 400
+    if banner.image_url != old_image:
+        db.session.flush()
+        _drop_unused_image(old_image)
     db.session.commit()
     return jsonify({"message": "Banner updated.", "banner": banner.to_dict()})
 
@@ -1842,6 +1985,8 @@ def update_banner(banner_id):
 def delete_banner(banner_id):
     banner = db.get_or_404(AppBanner, banner_id)
     db.session.delete(banner)
+    db.session.flush()
+    _drop_unused_image(banner.image_url)
     db.session.commit()
     return jsonify({"message": "Banner deleted."})
 

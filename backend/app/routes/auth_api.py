@@ -2,11 +2,13 @@ from datetime import datetime
 
 from flask import Blueprint, request, jsonify, current_app
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import selectinload
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import db, limiter
 from app import codes
 from app.emailer import EmailNotConfigured, EmailSendError, mask_email
+from app.review_media import visible_media
 from app.models import (
     User, Vendor, Favorite, SavedVendor, VendorSubmission, Rating, ContactMessage, Report,
     Payment, SubscriptionEvent, AuthCode,
@@ -414,7 +416,10 @@ def get_user_submissions(current_user):
 @auth_api.route('/api/user/reviews', methods=['GET'])
 @token_required
 def get_user_reviews(current_user):
-    ratings = Rating.query.filter_by(user_id=current_user.id).order_by(Rating.created_at.desc()).all()
+    ratings = (
+        Rating.query.filter_by(user_id=current_user.id).options(selectinload(Rating.media))
+        .order_by(Rating.created_at.desc()).all()
+    )
     results = []
     for r in ratings:
         v = r.vendor
@@ -432,7 +437,8 @@ def get_user_reviews(current_user):
             "city_name": v.city.name if v.city else None,
             "rating_value": r.rating_value,
             "review_text": r.review_text,
-            "created_at": r.created_at.isoformat() if r.created_at else None
+            "created_at": r.created_at.isoformat() if r.created_at else None,
+            "media": visible_media(r, current_user) if card and not card.get("locked") else [],
         })
     return jsonify({"reviews": results}), 200
 

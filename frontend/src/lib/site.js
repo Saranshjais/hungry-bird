@@ -1,7 +1,7 @@
 // Fixed site facts. Anything the admin panel can change lives in /api/app/config (see ConfigContext).
 
 // Shown as "Last updated" on the legal pages. Change it whenever the policy text changes.
-export const LEGAL_LAST_UPDATED = '16 October 2026';
+export const LEGAL_LAST_UPDATED = '22 December 2026';
 
 // Name in the footer copyright line. Set NEXT_PUBLIC_LEGAL_NAME to the registered company name
 // (e.g. "Street Zaika Infotech Private Limited") once it is confirmed.

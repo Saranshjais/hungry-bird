@@ -19,7 +19,7 @@ const DELETED = [
 ];
 
 const KEPT = [
-  'Reviews, ratings and stall suggestions you posted stay on Street Zaika, but are no longer linked to your account. If you want them removed too, contact us before deleting.',
+  'Reviews (with their photos and videos), ratings and stall suggestions you posted stay on Street Zaika, but are no longer linked to your account. If you want a review removed too, delete it on the stall page before deleting your account, or contact us first.',
   'Payment records, where the law requires us to keep them (for example tax records).',
 ];
 

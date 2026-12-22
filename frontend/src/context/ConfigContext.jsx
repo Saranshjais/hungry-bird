@@ -13,11 +13,13 @@ const CACHE_TTL_MS = 5 * 60 * 1000;
 
 const str = (v) => (typeof v === 'string' ? v.trim() : '');
 const list = (v) => (Array.isArray(v) ? v : []);
+const limit = (v, fallback) => (Number.isFinite(v) && v >= 0 ? v : fallback);
 
 export function normalizeConfig(raw) {
   // Existing keys live under `settings`; new contract keys (§3) may be top-level or under settings.
   const s = { ...((raw && raw.settings) || {}), ...(raw || {}) };
   const p = (raw && raw.premium) || (raw && raw.settings && raw.settings.premium) || {};
+  const m = s.review_media || {};
   const plans = list(p.plans)
     .filter((pl) => pl && pl.id != null)
     .map((pl) => ({
@@ -53,6 +55,15 @@ export function normalizeConfig(raw) {
       paymentMethods: list(p.payment_methods),
       plans,
       benefits: list(p.benefits).map(str).filter(Boolean),
+    },
+    // Photos / videos on reviews. Off unless the server says its media storage is set up.
+    reviewMedia: {
+      enabled: m.enabled === true,
+      maxPhotos: limit(m.max_photos, 5),
+      maxPhotoBytes: limit(m.max_photo_bytes, 10 * 1024 * 1024),
+      maxVideos: limit(m.max_videos, 1),
+      maxVideoBytes: limit(m.max_video_bytes, 50 * 1024 * 1024),
+      maxVideoSeconds: limit(m.max_video_seconds, 60),
     },
     banners: list(raw && raw.banners),
     categories: list(raw && raw.categories),
