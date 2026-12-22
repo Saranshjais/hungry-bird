@@ -1,4 +1,4 @@
-# Hungry Bird — Data Dictionary
+# Street Zaika — Data Dictionary
 
 Generated: 2026-08-13 · Scope: Jaipur, Rajasthan vendor research dataset
 
@@ -8,7 +8,7 @@ Core principle: **every value is either traced to a source or NULL.** No field i
 
 | Field | Type | Meaning | Rules |
 |---|---|---|---|
-| `vendor_id` | string | Stable Hungry Bird ID. Prefix encodes origin: `HB-OSM-N/W/R<id>` (OpenStreetMap node/way/relation), `HB-DOC-####` (documented via public web sources), `HB-GOV-####` (government record), `HB-FLD-####` (field-discovered) | Primary key |
+| `vendor_id` | string | Stable Street Zaika ID. Prefix encodes origin: `HB-OSM-N/W/R<id>` (OpenStreetMap node/way/relation), `HB-DOC-####` (documented via public web sources), `HB-GOV-####` (government record), `HB-FLD-####` (field-discovered) | Primary key |
 | `vendor_name` | string | Name exactly as it appears in the source | Never invented; NULL for unnamed leads |
 | `vendor_type` | string | `food_stall_or_fast_food`, `street_cart`, `sweet_shop`, `cafe`, `eatery`, `food_court`, `shop_<osm shop tag>`, `unknown` | From source evidence only |
 | `city` / `state` | string | Always `Jaipur` / `Rajasthan` in this dataset | — |
@@ -32,7 +32,7 @@ Core principle: **every value is either traced to a source or NULL.** No field i
 | `source_name` | string | Human-readable source (e.g. "OpenStreetMap contributors (ODbL)") | — |
 | `government_registration_number` / `government_source` | string | Internal only — **never shown publicly** (§18) | NULL unless found in an official record |
 | `verification_status` | enum | `CANDIDATE`, `IN_REVIEW`, `VERIFIED`, `REJECTED` | — |
-| `verification_level` | enum | `LEVEL_0_UNVERIFIED` … `LEVEL_5_HUNGRY_BIRD_VERIFIED` | See verification_methodology.md |
+| `verification_level` | enum | `LEVEL_0_UNVERIFIED` … `LEVEL_5_STREET_ZAIKA_VERIFIED` | See verification_methodology.md |
 | `last_verified_at` | date | Date of the latest check against the source | — |
 | `verified_location` / `verified_business` / `verified_food_type` / `verified_hours` / `verified_price` | boolean | Per-fact verification flags | All start `false` |
 | `photos_source` / `photo_license_status` | string | Where photos come from and their license state | No unlicensed photos |

@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'core/router.dart';
 import 'core/theme.dart';
-import 'services/hungry_bird_api.dart';
+import 'services/street_zaika_api.dart';
 import 'services/local_store.dart';
 import 'services/location_service.dart';
 import 'services/payment_checkout.dart';
@@ -17,20 +17,20 @@ import 'state/preferences_provider.dart';
 import 'state/premium_provider.dart';
 import 'widgets/app_monitor.dart';
 
-class HungryBirdApp extends StatefulWidget {
-  const HungryBirdApp({super.key, required this.store, required this.api, this.checkout});
+class StreetZaikaApp extends StatefulWidget {
+  const StreetZaikaApp({super.key, required this.store, required this.api, this.checkout});
 
   final LocalStore store;
-  final HungryBirdApi api;
+  final StreetZaikaApi api;
 
   /// Payment sheet factory (Razorpay by default).
   final PaymentCheckout Function()? checkout;
 
   @override
-  State<HungryBirdApp> createState() => _HungryBirdAppState();
+  State<StreetZaikaApp> createState() => _StreetZaikaAppState();
 }
 
-class _HungryBirdAppState extends State<HungryBirdApp> {
+class _StreetZaikaAppState extends State<StreetZaikaApp> {
   late final GoRouter _router = buildRouter();
 
   @override
@@ -45,7 +45,7 @@ class _HungryBirdAppState extends State<HungryBirdApp> {
     final store = widget.store;
     return MultiProvider(
       providers: [
-        Provider<HungryBirdApi>.value(value: api),
+        Provider<StreetZaikaApi>.value(value: api),
         Provider<LocalStore>.value(value: store),
         ChangeNotifierProvider(create: (_) => PreferencesProvider(store)),
         ChangeNotifierProvider(create: (_) => AppConfigProvider(api)),
@@ -65,7 +65,7 @@ class _HungryBirdAppState extends State<HungryBirdApp> {
       child: Selector<PreferencesProvider, ThemeMode>(
         selector: (_, p) => p.themeMode,
         builder: (context, themeMode, _) => MaterialApp.router(
-          title: 'HungryBird',
+          title: 'Street Zaika',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),

@@ -18,10 +18,10 @@ const CONFIG_KEYS = [
 ];
 const URL_KEYS = ["play_store_url", "app_store_url", "website_url", "instagram_url", "facebook_url", "x_url", "youtube_url"];
 const SOCIAL_FIELDS = [
-  { key: "instagram_url", label: "Instagram", placeholder: "https://instagram.com/hungrybird" },
-  { key: "facebook_url", label: "Facebook", placeholder: "https://facebook.com/hungrybird" },
-  { key: "x_url", label: "X (Twitter)", placeholder: "https://x.com/hungrybird" },
-  { key: "youtube_url", label: "YouTube", placeholder: "https://youtube.com/@hungrybird" },
+  { key: "instagram_url", label: "Instagram", placeholder: "https://instagram.com/streetzaika" },
+  { key: "facebook_url", label: "Facebook", placeholder: "https://facebook.com/streetzaika" },
+  { key: "x_url", label: "X (Twitter)", placeholder: "https://x.com/streetzaika" },
+  { key: "youtube_url", label: "YouTube", placeholder: "https://youtube.com/@streetzaika" },
 ];
 
 function pickConfig(settings) {
@@ -158,7 +158,7 @@ export default function AppSettings() {
 
   return (
     <div>
-      <PageHeader title="Mobile App Settings" subtitle="Home banners, broadcast notifications and remote configuration for the HungryBird app." />
+      <PageHeader title="Mobile App Settings" subtitle="Home banners, broadcast notifications and remote configuration for the Street Zaika app." />
       <ReadOnlyNote area="app" />
       <Tabs
         value={tab}
@@ -560,7 +560,7 @@ function PhonePreview({ settings, banners }) {
         </div>
         <div className="bg-white px-4 pt-2 pb-3 border-b border-neutral-100">
           <div className="text-[13px] font-extrabold text-neutral-900">
-            Hungry<span className="text-brand-500">Bird</span>
+            Street<span className="text-brand-500">Zaika</span>
           </div>
           <div className="text-[10px] text-neutral-500">📍 {settings.default_city || "jaipur"}</div>
         </div>
@@ -808,7 +808,7 @@ function ConfigTab({ cities, banners, config, reload, onSaved }) {
               </select>
             </Field>
             <Field label="Website URL" hint={errorHint("website_url")}>
-              {urlInput("website_url", "https://hungrybird.in")}
+              {urlInput("website_url", "https://streetzaika.in")}
             </Field>
             <div className="span-all flex items-start justify-between gap-4 pt-1">
               <div>
@@ -824,7 +824,7 @@ function ConfigTab({ cities, banners, config, reload, onSaved }) {
           <h3 className="admin-card-title">
             <Link2 size={17} className="text-violet-500" /> Contact & social links
           </h3>
-          <p className="text-xs text-neutral-500 mt-0 mb-3">Shown wherever the app and website list ways to reach HungryBird. Leave a field empty to hide that link or number.</p>
+          <p className="text-xs text-neutral-500 mt-0 mb-3">Shown wherever the app and website list ways to reach Street Zaika. Leave a field empty to hide that link or number.</p>
           <div className="admin-form-grid">
             <Field label="Support email" hint={errorHint("support_email")}>
               <input
@@ -835,7 +835,7 @@ function ConfigTab({ cities, banners, config, reload, onSaved }) {
                 maxLength={150}
                 value={settings.support_email || ""}
                 onChange={(e) => set({ support_email: e.target.value })}
-                placeholder="support@hungrybird.in"
+                placeholder="support@streetzaika.in"
               />
             </Field>
             <Field label="Support phone" hint={errorHint("support_phone", "Include the country code, e.g. +91 98290 12345")}>

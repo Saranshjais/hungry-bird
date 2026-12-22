@@ -36,10 +36,10 @@ class ProfileUpdate {
   final bool verificationSent;
 }
 
-/// Typed access to the HungryBird Flask API. Failures throw [ApiException] (with
+/// Typed access to the Street Zaika Flask API. Failures throw [ApiException] (with
 /// [ApiException.code] when the server sends a machine-readable `code`).
-class HungryBirdApi {
-  HungryBirdApi(this.client);
+class StreetZaikaApi {
+  StreetZaikaApi(this.client);
 
   final ApiClient client;
 

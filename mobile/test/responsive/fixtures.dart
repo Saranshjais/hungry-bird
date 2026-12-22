@@ -302,7 +302,7 @@ List<Map<String, dynamic>> stressTrailStops() => [
       {'name': 'Masala Chowk Pani Puri & Chaat Corner', 'vendor_id': 107},
       {'name': 'Samrat Gol Gappe', 'vendor_id': 108},
       {'name': 'Shri Ganesh Ji Ki Kachori Aur Samose Ki Dukaan', 'vendor_id': 110},
-      {'name': 'Laxmi Misthan Bhandar (LMB)', 'vendor_id': null, 'note': 'Not on HungryBird yet — it\'s the big pink building on the corner.'},
+      {'name': 'Laxmi Misthan Bhandar (LMB)', 'vendor_id': null, 'note': 'Not on Street Zaika yet — it\'s the big pink building on the corner.'},
       {'name': 'Kanha Sweets', 'vendor_id': null},
       {'name': 'Rawat Kachori (second branch)', 'vendor_id': null},
     ];
@@ -381,7 +381,7 @@ Map<String, dynamic> paymentOrderJson(int planId) => {
       'amount_paise': 4900,
       'currency': 'INR',
       'key_id': 'rzp_test_key',
-      'name': 'HungryBird',
+      'name': 'Street Zaika',
       'description': 'Monthly pass — 30 days of Premium',
       'prefill': {'name': longUserName, 'email': longUserEmail, 'contact': '+919829012345'},
       'method': {'upi': true, 'card': false, 'netbanking': false, 'wallet': false, 'emi': false, 'paylater': false},
@@ -459,25 +459,25 @@ Map<String, dynamic> appConfig(FixtureMode mode, [Backend backend = const Backen
 Map<String, dynamic> _settings(FixtureMode mode, Backend backend) => {
       'premium_enabled': backend.premiumEnabled,
       'support_phone': '+91 98290 12345',
-      'instagram_url': 'https://instagram.com/hungrybird.in',
+      'instagram_url': 'https://instagram.com/streetzaika.in',
       'facebook_url': '',
-      'x_url': 'https://x.com/hungrybird',
+      'x_url': 'https://x.com/streetzaika',
       'youtube_url': '',
       'website_url': 'https://hungry-bird-gamma.vercel.app',
       'latest_app_version': backend.latestVersion ?? '1.0.0',
-      'play_store_url': 'https://play.google.com/store/apps/details?id=com.hungrybird.hungry_bird_app',
+      'play_store_url': 'https://play.google.com/store/apps/details?id=com.streetzaika.street_zaika_app',
       'maintenance_mode': mode == FixtureMode.maintenance,
-      'maintenance_message': 'We are upgrading our kitchen to serve you faster. HungryBird will be back in about '
+      'maintenance_message': 'We are upgrading our kitchen to serve you faster. Street Zaika will be back in about '
           'thirty minutes — thanks for your patience while we tidy up the masala dabba. हम जल्द लौटेंगे!',
       'min_app_version': mode == FixtureMode.update ? '99.0.0' : '0.0.1',
-      'force_update_message': 'This version of HungryBird is too old to talk to our new servers. Please update '
+      'force_update_message': 'This version of Street Zaika is too old to talk to our new servers. Please update '
           'from the store to keep finding the best street food near you.',
       'announcement': mode == FixtureMode.stress || mode == FixtureMode.vendorsDown
           ? 'Monsoon menus are here! Hot pakoras, bhutta and masala chai at 140+ stalls across the city this week only. '
               'बारिश में गरम पकौड़े!'
           : '',
       'default_city': longCitySlug,
-      'support_email': 'support-team-for-street-food-lovers@hungrybird-app.example.in',
+      'support_email': 'support-team-for-street-food-lovers@streetzaika-app.example.in',
       'allow_guest_reviews': true,
     };
 

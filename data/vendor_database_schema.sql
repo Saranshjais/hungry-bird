@@ -1,5 +1,5 @@
 -- ============================================================
--- Hungry Bird — Jaipur Vendor Database Schema
+-- Street Zaika — Jaipur Vendor Database Schema
 -- Generated: 2026-08-13
 -- Principle: REAL → TRACEABLE → SOURCE-BACKED → LOCATION-AWARE → VERIFICATION-AWARE
 -- Unknown values stay NULL. Never invent data.
@@ -88,7 +88,7 @@ CREATE TABLE vendors (
         'NEWS_MEDIA','TOURISM_GOV','FIELD_VERIFIED','COMMUNITY_SUBMISSION','OTHER')),
     CONSTRAINT chk_verification_level CHECK (verification_level IN (
         'LEVEL_0_UNVERIFIED','LEVEL_1_SOURCE_VERIFIED','LEVEL_2_LOCATION_VERIFIED',
-        'LEVEL_3_BUSINESS_VERIFIED','LEVEL_4_FIELD_VERIFIED','LEVEL_5_HUNGRY_BIRD_VERIFIED')),
+        'LEVEL_3_BUSINESS_VERIFIED','LEVEL_4_FIELD_VERIFIED','LEVEL_5_STREET_ZAIKA_VERIFIED')),
     CONSTRAINT chk_confidence CHECK (data_confidence IN ('HIGH','MEDIUM','LOW'))
 );
 
@@ -162,5 +162,5 @@ SELECT vendor_id, vendor_name, vendor_type, area, locality, market, landmark,
        verification_level, last_verified_at, rating, review_count, description
 FROM vendors
 WHERE verification_level IN ('LEVEL_2_LOCATION_VERIFIED','LEVEL_3_BUSINESS_VERIFIED',
-                             'LEVEL_4_FIELD_VERIFIED','LEVEL_5_HUNGRY_BIRD_VERIFIED')
+                             'LEVEL_4_FIELD_VERIFIED','LEVEL_5_STREET_ZAIKA_VERIFIED')
   AND verification_status = 'VERIFIED';

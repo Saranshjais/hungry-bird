@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../services/hungry_bird_api.dart';
+import '../services/street_zaika_api.dart';
 import '../state/app_config_provider.dart';
 import '../widgets/vendor_browser.dart';
 

@@ -2,7 +2,7 @@
 // The *_keyboard scenarios simulate an open software keyboard.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hungry_bird_app/screens/auth/auth_widgets.dart';
+import 'package:street_zaika_app/screens/auth/auth_widgets.dart';
 
 import 'harness.dart';
 

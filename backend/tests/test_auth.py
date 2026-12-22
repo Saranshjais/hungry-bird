@@ -233,7 +233,7 @@ def test_debug_without_smtp_logs_the_code(tmp_path, caplog):
     with caplog.at_level("WARNING"):
         body = register(app.test_client()).get_json()
     assert body["verification_sent"] is True
-    assert any("HungryBird code for new@example.com" in r.getMessage() for r in caplog.records)
+    assert any("Street Zaika code for new@example.com" in r.getMessage() for r in caplog.records)
 
 
 def test_suspended_user_cannot_post_as_guest(client, app):
@@ -259,7 +259,7 @@ def test_tokens_need_the_app_audience(client, app):
     forged = jwt.encode({"user_id": user_id, "tv": 0, "exp": datetime.utcnow() + timedelta(days=1)},
                         app.config["SECRET_KEY"], algorithm="HS256")
     assert client.get("/api/auth/me", headers=auth(forged)).status_code == 401
-    other_key = jwt.encode({"user_id": user_id, "tv": 0, "aud": "hungrybird-app",
+    other_key = jwt.encode({"user_id": user_id, "tv": 0, "aud": "streetzaika-app",
                             "exp": datetime.utcnow() + timedelta(days=1)}, "dev-secret-key", algorithm="HS256")
     assert client.get("/api/auth/me", headers=auth(other_key)).status_code == 401
 

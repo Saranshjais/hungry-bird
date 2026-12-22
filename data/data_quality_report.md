@@ -1,4 +1,4 @@
-# Hungry Bird — Data Quality Report (Jaipur)
+# Street Zaika — Data Quality Report (Jaipur)
 
 Run date: 2026-08-13 · OSM data timestamp: 2026-06-01
 
@@ -14,7 +14,7 @@ Run date: 2026-08-13 · OSM data timestamp: 2026-06-01
 | total_location_verified (LEVEL_2) | 1 |
 | total_business_verified (LEVEL_3) | 9 |
 | total_field_verified (LEVEL_4) | 0 — no field work yet |
-| total_hungry_bird_verified (LEVEL_5) | 0 |
+| total_street_zaika_verified (LEVEL_5) | 0 |
 | duplicate_flagged (kept separate, Rules 7–8) | 6 rows in 3 groups |
 | cross-matched OSM↔web-documented (independent corroboration) | 4 confirmed, 2 plausible |
 

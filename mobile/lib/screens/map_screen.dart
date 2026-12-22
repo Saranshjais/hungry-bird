@@ -13,7 +13,7 @@ import '../core/links.dart';
 import '../core/theme.dart';
 import '../models/city.dart';
 import '../models/vendor.dart';
-import '../services/hungry_bird_api.dart';
+import '../services/street_zaika_api.dart';
 import '../services/location_service.dart';
 import '../state/city_provider.dart';
 import '../state/premium_provider.dart';
@@ -65,7 +65,7 @@ class _MapScreenState extends State<MapScreen> {
       _error = null;
     });
     try {
-      final page = await context.read<HungryBirdApi>().getVendors(city: _city?.slug, limit: 500);
+      final page = await context.read<StreetZaikaApi>().getVendors(city: _city?.slug, limit: 500);
       if (!mounted) return;
       // Only pins with real coordinates (locked Premium gems never carry any).
       setState(() => _vendors = page.vendors.where((v) => v.hasLocation && !v.locked).toList());

@@ -1,7 +1,7 @@
 import { LEGAL_LAST_UPDATED } from '../../lib/site';
 
 export const metadata = {
-  title: 'Cookie Policy | HungryBird',
+  title: 'Cookie Policy | Street Zaika',
   alternates: { canonical: '/cookies' },
 };
 
@@ -23,7 +23,7 @@ export default function CookiePage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-bold text-stone-900 mb-3">2. How HungryBird Uses Cookies</h2>
+            <h2 className="text-xl font-bold text-stone-900 mb-3">2. How Street Zaika Uses Cookies</h2>
             <p>
               When you use and access our Service, we may place a number of cookies files in your web browser. 
               We use cookies for the following purposes:
@@ -40,7 +40,7 @@ export default function CookiePage() {
             <p>
               In addition to our own cookies, we may also use various third-parties cookies to report usage statistics of the 
               Service, and so on. Specifically, we use mapping services (such as OpenStreetMap/Leaflet or Google Maps) which may
-              utilize cookies to enhance map rendering, and when you buy HungryBird Premium the Razorpay payment window may set
+              utilize cookies to enhance map rendering, and when you buy Street Zaika Premium the Razorpay payment window may set
               cookies needed to process the payment securely.
             </p>
           </section>

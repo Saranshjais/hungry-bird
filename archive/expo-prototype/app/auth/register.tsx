@@ -43,7 +43,7 @@ export default function RegisterScreen() {
       >
         <View className="items-center mb-10">
           <Text className="text-4xl font-manrope-extrabold text-gray-900 tracking-tight mb-2">
-            Join <Text className="text-brand-500">HungryBird</Text>
+            Join <Text className="text-brand-500">Street Zaika</Text>
           </Text>
           <Text className="text-gray-500 font-manrope-medium text-center">Discover hidden gems together!</Text>
         </View>

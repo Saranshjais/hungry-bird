@@ -11,7 +11,7 @@ import '../../core/links.dart';
 import '../../core/theme.dart';
 import '../../models/review.dart';
 import '../../models/vendor.dart';
-import '../../services/hungry_bird_api.dart';
+import '../../services/street_zaika_api.dart';
 import '../../state/favorites_provider.dart';
 import '../../state/premium_provider.dart';
 import '../../widgets/common.dart';
@@ -74,7 +74,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
       _error = null;
     });
     try {
-      final detail = await context.read<HungryBirdApi>().getVendor(widget.vendorId);
+      final detail = await context.read<StreetZaikaApi>().getVendor(widget.vendorId);
       if (!mounted) return;
       if (!detail.locked) context.read<FavoritesProvider>().reconcile(detail.vendor, detail.isFavorite);
       setState(() {
@@ -84,7 +84,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
       });
     } on ApiException catch (e) {
       if (mounted) {
-        setState(() => _error = e.isNotFound ? 'This stall is no longer listed on HungryBird.' : e.message);
+        setState(() => _error = e.isNotFound ? 'This stall is no longer listed on Street Zaika.' : e.message);
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -307,7 +307,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                         const Icon(Icons.auto_awesome_rounded, color: AppColors.brand),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text('New on HungryBird — be the first to review!',
+                          child: Text('New on Street Zaika — be the first to review!',
                               style: theme.textTheme.titleSmall?.copyWith(color: AppColors.brandDark)),
                         ),
                       ],

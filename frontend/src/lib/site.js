@@ -4,8 +4,8 @@
 export const LEGAL_LAST_UPDATED = '16 October 2026';
 
 // Name in the footer copyright line. Set NEXT_PUBLIC_LEGAL_NAME to the registered company name
-// (e.g. "HungryBird Infotech Private Limited") once it is confirmed.
-export const LEGAL_NAME = process.env.NEXT_PUBLIC_LEGAL_NAME || 'HungryBird';
+// (e.g. "Street Zaika Infotech Private Limited") once it is confirmed.
+export const LEGAL_NAME = process.env.NEXT_PUBLIC_LEGAL_NAME || 'Street Zaika';
 
 export const BRAND_COLOR = '#f97316';
 

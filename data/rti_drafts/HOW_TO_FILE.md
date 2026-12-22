@@ -5,7 +5,7 @@ Prepared 2026-08-13. Two draft applications are in this folder:
 | File | Addressed to | Why |
 |---|---|---|
 | `RTI_Nagar_Nigam_Greater_Jaipur.md` | SPIO, Nagar Nigam Jaipur (Greater) | Covers Mansarovar, Malviya Nagar, Vaishali Nagar, Jagatpura, Jhotwara etc. |
-| `RTI_Nagar_Nigam_Heritage_Jaipur.md` | SPIO, Nagar Nigam Jaipur (Heritage) | Covers the walled city — Hungry Bird's core bazaars |
+| `RTI_Nagar_Nigam_Heritage_Jaipur.md` | SPIO, Nagar Nigam Jaipur (Heritage) | Covers the walled city — Street Zaika's core bazaars |
 
 ## Steps
 

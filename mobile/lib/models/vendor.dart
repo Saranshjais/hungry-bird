@@ -70,7 +70,7 @@ class Vendor {
   final bool isHiddenGem;
   final bool isFamous;
 
-  /// Checked by the HungryBird team (admin-controlled) — the only reason to show "Verified".
+  /// Checked by the Street Zaika team (admin-controlled) — the only reason to show "Verified".
   final bool isVerified;
   final bool isPremium;
   final bool locked;

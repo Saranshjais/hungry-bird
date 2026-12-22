@@ -84,7 +84,7 @@ def create_payment_order(current_user):
         "amount_paise": plan.price_paise,
         "currency": "INR",
         "key_id": current_app.config["RAZORPAY_KEY_ID"],
-        "name": "HungryBird",
+        "name": "Street Zaika",
         "description": f"{plan.name} — {plan.duration_days} days of Premium",
         "prefill": {"name": current_user.name or "", "email": current_user.email or "", "contact": current_user.phone or ""},
         "method": {m: m in enabled for m in PAYMENT_METHODS},

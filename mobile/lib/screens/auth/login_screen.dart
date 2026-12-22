@@ -32,7 +32,7 @@ class _LoginScreenState extends State<LoginScreen> {
         'review' => 'Log in to post and manage your reviews.',
         'saved' => 'Log in to keep your saved stalls on every device.',
         'submit' => 'Log in to track the stalls you suggest.',
-        'premium' => 'Log in to use HungryBird Premium on this device.',
+        'premium' => 'Log in to use Street Zaika Premium on this device.',
         _ => 'Welcome back! Log in to continue your food trail.',
       };
 
@@ -137,7 +137,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     alignment: WrapAlignment.center,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Text('New to HungryBird?', style: theme.textTheme.bodyMedium),
+                      Text('New to Street Zaika?', style: theme.textTheme.bodyMedium),
                       TextButton(
                         onPressed: () => context.pushReplacement('/register'),
                         child: const Text('Create account'),

@@ -1,5 +1,5 @@
-name: hungry_bird_app
-description: "HungryBird - discover street food stalls and hidden gems near you."
+name: street_zaika_app
+description: "Street Zaika - discover street food stalls and hidden gems near you."
 publish_to: 'none'
 version: 1.0.0+1
 

@@ -1,4 +1,4 @@
-package com.hungrybird.hungry_bird_app
+package com.streetzaika.street_zaika_app
 
 import io.flutter.embedding.android.FlutterActivity
 

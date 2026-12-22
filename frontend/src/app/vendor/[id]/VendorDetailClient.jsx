@@ -278,7 +278,7 @@ function LockedVendorView({ vendor }) {
         <div className="panel bg-white p-6 sm:p-8 text-center">
           <div className="flex justify-center mb-4"><LockedRating vendor={vendor} /></div>
           <h2 className="text-xl sm:text-2xl font-extrabold text-stone-900 mb-2">This stall is a Premium pick</h2>
-          <p className="text-stone-500 text-sm mb-6">Unlock HungryBird Premium to see everything about it.</p>
+          <p className="text-stone-500 text-sm mb-6">Unlock Street Zaika Premium to see everything about it.</p>
           <ul className="text-left max-w-sm mx-auto space-y-3 mb-8">
             {benefits.map((b) => (
               <li key={b} className="flex items-start gap-2 text-sm text-stone-700 font-medium">
@@ -426,7 +426,7 @@ export default function VendorDetailPage() {
               )}
               {vendor.is_verified === true && (
                 <span className="bg-emerald-500 text-white text-[10px] font-black px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm">
-                  <ShieldCheck size={10} /> Verified by HungryBird
+                  <ShieldCheck size={10} /> Verified by Street Zaika
                 </span>
               )}
               {vendor.price_level && (

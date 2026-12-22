@@ -42,7 +42,7 @@ export default function LoginScreen() {
       >
         <View className="items-center mb-10">
           <Text className="text-4xl font-manrope-extrabold text-gray-900 tracking-tight mb-2">
-            Hungry<Text className="text-brand-500">Bird</Text>
+            Street<Text className="text-brand-500">Zaika</Text>
           </Text>
           <Text className="text-gray-500 font-manrope-medium text-center">Welcome back! Sign in to find hidden gems.</Text>
         </View>

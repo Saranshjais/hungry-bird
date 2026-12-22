@@ -33,7 +33,7 @@ export default function RequireAuth({ children }) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-stone-50 px-4 pt-24 text-center">
         <WifiOff size={36} className="text-stone-400" />
-        <h1 className="text-2xl font-extrabold text-stone-900 leading-tight">We can't reach HungryBird right now</h1>
+        <h1 className="text-2xl font-extrabold text-stone-900 leading-tight">We can't reach Street Zaika right now</h1>
         <p className="text-stone-500 text-sm max-w-sm">Your session is safe. Check your connection and try again.</p>
         <button type="button" onClick={refreshUser} className="btn-primary">
           Try again

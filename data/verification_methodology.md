@@ -1,4 +1,4 @@
-# Hungry Bird — Verification Methodology
+# Street Zaika — Verification Methodology
 
 Generated: 2026-08-13 · Scope: Jaipur vendor database
 
@@ -7,7 +7,7 @@ Generated: 2026-08-13 · Scope: Jaipur vendor database
 ```
 SOURCE → RAW CANDIDATE → NORMALIZATION → DUPLICATE DETECTION →
 LOCATION CHECK → BUSINESS CHECK → FOOD CATEGORY CHECK →
-DATA CONFIDENCE → VERIFICATION STATUS → HUNGRY BIRD DATABASE
+DATA CONFIDENCE → VERIFICATION STATUS → STREET ZAIKA DATABASE
 ```
 
 No stage may be skipped. A record can only move **up** a level when the
@@ -54,8 +54,8 @@ required evidence exists; it never moves up automatically.
 - GPS captured on site (`location_accuracy = FIELD_GPS`).
 - No Aadhaar/bank/sensitive identity data is ever collected.
 
-### LEVEL_5_HUNGRY_BIRD_VERIFIED
-- Internal Hungry Bird review completed on top of Level 4: data complete,
+### LEVEL_5_STREET_ZAIKA_VERIFIED
+- Internal Street Zaika review completed on top of Level 4: data complete,
   photos licensed, description written from verified facts only, curator
   sign-off recorded.
 - Only these (and Level 2–4, clearly labelled) appear as verified listings.
@@ -81,8 +81,8 @@ required evidence exists; it never moves up automatically.
   low mainstream visibility 15%, value for money 15%, uniqueness 10%,
   data/community trust 10%. A component without evidence is marked
   unavailable — the score is then `INSUFFICIENT_DATA`, never partially faked.
-- The public `VERIFIED_HIDDEN_GEM` badge can be granted only by a Hungry
-  Bird curator.
+- The public `VERIFIED_HIDDEN_GEM` badge can be granted only by a Street
+  Zaika curator.
 
 ## What is never done
 - No invented names, prices, hours, phones, coordinates, ratings, reviews or

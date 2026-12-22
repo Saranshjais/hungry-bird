@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
-import '../../services/hungry_bird_api.dart';
+import '../../services/street_zaika_api.dart';
 import '../../widgets/common.dart';
 import 'auth_widgets.dart';
 
@@ -41,7 +41,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         _error = null;
       });
       try {
-        await context.read<HungryBirdApi>().forgotPassword(email);
+        await context.read<StreetZaikaApi>().forgotPassword(email);
       } on ApiException catch (e) {
         if (mounted) setState(() => _error = authErrorMessage(e, sending: true));
         return;

@@ -35,12 +35,12 @@ export default function Footer() {
           {/* Brand & Slogan (4 cols) */}
           <div className="min-[420px]:col-span-2 lg:col-span-4 pr-4">
             <Link href="/" className="inline-block mb-2 hover:scale-105 transition-transform">
-              <img src="/logo.png" alt="HungryBird Logo" className="h-36 md:h-48 w-auto object-contain drop-shadow-lg -mt-12 md:-mt-20 -mb-10 md:-mb-16" />
+              <img src="/logo.png" alt="Street Zaika Logo" className="h-12 md:h-14 w-auto object-contain drop-shadow-lg mb-4" />
             </Link>
             <p className="text-stone-400 text-sm leading-[1.7] mb-6 max-w-sm">
               Connecting street food lovers with India's best hidden culinary gems. Shared by the community, one stall at a time.
             </p>
-            <p className="text-brand-500 font-bold text-sm tracking-wide">Bhaiya! Hungry Bird Pe Ho Kya?</p>
+            <p className="text-brand-500 font-bold text-sm tracking-wide">Bhaiya! Street Zaika Pe Ho Kya?</p>
           </div>
 
           {/* Explore Links (3 cols) */}
@@ -51,7 +51,7 @@ export default function Footer() {
                 <li key={c.id}><Link href={`/city/${c.slug}`} className={linkCls}>{c.name}</Link></li>
               ))}
               <li><Link href="/reviews" className={linkCls}>Community Reviews</Link></li>
-              {config.premium.enabled && <li><Link href="/premium" className={linkCls}>HungryBird Premium</Link></li>}
+              {config.premium.enabled && <li><Link href="/premium" className={linkCls}>Street Zaika Premium</Link></li>}
               <li><Link href="/submit-vendor" className={`${linkCls} mt-2 text-brand-500`}>Add a Hidden Stall</Link></li>
             </ul>
           </div>
@@ -74,7 +74,7 @@ export default function Footer() {
             <h4 className="text-white font-bold mb-5 text-sm tracking-widest uppercase">Stay in touch</h4>
             <div className="space-y-4 text-sm text-stone-400">
               <Link href="/download" className="inline-flex items-center gap-2 font-bold text-stone-200 hover:text-brand-400 transition-colors py-0.5">
-                <Smartphone size={16} className="text-brand-500" /> Get the HungryBird app
+                <Smartphone size={16} className="text-brand-500" /> Get the Street Zaika app
               </Link>
               {config.supportEmail && (
                 <a href={`mailto:${config.supportEmail}`} className="flex items-center gap-2 font-medium hover:text-white transition-colors break-all py-0.5">

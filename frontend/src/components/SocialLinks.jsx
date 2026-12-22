@@ -42,7 +42,7 @@ export default function SocialLinks({ variant = 'light', className = '' }) {
           href={n.url}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`HungryBird on ${n.label}`}
+          aria-label={`Street Zaika on ${n.label}`}
           title={n.label}
           className={`w-10 h-10 rounded-full flex items-center justify-center hover:scale-110 transition-transform ${
             variant === 'dark' ? 'bg-stone-800 text-stone-300 hover:text-white' : n.tone

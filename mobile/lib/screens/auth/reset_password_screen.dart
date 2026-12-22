@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
-import '../../services/hungry_bird_api.dart';
+import '../../services/street_zaika_api.dart';
 import '../../state/auth_provider.dart';
 import '../../widgets/common.dart';
 import 'auth_widgets.dart';
@@ -59,10 +59,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       _info = null;
     });
     try {
-      await context.read<HungryBirdApi>().forgotPassword(widget.email);
+      await context.read<StreetZaikaApi>().forgotPassword(widget.email);
       if (!mounted) return;
       _cooldown.start(ResendCooldown.defaultSeconds);
-      setState(() => _info = 'If ${widget.email} has a HungryBird account, a new code is on its way.');
+      setState(() => _info = 'If ${widget.email} has a Street Zaika account, a new code is on its way.');
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.code == ApiErrorCode.rateLimited) _cooldown.start(e.retryAfter ?? ResendCooldown.defaultSeconds);
@@ -84,7 +84,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       _info = null;
     });
     try {
-      await context.read<HungryBirdApi>().resetPassword(
+      await context.read<StreetZaikaApi>().resetPassword(
             email: widget.email,
             code: _code.text.trim(),
             newPassword: _password.text,

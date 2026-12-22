@@ -1,4 +1,4 @@
-# Hungry Bird — Jaipur Vendor Research: Final Report (Phase A–F)
+# Street Zaika — Jaipur Vendor Research: Final Report (Phase A–F)
 
 Run date: 2026-08-13 · Per brief §24, this run delivers the reviewable foundation (A–F).
 Large-scale expansion should proceed only after this is reviewed.

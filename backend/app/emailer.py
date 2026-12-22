@@ -40,7 +40,7 @@ def send_email(to, subject, text, html=None):
     sender_name, sender_addr = parseaddr(cfg["SMTP_FROM"])
     msg = EmailMessage()
     msg["Subject"] = subject
-    msg["From"] = formataddr((sender_name or "HungryBird", sender_addr or cfg["SMTP_FROM"]))
+    msg["From"] = formataddr((sender_name or "Street Zaika", sender_addr or cfg["SMTP_FROM"]))
     msg["To"] = to
     msg.set_content(text)
     if html:
@@ -67,12 +67,12 @@ def send_email(to, subject, text, html=None):
 
 def send_code_email(to, code):
     text = (
-        f"Your HungryBird code is {code}. It expires in 10 minutes. "
+        f"Your Street Zaika code is {code}. It expires in 10 minutes. "
         "If you didn't ask for this, ignore this email."
     )
     html = (
         "<div style=\"font-family:Arial,sans-serif;font-size:15px;color:#222\">"
-        f"<p>Your HungryBird code is</p><p style=\"font-size:28px;font-weight:bold;letter-spacing:4px\">{code}</p>"
+        f"<p>Your Street Zaika code is</p><p style=\"font-size:28px;font-weight:bold;letter-spacing:4px\">{code}</p>"
         "<p>It expires in 10 minutes. If you didn't ask for this, ignore this email.</p></div>"
     )
-    send_email(to, f"Your HungryBird code: {code}", text, html)
+    send_email(to, f"Your Street Zaika code: {code}", text, html)

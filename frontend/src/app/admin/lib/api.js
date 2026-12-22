@@ -1,4 +1,4 @@
-// Small client for the HungryBird admin API.
+// Small client for the Street Zaika admin API.
 //   adminFetch("/vendors")              -> GET  {API_URL}/api/admin/vendors
 //   adminFetch("/api/contact", {...})   -> paths starting with /api are used as-is
 // Throws an Error carrying the backend's `error` message on non-2xx responses.
@@ -291,7 +291,7 @@ export async function adminFetch(path, { method = "GET", body, isForm = false, s
     res = await fetch(buildUrl(path), { method, headers, body: payload, signal });
   } catch (err) {
     if (err?.name === "AbortError") throw err;
-    throw new Error("Cannot reach the HungryBird API. Please check that the backend is running.");
+    throw new Error("Cannot reach the Street Zaika API. Please check that the backend is running.");
   }
 
   const text = await res.text();
@@ -346,7 +346,7 @@ export async function downloadFile(path, filename) {
   try {
     res = await fetch(buildUrl(path), { headers: { Authorization: `Bearer ${getToken() || ""}` } });
   } catch {
-    throw new Error("Cannot reach the HungryBird API. Please check that the backend is running.");
+    throw new Error("Cannot reach the Street Zaika API. Please check that the backend is running.");
   }
   if (!res.ok) {
     if (res.status === 401) handleUnauthorized();

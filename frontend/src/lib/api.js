@@ -1,4 +1,4 @@
-// One client for the public HungryBird API, used by every page and component outside /admin.
+// One client for the public Street Zaika API, used by every page and component outside /admin.
 //
 //   api('/api/cities')                               -> GET, JSON
 //   api('/api/auth/login', { method: 'POST', body }) -> JSON body, Bearer token when logged in
@@ -140,7 +140,7 @@ const CODE_MESSAGES = {
   PAYMENTS_NOT_CONFIGURED: "Payments aren't available right now. Please try again later.",
   PAYMENT_PROVIDER_ERROR: 'The payment service is having trouble. Please try again in a moment.',
   PREMIUM_DISABLED: "Premium isn't available right now.",
-  PREMIUM_REQUIRED: 'This is a Premium stall. Unlock HungryBird Premium to rate it.',
+  PREMIUM_REQUIRED: 'This is a Premium stall. Unlock Street Zaika Premium to rate it.',
   PAYMENT_VERIFICATION_FAILED: "We couldn't confirm this payment. If money was taken, contact support with your payment ID.",
   NETWORK: 'We could not reach the server. Check your connection and try again.',
   TIMEOUT: 'The server is taking too long to respond. Please try again in a moment.',

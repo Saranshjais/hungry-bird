@@ -8,16 +8,16 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:hungry_bird_app/app.dart';
-import 'package:hungry_bird_app/core/api_client.dart';
-import 'package:hungry_bird_app/core/router.dart';
-import 'package:hungry_bird_app/screens/auth/auth_widgets.dart';
-import 'package:hungry_bird_app/screens/auth/login_screen.dart';
-import 'package:hungry_bird_app/screens/home/home_widgets.dart';
-import 'package:hungry_bird_app/screens/premium/paywall.dart';
-import 'package:hungry_bird_app/screens/vendor/vendor_detail_screen.dart';
-import 'package:hungry_bird_app/services/hungry_bird_api.dart';
-import 'package:hungry_bird_app/services/local_store.dart';
+import 'package:street_zaika_app/app.dart';
+import 'package:street_zaika_app/core/api_client.dart';
+import 'package:street_zaika_app/core/router.dart';
+import 'package:street_zaika_app/screens/auth/auth_widgets.dart';
+import 'package:street_zaika_app/screens/auth/login_screen.dart';
+import 'package:street_zaika_app/screens/home/home_widgets.dart';
+import 'package:street_zaika_app/screens/premium/paywall.dart';
+import 'package:street_zaika_app/screens/vendor/vendor_detail_screen.dart';
+import 'package:street_zaika_app/services/street_zaika_api.dart';
+import 'package:street_zaika_app/services/local_store.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -39,8 +39,8 @@ Future<LocalStore> _boot(
   SharedPreferences.setMockInitialValues({'pref_onboarding_done': true});
   FlutterSecureStorage.setMockInitialValues(loggedIn ? {'auth_token': 'test-token'} : {});
   PackageInfo.setMockInitialValues(
-    appName: 'HungryBird',
-    packageName: 'com.hungrybird.hungry_bird_app',
+    appName: 'Street Zaika',
+    packageName: 'com.streetzaika.street_zaika_app',
     version: '1.0.0',
     buildNumber: '1',
     buildSignature: '',
@@ -50,8 +50,8 @@ Future<LocalStore> _boot(
   addTearDown(() => messenger.setMockMethodCallHandler(razorpayChannel, null));
 
   final store = await LocalStore.create();
-  final api = HungryBirdApi(ApiClient(client: fakeBackend(FixtureMode.stress, backend, calls), baseUrl: 'https://api.test'));
-  await tester.pumpWidget(HungryBirdApp(store: store, api: api));
+  final api = StreetZaikaApi(ApiClient(client: fakeBackend(FixtureMode.stress, backend, calls), baseUrl: 'https://api.test'));
+  await tester.pumpWidget(StreetZaikaApp(store: store, api: api));
   await settle(tester, const Duration(seconds: 2));
   return store;
 }
@@ -159,7 +159,7 @@ void main() {
     expect(find.textContaining('Resend code in'), findsOneWidget);
 
     // Pasting a whole sentence keeps just the digits.
-    await tester.enterText(find.byType(OtpCodeField), 'Your HungryBird code: 482 913');
+    await tester.enterText(find.byType(OtpCodeField), 'Your Street Zaika code: 482 913');
     await settle(tester);
     expect(calls, contains('POST /api/auth/email/verify'));
     expect(find.text('Verify your email'), findsNothing);
@@ -234,7 +234,7 @@ void main() {
     await goTo(tester, '/profile');
     await settle(tester);
 
-    expect(find.text('Join the HungryBird flock'), findsOneWidget);
+    expect(find.text('Join the Street Zaika family'), findsOneWidget);
     expect(await store.readToken(), isNull);
     // No retry loop on the dead token.
     expect(calls.where((c) => c == 'GET /api/user/reviews').length, 1);
@@ -281,7 +281,7 @@ void main() {
     expect(dialog, findsNothing);
     expect(await store.readToken(), isNull);
     await goTo(tester, '/profile');
-    expect(find.text('Join the HungryBird flock'), findsOneWidget);
+    expect(find.text('Join the Street Zaika family'), findsOneWidget);
   });
 
   testWidgets('the delete dialog links to "Forgot password?"', (tester) async {
@@ -298,7 +298,7 @@ void main() {
 
   test('DELETE carries the password in its JSON body', () async {
     late http.Request sent;
-    final api = HungryBirdApi(ApiClient(
+    final api = StreetZaikaApi(ApiClient(
       client: MockClient((request) async {
         sent = request;
         return http.Response(jsonEncode({'message': 'Account deleted successfully'}), 200);
@@ -312,8 +312,8 @@ void main() {
   });
 
   group('API shapes from the final backend', () {
-    HungryBirdApi api([Backend backend = const Backend(premium: PremiumFixture.locked)]) =>
-        HungryBirdApi(ApiClient(client: fakeBackend(FixtureMode.stress, backend), baseUrl: 'https://api.test'));
+    StreetZaikaApi api([Backend backend = const Backend(premium: PremiumFixture.locked)]) =>
+        StreetZaikaApi(ApiClient(client: fakeBackend(FixtureMode.stress, backend), baseUrl: 'https://api.test'));
 
     test('config: flattened settings + top-level premium and push flag', () async {
       final config = await api().getAppConfig();

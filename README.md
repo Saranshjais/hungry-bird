@@ -1,4 +1,4 @@
-# HungryBird
+# Street Zaika
 
 Street-food discovery for India: hidden-gem stalls, reviews, maps and community suggestions.
 
@@ -53,7 +53,7 @@ npm run dev                                     # http://localhost:3000 and /adm
 
 - **Dashboard** — live totals, 7/30-day activity chart, recent activity, vendors by city, Premium revenue (Super Admin).
 - **Submissions** — approve (with editable details and coordinates) or reject community suggestions.
-- **Vendors** — search/filter/paginate, full create & edit (description, specialty dish, hours, price, photo, map position, **Premium** and **Checked by HungryBird** flags…), hide, recalculate rating from real reviews, bulk CSV/XLSX import, CSV export.
+- **Vendors** — search/filter/paginate, full create & edit (description, specialty dish, hours, price, photo, map position, **Premium** and **Checked by Street Zaika** flags…), hide, recalculate rating from real reviews, bulk CSV/XLSX import, CSV export.
 - **Cities** (description, image, visible/hidden, order), **Categories** (the app's filter chips, with match keywords), **Food trails**, **Reviews** (vendor reviews, rating summary, website testimonials — new testimonials wait for approval).
 - **Users** (suspend / reactivate / send a password-reset code / delete), **Staff** (admin accounts with roles), **Inbox** (contact form + in-app support), **Reports** (flagged vendors/reviews/reels with one-click take-down), **Reels**.
 - **Premium** — passes (plans and prices), subscribers, manual grant / extend / revoke (logged with the staff member), payments.
@@ -118,7 +118,7 @@ Environment variables:
 | API | `DATABASE_URL` | Postgres connection string (required in production) |
 | API | `FRONTEND_URL`, `CORS_ORIGINS` | website origin(s) allowed by CORS, comma separated, e.g. `https://hungry-bird-gamma.vercel.app` |
 | API | `ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | first Super Admin (only used while no admin exists; password 12+ characters) |
-| API | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_SECURITY` | email codes; `SMTP_SECURITY` is `starttls` (port 587, default), `ssl` (465) or `none`; `SMTP_FROM` e.g. `HungryBird <no-reply@yourdomain>`. Without them production answers `EMAIL_NOT_CONFIGURED` |
+| API | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_SECURITY` | email codes; `SMTP_SECURITY` is `starttls` (port 587, default), `ssl` (465) or `none`; `SMTP_FROM` e.g. `Street Zaika <no-reply@yourdomain>`. Without them production answers `EMAIL_NOT_CONFIGURED` |
 | API | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | UPI payments (see Premium above); without keys `payments_available` is false |
 | API | `RATELIMIT_STORAGE_URI` | rate-limit storage, default `memory://` |
 | API | `PROXY_FIX_X_FOR`, `CLIENT_IP_HEADER` | how the client IP is found behind Render's proxy (rate limits and guest-review limits use it): number of trusted `X-Forwarded-For` hops (default `1`), or a header set by the edge such as `CF-Connecting-IP` |

@@ -205,7 +205,7 @@ function PasswordForm() {
   );
 }
 
-const HISTORY_LABELS = { purchase: 'Purchase', payment: 'Purchase', grant: 'Granted by HungryBird', extend: 'Extended by HungryBird', revoke: 'Ended by HungryBird' };
+const HISTORY_LABELS = { purchase: 'Purchase', payment: 'Purchase', grant: 'Granted by Street Zaika', extend: 'Extended by Street Zaika', revoke: 'Ended by Street Zaika' };
 
 function PremiumStatus() {
   const [state, setState] = useState({ loading: true, error: '', data: null });
@@ -326,7 +326,7 @@ function AccountContent({ user }) {
           </div>
         </Section>
 
-        <Section icon={Trash2} title="Delete account" description="Permanently delete your HungryBird account and personal data." tone="danger">
+        <Section icon={Trash2} title="Delete account" description="Permanently delete your Street Zaika account and personal data." tone="danger">
           <Link href="/account/delete" className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-full border border-red-200 text-red-600 font-bold text-sm hover:bg-red-50 transition-colors w-full sm:w-auto">
             <Trash2 size={15} /> Delete my account
           </Link>

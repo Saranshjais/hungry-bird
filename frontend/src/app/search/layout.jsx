@@ -1,6 +1,6 @@
 export const metadata = {
-  title: 'Search street food | HungryBird',
-  description: 'Search stalls, dishes and areas on HungryBird.',
+  title: 'Search street food | Street Zaika',
+  description: 'Search stalls, dishes and areas on Street Zaika.',
   robots: { index: false },
 };
 

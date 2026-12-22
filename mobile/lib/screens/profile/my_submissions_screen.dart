@@ -6,7 +6,7 @@ import '../../core/api_client.dart';
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
 import '../../models/user.dart';
-import '../../services/hungry_bird_api.dart';
+import '../../services/street_zaika_api.dart';
 import '../../widgets/common.dart';
 
 class MySubmissionsScreen extends StatefulWidget {
@@ -29,7 +29,7 @@ class _MySubmissionsScreenState extends State<MySubmissionsScreen> {
   Future<void> _load() async {
     setState(() => _error = null);
     try {
-      final items = await context.read<HungryBirdApi>().mySubmissions();
+      final items = await context.read<StreetZaikaApi>().mySubmissions();
       if (mounted) setState(() => _items = items);
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);

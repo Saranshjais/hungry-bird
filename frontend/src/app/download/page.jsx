@@ -32,7 +32,7 @@ export default function DownloadPage() {
             </div>
             
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-stone-900 leading-tight">
-              Get <span className="gradient-text">HungryBird</span> <br /> on your phone
+              Get <span className="gradient-text">Street Zaika</span> <br /> on your phone
             </h1>
             
             <p className="text-lg text-stone-600 leading-relaxed max-w-lg">

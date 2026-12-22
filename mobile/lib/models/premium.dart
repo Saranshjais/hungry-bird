@@ -95,12 +95,12 @@ class PremiumEvent {
   final DateTime? createdAt;
   final int? amountPaise;
 
-  /// "Pass purchased", "Premium granted by HungryBird", …
+  /// "Pass purchased", "Premium granted by Street Zaika", …
   String get title => switch (kind) {
         'purchase' || 'payment' => 'Pass purchased',
-        'grant' => 'Premium granted by HungryBird',
-        'extend' => 'Premium extended by HungryBird',
-        'revoke' => 'Premium ended by HungryBird',
+        'grant' => 'Premium granted by Street Zaika',
+        'extend' => 'Premium extended by Street Zaika',
+        'revoke' => 'Premium ended by Street Zaika',
         _ => 'Premium updated',
       };
 
@@ -138,7 +138,7 @@ class PaymentOrder {
     required this.amountPaise,
     this.currency = 'INR',
     required this.keyId,
-    this.name = 'HungryBird',
+    this.name = 'Street Zaika',
     this.description,
     this.prefill = const {},
     this.method,
@@ -187,7 +187,7 @@ class PaymentOrder {
       amountPaise: asInt(json['amount_paise']),
       currency: asString(json['currency']) ?? 'INR',
       keyId: asString(json['key_id']) ?? '',
-      name: asString(json['name']) ?? 'HungryBird',
+      name: asString(json['name']) ?? 'Street Zaika',
       description: asString(json['description']),
       prefill: prefill,
       method: rawMethod is Map ? rawMethod.map((k, v) => MapEntry('$k', asBool(v))) : null,

@@ -5,7 +5,7 @@ import '../core/api_client.dart';
 import '../core/links.dart';
 import '../core/theme.dart';
 import '../models/app_content.dart';
-import '../services/hungry_bird_api.dart';
+import '../services/street_zaika_api.dart';
 import '../state/app_config_provider.dart';
 import '../state/auth_provider.dart';
 import '../state/premium_provider.dart';
@@ -19,7 +19,7 @@ List<(String, String)> _faqs(AppSettings settings, {required bool sellsPremium})
         'How do you find these stalls?',
         'Our team maps stalls from public sources and field visits, and the community suggests hidden gems. '
             'Every suggestion is checked by a moderator before it goes live. Stalls with the Verified badge have '
-            'been checked by the HungryBird team.'
+            'been checked by the Street Zaika team.'
       ),
       (
         'What makes a stall a "Hidden Gem"?',
@@ -29,14 +29,14 @@ List<(String, String)> _faqs(AppSettings settings, {required bool sellsPremium})
       if (settings.premium.enabled)
         sellsPremium
             ? (
-                'What is HungryBird Premium?',
+                'What is Street Zaika Premium?',
                 'A pass that unlocks every Premium hidden gem — name, address and directions — and every food trail '
                     'for a fixed number of days. You pay once with UPI; it never renews by itself, and buying again adds '
                     'the days to your current pass. You need an account with a verified email.'
               )
             : (
                 'What does the "Premium" label mean?',
-                'Some hidden gems and food trails are part of HungryBird Premium. They unlock automatically on '
+                'Some hidden gems and food trails are part of Street Zaika Premium. They unlock automatically on '
                     'accounts that have Premium — just log in.'
               ),
       (
@@ -106,7 +106,7 @@ class _HelpScreenState extends State<HelpScreen> {
     FocusScope.of(context).unfocus();
     setState(() => _sending = true);
     try {
-      final reply = await context.read<HungryBirdApi>().sendContactMessage(
+      final reply = await context.read<StreetZaikaApi>().sendContactMessage(
             name: _name.text.trim(),
             email: _email.text.trim(),
             subject: _topic,
@@ -204,7 +204,7 @@ class _HelpScreenState extends State<HelpScreen> {
                 if (supportEmail.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   TextButton.icon(
-                    onPressed: () => Links.email(context, supportEmail, subject: 'HungryBird app support'),
+                    onPressed: () => Links.email(context, supportEmail, subject: 'Street Zaika app support'),
                     icon: const Icon(Icons.mail_outline_rounded),
                     label: Text('Or email $supportEmail'),
                   ),

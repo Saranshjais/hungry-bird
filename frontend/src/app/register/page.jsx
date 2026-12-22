@@ -72,7 +72,7 @@ function RegisterFlow() {
 
   if (step === 'done') {
     return (
-      <AuthLayout title="You're all set" subtitle={`Welcome to HungryBird${user?.name ? `, ${user.name.split(' ')[0]}` : ''}!`}>
+      <AuthLayout title="You're all set" subtitle={`Welcome to Street Zaika${user?.name ? `, ${user.name.split(' ')[0]}` : ''}!`}>
         <div className="text-center space-y-6">
           <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-100 flex items-center justify-center mx-auto">
             <CheckCircle2 size={32} className="text-emerald-500" />
