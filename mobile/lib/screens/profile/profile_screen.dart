@@ -11,7 +11,7 @@ import '../../core/api_client.dart';
 import '../../core/formatters.dart';
 import '../../core/links.dart';
 import '../../core/theme.dart';
-import '../../services/hungry_bird_api.dart';
+import '../../services/street_zaika_api.dart';
 import '../../state/app_config_provider.dart';
 import '../../state/auth_provider.dart';
 import '../../state/city_provider.dart';
@@ -100,14 +100,14 @@ class ProfileScreen extends StatelessWidget {
                 _Tile(icon: Icons.support_agent_rounded, title: 'Help & support', onTap: () => context.push('/help')),
                 _Tile(
                   icon: Icons.share_outlined,
-                  title: 'Share HungryBird',
+                  title: 'Share Street Zaika',
                   onTap: () => SharePlus.instance.share(ShareParams(
-                    text: 'Find the best street food & hidden gems near you on HungryBird 🍢 ${storeUrl.isNotEmpty ? storeUrl : websiteUrl}',
+                    text: 'Find the best street food & hidden gems near you on Street Zaika 🍢 ${storeUrl.isNotEmpty ? storeUrl : websiteUrl}',
                   )),
                 ),
                 if (storeUrl.isNotEmpty)
                   _Tile(icon: Icons.star_outline_rounded, title: 'Rate the app', onTap: () => Links.open(context, storeUrl)),
-                _Tile(icon: Icons.info_outline_rounded, title: 'About HungryBird', onTap: () => context.push('/about')),
+                _Tile(icon: Icons.info_outline_rounded, title: 'About Street Zaika', onTap: () => context.push('/about')),
                 _Tile(icon: Icons.privacy_tip_outlined, title: 'Privacy policy', onTap: () => Links.open(context, '$websiteUrl/privacy', inApp: true)),
                 _Tile(icon: Icons.description_outlined, title: 'Terms of use', onTap: () => Links.open(context, '$websiteUrl/terms', inApp: true)),
               ],
@@ -165,7 +165,7 @@ class _UserCardState extends State<_UserCard> {
   }
 
   Future<void> _loadCounts() async {
-    final api = context.read<HungryBirdApi>();
+    final api = context.read<StreetZaikaApi>();
     try {
       final results = await Future.wait([api.myReviews(), api.mySubmissions()]);
       if (!mounted) return;
@@ -279,7 +279,7 @@ class _GuestCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           LayoutBuilder(builder: (context, constraints) {
-            const title = 'Join the HungryBird flock';
+            const title = 'Join the Street Zaika family';
             final style = theme.textTheme.titleLarge?.copyWith(color: Colors.white);
             final logo = Container(
               width: 52,
@@ -288,7 +288,7 @@ class _GuestCard extends StatelessWidget {
               decoration: const BoxDecoration(color: AppColors.brand, shape: BoxShape.circle),
               child: Image.asset('assets/images/logo_mark_white.png'),
             );
-            // Logo above the title when "HungryBird" can't fit beside it (cover screens, large text).
+            // Logo above the title when "Street Zaika" can't fit beside it (cover screens, large text).
             if (!wordsFit(context, title, style ?? const TextStyle(), constraints.maxWidth - 66)) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -503,7 +503,7 @@ class _VersionLabel extends StatelessWidget {
       future: PackageInfo.fromPlatform(),
       builder: (context, snap) => Center(
         child: Text(
-          snap.hasData ? 'HungryBird v${snap.data!.version} (${snap.data!.buildNumber})' : 'HungryBird',
+          snap.hasData ? 'Street Zaika v${snap.data!.version} (${snap.data!.buildNumber})' : 'Street Zaika',
           style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       ),

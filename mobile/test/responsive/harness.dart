@@ -30,12 +30,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hungry_bird_app/app.dart';
-import 'package:hungry_bird_app/core/api_client.dart';
-import 'package:hungry_bird_app/core/router.dart';
-import 'package:hungry_bird_app/services/hungry_bird_api.dart';
-import 'package:hungry_bird_app/services/local_store.dart';
-import 'package:hungry_bird_app/widgets/vendor_cards.dart';
+import 'package:street_zaika_app/app.dart';
+import 'package:street_zaika_app/core/api_client.dart';
+import 'package:street_zaika_app/core/router.dart';
+import 'package:street_zaika_app/services/street_zaika_api.dart';
+import 'package:street_zaika_app/services/local_store.dart';
+import 'package:street_zaika_app/widgets/vendor_cards.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -236,8 +236,8 @@ void _mockPlatform(WidgetTester tester, Scenario s) {
   SharedPreferences.setMockInitialValues(prefs);
   FlutterSecureStorage.setMockInitialValues(s.loggedIn ? {'auth_token': 'test-token'} : {});
   PackageInfo.setMockInitialValues(
-    appName: 'HungryBird',
-    packageName: 'com.hungrybird.hungry_bird_app',
+    appName: 'Street Zaika',
+    packageName: 'com.streetzaika.street_zaika_app',
     version: '1.0.0',
     buildNumber: '1',
     buildSignature: '',
@@ -796,8 +796,8 @@ void responsiveScenario(Scenario s, {List<DeviceSpec>? devices}) {
       _applyDevice(tester, first, first.scales.first, keyboard: s.keyboard, platform: s.platform);
 
       final store = await LocalStore.create();
-      final api = HungryBirdApi(ApiClient(client: fakeBackend(s.mode, s.backend), baseUrl: 'https://api.test'));
-      await tester.pumpWidget(HungryBirdApp(store: store, api: api));
+      final api = StreetZaikaApi(ApiClient(client: fakeBackend(s.mode, s.backend), baseUrl: 'https://api.test'));
+      await tester.pumpWidget(StreetZaikaApp(store: store, api: api));
       await settle(tester, const Duration(seconds: 2));
       try {
         await s.open?.call(tester);

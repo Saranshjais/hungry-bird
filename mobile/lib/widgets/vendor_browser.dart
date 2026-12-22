@@ -8,7 +8,7 @@ import '../core/api_client.dart';
 import '../core/theme.dart';
 import '../models/app_content.dart';
 import '../models/vendor.dart';
-import '../services/hungry_bird_api.dart';
+import '../services/street_zaika_api.dart';
 import '../services/location_service.dart';
 import '../state/app_config_provider.dart';
 import '../state/city_provider.dart';
@@ -141,7 +141,7 @@ class _VendorBrowserState extends State<VendorBrowser> {
 
   Future<VendorPage> _fetch(int offset) {
     final pos = context.read<LocationProvider>().position;
-    return context.read<HungryBirdApi>().getVendors(
+    return context.read<StreetZaikaApi>().getVendors(
           city: _filters.allCities ? 'all' : _citySlug,
           category: _filters.category,
           query: _filters.query.trim(),

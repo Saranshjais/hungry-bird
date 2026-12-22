@@ -49,7 +49,7 @@ class Links {
 
   static Future<void> shareVendor(BuildContext context, Vendor vendor) async {
     final url = vendorWebUrl(context, vendor);
-    final buffer = StringBuffer('${vendor.displayName} on HungryBird');
+    final buffer = StringBuffer('${vendor.displayName} on Street Zaika');
     if (vendor.specialtyDish != null) buffer.write(' — try the ${vendor.specialtyDish}!');
     if (vendor.fullAddress.isNotEmpty) buffer.write('\n📍 ${vendor.fullAddress}');
     buffer.write('\n$url');

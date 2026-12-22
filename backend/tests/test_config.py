@@ -6,7 +6,7 @@ import pytest
 from conftest import build_app
 
 
-@pytest.mark.parametrize("secret", ["dev-secret-key", "hungrybird-secret", ""])
+@pytest.mark.parametrize("secret", ["dev-secret-key", "hungrybird-secret", "streetzaika-secret", ""])
 def test_production_refuses_default_secret_key(tmp_path, secret):
     with pytest.raises(RuntimeError, match="SECRET_KEY"):
         build_app(tmp_path, IS_PRODUCTION=True, SECRET_KEY=secret)

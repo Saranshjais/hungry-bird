@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/api_client.dart';
 import '../models/city.dart';
-import '../services/hungry_bird_api.dart';
+import '../services/street_zaika_api.dart';
 import '../services/local_store.dart';
 
 class CityProvider extends ChangeNotifier {
@@ -14,7 +14,7 @@ class CityProvider extends ChangeNotifier {
     _selected = _find(_store.getString(_kCity));
   }
 
-  final HungryBirdApi _api;
+  final StreetZaikaApi _api;
   final LocalStore _store;
 
   static const _kCache = 'cache_cities';

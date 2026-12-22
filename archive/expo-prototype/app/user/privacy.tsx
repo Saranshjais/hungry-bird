@@ -66,7 +66,7 @@ export default function PrivacyScreen() {
               <Text className="text-stone-900 dark:text-white font-bold text-[15px] ml-2">Data Sharing</Text>
             </View>
             <Text className="text-stone-500 dark:text-stone-400 text-[14px] leading-5 ml-6">
-              We do not sell your personal data to third parties. Your data is strictly used to improve your Hungry Bird experience.
+              We do not sell your personal data to third parties. Your data is strictly used to improve your Street Zaika experience.
             </Text>
           </View>
 
@@ -76,7 +76,7 @@ export default function PrivacyScreen() {
               <Text className="text-stone-900 dark:text-white font-bold text-[15px] ml-2">Terms of Service</Text>
             </View>
             <Text className="text-stone-500 dark:text-stone-400 text-[14px] leading-5 ml-6">
-              By using Hungry Bird, you agree to our Terms of Service. You can request account deletion at any time by contacting support.
+              By using Street Zaika, you agree to our Terms of Service. You can request account deletion at any time by contacting support.
             </Text>
           </View>
         </View>

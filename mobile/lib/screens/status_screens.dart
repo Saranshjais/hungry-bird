@@ -112,7 +112,7 @@ class UpdateRequiredScreen extends StatelessWidget {
       icon: Icons.system_update_rounded,
       title: 'Time for an update',
       message: settings.forceUpdateMessage.isEmpty
-          ? 'This version of HungryBird is no longer supported. Please update to continue.'
+          ? 'This version of Street Zaika is no longer supported. Please update to continue.'
           : settings.forceUpdateMessage,
       action: FilledButton(
         onPressed: storeUrl.isEmpty ? null : () => Links.open(context, storeUrl),

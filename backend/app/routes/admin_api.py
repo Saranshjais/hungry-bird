@@ -54,7 +54,7 @@ ROLE_READ_PERMISSIONS = {
 
 VENDOR_STATUSES = ("pending", "verified", "rejected")
 ADMIN_TOKEN_LIFETIME = datetime.timedelta(hours=24)
-_DUMMY_HASH = generate_password_hash("hungrybird-admin-timing-equaliser")
+_DUMMY_HASH = generate_password_hash("streetzaika-admin-timing-equaliser")
 
 
 def _now():
@@ -805,7 +805,7 @@ def export_vendors():
     return Response(
         "﻿" + buf.getvalue(),
         mimetype="text/csv",
-        headers={"Content-Disposition": "attachment; filename=hungrybird-vendors.csv"},
+        headers={"Content-Disposition": "attachment; filename=streetzaika-vendors.csv"},
     )
 
 

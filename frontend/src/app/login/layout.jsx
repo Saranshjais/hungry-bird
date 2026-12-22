@@ -1,6 +1,6 @@
 export const metadata = {
-  title: 'Log in | HungryBird',
-  description: 'Log in to HungryBird to rate stalls, save favourites and track your submissions.',
+  title: 'Log in | Street Zaika',
+  description: 'Log in to Street Zaika to rate stalls, save favourites and track your submissions.',
   alternates: { canonical: '/login' },
 };
 

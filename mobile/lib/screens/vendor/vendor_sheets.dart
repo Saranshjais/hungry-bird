@@ -6,7 +6,7 @@ import '../../core/api_client.dart';
 import '../../core/theme.dart';
 import '../../models/review.dart';
 import '../../models/vendor.dart';
-import '../../services/hungry_bird_api.dart';
+import '../../services/street_zaika_api.dart';
 import '../../state/app_config_provider.dart';
 import '../../state/auth_provider.dart';
 import '../../widgets/common.dart';
@@ -65,7 +65,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
       _error = null;
     });
     try {
-      final result = await context.read<HungryBirdApi>().rateVendor(
+      final result = await context.read<StreetZaikaApi>().rateVendor(
             widget.vendor.id,
             rating: _rating.toDouble(),
             text: _text.text.trim(),
@@ -80,7 +80,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
         return;
       }
       setState(() => _error = switch (e.code) {
-            ApiErrorCode.premiumRequired => 'This hidden gem is part of HungryBird Premium.',
+            ApiErrorCode.premiumRequired => 'This hidden gem is part of Street Zaika Premium.',
             ApiErrorCode.rateLimited => 'You\'ve already rated this stall today. Try again tomorrow.',
             ApiErrorCode.accountSuspended => 'This account has been suspended, so it can\'t post reviews.',
             _ => e.message,
@@ -206,7 +206,7 @@ class _ReportSheetState extends State<_ReportSheet> {
     if (_reason == null) return;
     setState(() => _sending = true);
     try {
-      final message = await context.read<HungryBirdApi>().report(
+      final message = await context.read<StreetZaikaApi>().report(
             targetType: widget.targetType,
             targetId: widget.targetId,
             reason: _reason!,

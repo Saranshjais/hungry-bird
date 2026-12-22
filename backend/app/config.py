@@ -13,7 +13,7 @@ IS_PRODUCTION = (
 )
 
 # Values that must never sign tokens in production (old defaults / leaked examples).
-INSECURE_SECRET_KEYS = {"", "dev-secret-key", "hungrybird-secret"}
+INSECURE_SECRET_KEYS = {"", "dev-secret-key", "hungrybird-secret", "streetzaika-secret"}
 
 
 class Config:
@@ -25,7 +25,7 @@ class Config:
 
     # Database (production requires DATABASE_URL; the SQLite file is for local development only)
     DATABASE_URL = os.getenv("DATABASE_URL", "")
-    db_url = DATABASE_URL or "sqlite:///hungrybird.db"
+    db_url = DATABASE_URL or "sqlite:///streetzaika.db"
     if db_url.startswith("postgres://"):
         db_url = db_url.replace("postgres://", "postgresql://", 1)
     SQLALCHEMY_DATABASE_URI = db_url

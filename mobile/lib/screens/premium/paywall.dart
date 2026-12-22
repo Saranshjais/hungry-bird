@@ -201,7 +201,7 @@ class _PaywallPanelState extends State<PaywallPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'This is part of HungryBird Premium. Premium hidden gems and food trails open automatically when your '
+            'This is part of Street Zaika Premium. Premium hidden gems and food trails open automatically when your '
             'account has Premium.',
             style: body,
           ),

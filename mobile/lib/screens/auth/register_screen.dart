@@ -52,7 +52,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     try {
       final sent = await context.read<AuthProvider>().register(_name.text, _email.text, _password.text);
       if (!mounted) return;
-      showSnack(context, 'Welcome to HungryBird, ${_name.text.trim().split(' ').first}!');
+      showSnack(context, 'Welcome to Street Zaika, ${_name.text.trim().split(' ').first}!');
       // Verifying is optional for browsing; the screen offers "I'll do this later".
       context.pushReplacement(Uri(path: '/verify-email', queryParameters: {if (sent) 'sent': '1'}).toString());
     } on ApiException catch (e) {

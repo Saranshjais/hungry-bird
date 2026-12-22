@@ -10,7 +10,7 @@ export default function HelpSupportScreen() {
   const darkMode = colorScheme === 'dark';
 
   const handleEmailSupport = () => {
-    Linking.openURL('mailto:support@hungrybird.app?subject=Help & Support');
+    Linking.openURL('mailto:support@streetzaika.app?subject=Help & Support');
   };
 
   const faqs = [

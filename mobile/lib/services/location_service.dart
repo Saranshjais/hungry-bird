@@ -17,7 +17,7 @@ class LocationProvider extends ChangeNotifier {
   String get message => switch (_status) {
         LocationStatus.serviceDisabled => 'Location services are turned off. Enable them to see stalls near you.',
         LocationStatus.denied => 'Location permission was denied.',
-        LocationStatus.deniedForever => 'Location is blocked for HungryBird. Allow it from your phone settings.',
+        LocationStatus.deniedForever => 'Location is blocked for Street Zaika. Allow it from your phone settings.',
         LocationStatus.unavailable => 'We could not get your location right now.',
         _ => '',
       };

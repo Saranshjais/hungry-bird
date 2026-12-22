@@ -106,7 +106,7 @@ def test_order_shape_and_amount_from_plan(pay_app, razorpay):
     assert resp.status_code == 200, resp.get_data(as_text=True)
     body = resp.get_json()
     assert body["order_id"] == "order_T1" and body["amount_paise"] == 4900 and body["currency"] == "INR"
-    assert body["key_id"] == KEY_ID and body["name"] == "HungryBird"
+    assert body["key_id"] == KEY_ID and body["name"] == "Street Zaika"
     assert body["description"] == "30-day pass — 30 days of Premium"
     assert body["prefill"]["email"] == "buyer@example.com"
     assert body["method"] == {"upi": True, "card": False, "netbanking": False, "wallet": False, "emi": False, "paylater": False}

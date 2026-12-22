@@ -140,7 +140,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       body = EmptyState(
         icon: Icons.lock_outline_rounded,
         title: 'Log in to verify your email',
-        message: 'Verification codes are linked to your HungryBird account.',
+        message: 'Verification codes are linked to your Street Zaika account.',
         actionLabel: 'Log in',
         onAction: () => context.pushReplacement('/login'),
       );

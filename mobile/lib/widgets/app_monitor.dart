@@ -121,7 +121,7 @@ class _AppMonitorState extends State<AppMonitor> with WidgetsBindingObserver {
         icon: const Icon(Icons.system_update_rounded, color: AppColors.brand, size: 36),
         title: const Text('A new version is available'),
         content: Text(
-          'HungryBird $latest has fixes and improvements. You\'re on $installed.'
+          'Street Zaika $latest has fixes and improvements. You\'re on $installed.'
           '${storeUrl.isEmpty ? ' Update from the ${ios ? 'App Store' : 'Play Store'} when it suits you.' : ''}',
         ),
         actions: [

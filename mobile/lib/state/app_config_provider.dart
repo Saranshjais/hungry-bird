@@ -3,13 +3,13 @@ import 'package:flutter/foundation.dart';
 import '../core/api_client.dart';
 import '../core/config.dart';
 import '../models/app_content.dart';
-import '../services/hungry_bird_api.dart';
+import '../services/street_zaika_api.dart';
 
 /// Remote app configuration managed from the admin panel (settings, banners, categories).
 class AppConfigProvider extends ChangeNotifier {
   AppConfigProvider(this._api);
 
-  final HungryBirdApi _api;
+  final StreetZaikaApi _api;
 
   AppSettings _settings = const AppSettings();
   List<AppBanner> _banners = const [];

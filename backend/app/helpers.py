@@ -30,12 +30,12 @@ PAYMENT_METHODS = ("upi", "card", "netbanking", "wallet", "emi", "paylater")
 # Every key the admin panel can edit. All of them are also served to the apps and website.
 DEFAULT_SETTINGS = {
     "maintenance_mode": False,
-    "maintenance_message": "HungryBird is currently down for scheduled maintenance. We will be back shortly!",
+    "maintenance_message": "Street Zaika is currently down for scheduled maintenance. We will be back shortly!",
     "min_app_version": "1.0.0",
     "latest_app_version": "1.0.0",
-    "force_update_message": "A new version of HungryBird is available. Please update to continue.",
+    "force_update_message": "A new version of Street Zaika is available. Please update to continue.",
     "announcement": "",
-    "support_email": "support@hungrybird.in",
+    "support_email": "support@streetzaika.in",
     "support_phone": "",
     "play_store_url": "",
     "app_store_url": "",
@@ -258,8 +258,8 @@ def slugify(text):
 
 # -------------------- AUTH --------------------
 
-USER_TOKEN_AUDIENCE = "hungrybird-app"
-ADMIN_TOKEN_AUDIENCE = "hungrybird-admin"
+USER_TOKEN_AUDIENCE = "streetzaika-app"
+ADMIN_TOKEN_AUDIENCE = "streetzaika-admin"
 USER_TOKEN_LIFETIME = timedelta(days=7)
 
 

@@ -202,7 +202,7 @@ export default function ReviewsPage() {
               className="mb-10 overflow-hidden"
             >
               <form onSubmit={submitSiteReview} className="panel p-6 sm:p-8 bg-white border-brand-100 ring-4 ring-brand-50/50 max-w-2xl mx-auto">
-                <h3 className="text-lg font-extrabold text-stone-900 mb-5">Rate HungryBird</h3>
+                <h3 className="text-lg font-extrabold text-stone-900 mb-5">Rate Street Zaika</h3>
                 
                 {formMsg && (
                   <div role="status" className={`mb-4 p-3 rounded-xl text-sm font-bold border ${formFailed ? 'bg-red-50 text-red-600 border-red-100' : 'bg-green-50 text-green-700 border-green-200'}`}>
@@ -285,7 +285,7 @@ export default function ReviewsPage() {
                 </div>
                 <h3 className="font-extrabold text-stone-900 text-lg mb-2">No reviews yet</h3>
                 <p className="text-stone-400 text-sm">
-                  {activeTab === 'vendor' ? "Looks like no one has left a text review for a vendor yet." : "Be the first to review HungryBird!"}
+                  {activeTab === 'vendor' ? "Looks like no one has left a text review for a vendor yet." : "Be the first to review Street Zaika!"}
                 </p>
               </motion.div>
             ) : (

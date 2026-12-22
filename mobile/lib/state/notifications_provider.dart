@@ -2,14 +2,14 @@ import 'package:flutter/foundation.dart';
 
 import '../core/api_client.dart';
 import '../models/app_content.dart';
-import '../services/hungry_bird_api.dart';
+import '../services/street_zaika_api.dart';
 import 'preferences_provider.dart';
 
 /// Announcements broadcast from the admin panel.
 class NotificationsProvider extends ChangeNotifier {
   NotificationsProvider(this._api, this._prefs);
 
-  final HungryBirdApi _api;
+  final StreetZaikaApi _api;
   final PreferencesProvider _prefs;
 
   List<AppNotification> _items = const [];

@@ -1,6 +1,6 @@
-# Hungry Bird — Jaipur Vendor Dataset (Phase A–F)
+# Street Zaika — Jaipur Vendor Dataset (Phase A–F)
 
-Built: 2026-08-13 · Project: Hungry Bird (https://hungry-bird-gamma.vercel.app/) ·
+Built: 2026-08-13 · Project: Street Zaika (https://hungry-bird-gamma.vercel.app/) ·
 Geography: Jaipur, Rajasthan
 
 Every record is **real and traceable** — sourced from OpenStreetMap, official

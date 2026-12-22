@@ -1,5 +1,5 @@
 export const metadata = {
-  title: 'Verify your email | HungryBird',
+  title: 'Verify your email | Street Zaika',
   robots: { index: false },
 };
 

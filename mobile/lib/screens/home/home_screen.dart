@@ -9,7 +9,7 @@ import '../../core/theme.dart';
 import '../../models/review.dart';
 import '../../models/trail.dart';
 import '../../models/vendor.dart';
-import '../../services/hungry_bird_api.dart';
+import '../../services/street_zaika_api.dart';
 import '../../services/location_service.dart';
 import '../../state/app_config_provider.dart';
 import '../../state/city_provider.dart';
@@ -45,7 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _unlockKey;
   late final LocationProvider _location;
 
-  HungryBirdApi get _api => context.read<HungryBirdApi>();
+  StreetZaikaApi get _api => context.read<StreetZaikaApi>();
 
   @override
   void initState() {

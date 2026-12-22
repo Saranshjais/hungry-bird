@@ -31,7 +31,7 @@ class AboutScreen extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           Text(
-            'HungryBird is a street-food compass for India. We map the carts, tapris and decades-old shops that '
+            'Street Zaika is a street-food compass for India. We map the carts, tapris and decades-old shops that '
             'locals swear by — and give the community a way to share the hidden gems that never make it onto big '
             'delivery apps.',
             style: theme.textTheme.bodyLarge?.copyWith(height: 1.6),
@@ -39,7 +39,7 @@ class AboutScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             'Listings come from our own research and from community suggestions, which a moderator reviews before '
-            'they go live. Stalls marked Verified have been checked by the HungryBird team, and every rating and '
+            'they go live. Stalls marked Verified have been checked by the Street Zaika team, and every rating and '
             'review comes from food lovers like you.',
             style: theme.textTheme.bodyLarge?.copyWith(height: 1.6, color: theme.colorScheme.onSurfaceVariant),
           ),
@@ -58,7 +58,7 @@ class AboutScreen extends StatelessWidget {
                   const Divider(indent: 56),
                   ListTile(
                     leading: const Icon(Icons.public_rounded, color: AppColors.brand),
-                    title: Text('HungryBird on $label'),
+                    title: Text('Street Zaika on $label'),
                     trailing: const Icon(Icons.open_in_new_rounded, size: 18),
                     onTap: () => Links.open(context, url),
                   ),
@@ -77,7 +77,7 @@ class AboutScreen extends StatelessWidget {
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => showLicensePage(
                     context: context,
-                    applicationName: 'HungryBird',
+                    applicationName: 'Street Zaika',
                     applicationIcon: Padding(
                       padding: const EdgeInsets.all(12),
                       child: Image.asset('assets/images/logo_mark.png', height: 48),

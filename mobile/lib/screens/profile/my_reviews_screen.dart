@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/formatters.dart';
 import '../../models/review.dart';
-import '../../services/hungry_bird_api.dart';
+import '../../services/street_zaika_api.dart';
 import '../../widgets/common.dart';
 
 class MyReviewsScreen extends StatefulWidget {
@@ -28,7 +28,7 @@ class _MyReviewsScreenState extends State<MyReviewsScreen> {
   Future<void> _load() async {
     setState(() => _error = null);
     try {
-      final items = await context.read<HungryBirdApi>().myReviews();
+      final items = await context.read<StreetZaikaApi>().myReviews();
       if (mounted) setState(() => _items = items);
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);

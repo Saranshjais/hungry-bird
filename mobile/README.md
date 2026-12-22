@@ -1,6 +1,6 @@
-# HungryBird — Flutter mobile app
+# Street Zaika — Flutter mobile app
 
-The Android / iOS app for HungryBird: discover street-food stalls and hidden gems, see them on a map, save
+The Android / iOS app for Street Zaika: discover street-food stalls and hidden gems, see them on a map, save
 favourites, write reviews and suggest new stalls. It talks to the Flask API in [`../backend`](../backend) and is
 managed from the admin panel at `/admin` on the website (banners, categories, announcements, maintenance mode,
 minimum app version, push/in-app notifications).
@@ -25,7 +25,7 @@ lib/
 ├── main.dart / app.dart        # bootstrap, providers, MaterialApp.router
 ├── core/                       # config, theme, router, API client, formatters, link helpers
 ├── models/                     # Vendor, City, Review, AppUser, app content (banners, categories, settings…)
-├── services/                   # typed API (hungry_bird_api.dart), local storage, location
+├── services/                   # typed API (street_zaika_api.dart), local storage, location
 ├── state/                      # ChangeNotifier providers (auth, cities, favourites, config, notifications, prefs)
 ├── screens/                    # one folder/file per screen
 └── widgets/                    # shared UI (cards, vendor browser, city picker, empty/error states)

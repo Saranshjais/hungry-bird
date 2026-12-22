@@ -120,7 +120,7 @@ class Vendor(db.Model):
     photo_reference = db.Column(db.String(500))
     image_url = db.Column(db.String(500))
 
-    # Hungry Bird Data Schema Extensions
+    # Street Zaika Data Schema Extensions
     vendor_code = db.Column(db.String(50), unique=True, nullable=True) # HB-DOC-0001, HB-OSM-*
     vendor_type = db.Column(db.String(80), nullable=True)
     locality = db.Column(db.String(100), nullable=True)
@@ -154,7 +154,7 @@ class Vendor(db.Model):
     notes = db.Column(db.Text, nullable=True)
 
     # Premium content (locked for free users while premium is switched on) and the
-    # "checked by the HungryBird team" badge. Both are set by staff only.
+    # "checked by the Street Zaika team" badge. Both are set by staff only.
     is_premium = db.Column(db.Boolean, default=False, nullable=False, server_default=db.false())
     team_verified = db.Column(db.Boolean, default=False, nullable=False, server_default=db.false())
 

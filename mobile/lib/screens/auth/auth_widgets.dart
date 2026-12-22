@@ -41,7 +41,7 @@ String authErrorMessage(ApiException e, {bool sending = false}) => switch (e.cod
           ? 'We just sent a code. Please wait ${_seconds(e.retryAfter)} before asking for another one.'
           : 'Too many tries. Please wait ${_seconds(e.retryAfter)} and try again.',
       ApiErrorCode.invalidCode => switch (e.attemptsLeft) {
-          null => 'That code isn\'t right. Check the latest email from HungryBird and try again.',
+          null => 'That code isn\'t right. Check the latest email from Street Zaika and try again.',
           1 => 'That code isn\'t right. You have 1 try left before you need a new code.',
           final n => 'That code isn\'t right. You have $n tries left.',
         },
@@ -55,7 +55,7 @@ String authErrorMessage(ApiException e, {bool sending = false}) => switch (e.cod
       ApiErrorCode.emailInUse => 'An account already uses this email. Log in instead, or reset its password.',
       ApiErrorCode.invalidCredentials => 'That email and password don\'t match. Check for typos or reset your password.',
       ApiErrorCode.invalidPassword => 'Your current password isn\'t right.',
-      ApiErrorCode.accountSuspended => 'This account has been suspended. Please contact HungryBird support.',
+      ApiErrorCode.accountSuspended => 'This account has been suspended. Please contact Street Zaika support.',
       ApiErrorCode.alreadyVerified => 'Your email is already verified.',
       _ => e.message,
     };

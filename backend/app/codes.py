@@ -45,7 +45,7 @@ def _deliver(email, code):
     if emailer.email_available():
         emailer.send_code_email(email, code)
     elif not current_app.config.get("IS_PRODUCTION"):
-        current_app.logger.warning("SMTP is not configured; HungryBird code for %s is %s", email, code)
+        current_app.logger.warning("SMTP is not configured; Street Zaika code for %s is %s", email, code)
     else:
         raise emailer.EmailNotConfigured()
 

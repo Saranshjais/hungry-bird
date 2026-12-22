@@ -135,7 +135,7 @@ def test_guest_rating_dedupe_and_caps(client, app, vendor):
 
 def test_logged_in_reviews_use_account_name_and_update(client, app, vendor):
     token = user_token(app, make_user(app, name="Priya"))
-    r1 = client.post(f"/api/vendors/{vendor}/rate", json={"rating": 4, "author_name": "Official HungryBird"}, headers=auth(token))
+    r1 = client.post(f"/api/vendors/{vendor}/rate", json={"rating": 4, "author_name": "Official Street Zaika"}, headers=auth(token))
     assert r1.get_json()["review"]["author_name"] == "Priya" and r1.get_json()["review"]["is_mine"] is True
     r2 = client.post(f"/api/vendors/{vendor}/rate", json={"rating": 2}, headers=auth(token))
     assert r2.get_json()["updated"] is True and r2.get_json()["total_ratings"] == 1
