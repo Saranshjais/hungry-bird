@@ -1,0 +1,4 @@
+# Third-party photos (YouTube thumbnails, article photos) downloaded for internal curator review only.
+# They belong to the credited creators (see ../image_credits.csv) — keep them out of the repository.
+*
+!.gitignore

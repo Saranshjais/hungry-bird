@@ -1,0 +1,4 @@
+﻿vendor_code_a,vendor_name_a,area_a,vendor_code_b,vendor_name_b,area_b,reason,action
+HB-SOC-0006,Lala Ji Patashi,Tripolia (walled city),HB-SOC-0100,Lala Ji Pakodi Wale,Tripolia Bazaar (walled city),shared name words ['lala'] in the same area,KEEP_SEPARATE_UNTIL_VERIFIED
+HB-SOC-0020,Laxmi Namkeen Bhandar,Hawa Mahal Road / Chandi Ki Taksal (walled city),HB-SOC-0025,Vijay Laxmi Namkeen Bhandar,"Chandi Ki Taksal, Old City",shared name words ['laxmi'] in the same area,KEEP_SEPARATE_UNTIL_VERIFIED
+HB-SOC-0077,Zam Zam Nalli Nihari,"Ramganj, Walled City",HB-SOC-0078,Zam Zam Takeaway,Karbala (near Ramganj / Delhi Bypass side),shared name words ['zam'] in the same area,KEEP_SEPARATE_UNTIL_VERIFIED

@@ -34,6 +34,11 @@ vendor, price, hour, phone, coordinate or rating was invented. Unknown = empty.
 | `osm_extraction_stats.json` | — | Raw Overpass extraction stats |
 | `jaipur_gov_street_vendor_register_INTERNAL.csv` | 12,312 | ⚠️ Official 2020 register (names + reg. numbers). **INTERNAL ONLY — personal data, never publish.** Git-ignored and not in the repo; get it from the team |
 
+## Social-media discovery (Dec 2026)
+`social_discovery/`: 151 more vendors found through YouTube, Instagram creators, blogs and news, including 84 Premium
+hidden gems (not on delivery apps, low Maps visibility). It has an offline photo gallery and an admin bulk-import file.
+See its [README](social_discovery/README.md).
+
 ## Action packs
 - `field_verification_pack/` — prioritized 21-visit sheet + field guide (P1 anchors,
   P2 Masala Chowk, P3 hidden gems)

@@ -1,0 +1,93 @@
+{
+ "raw_records": 197,
+ "unique": 152,
+ "already_in_project": 1,
+ "new": 151,
+ "hidden_gem": 84,
+ "hidden_gem_strict": 46,
+ "popular": 67,
+ "with_coords": 57,
+ "with_images": 135,
+ "image_files": 199,
+ "confidence": {
+  "HIGH": 82,
+  "MEDIUM": 53,
+  "LOW": 16
+ },
+ "categories": {
+  "kachori_samosa": 30,
+  "non_veg": 24,
+  "street_food": 17,
+  "breakfast": 17,
+  "sweets": 14,
+  "tea_chai": 8,
+  "dairy_lassi": 7,
+  "fast_food_snacks": 7,
+  "small_eatery": 7,
+  "paan": 5,
+  "kulfi_ice_cream": 3,
+  "rajasthani_traditional": 3,
+  "namkeen": 3,
+  "late_night": 3,
+  "juice_drinks": 2,
+  "other": 1
+ },
+ "areas": {
+  "Ramganj Bazaar, Walled City": 8,
+  "Raja Park": 5,
+  "Vaishali Nagar": 5,
+  "Tripolia Bazar (walled city)": 3,
+  "Sanganer": 3,
+  "Ramganj Bazar": 3,
+  "Mansarovar (Vijay Path)": 2,
+  "Raja Park (Gurunanakpura)": 2,
+  "Chandpole Bazaar (walled city)": 2,
+  "Chaura Rasta, Old City": 2,
+  "Chandpole Bazaar": 2,
+  "Mansarovar": 2,
+  "C-Scheme": 2,
+  "MI Road": 2,
+  "Malviya Nagar": 2,
+  "Adarsh Nagar": 2,
+  "Kishanpole Bazaar (walled city)": 2,
+  "Chaura Rasta (walled city)": 2,
+  "Raja Park (Parnami Mandir / Gurunanakpura)": 1,
+  "Raja Park / Chota Gate (Parnami Mandir)": 1,
+  "Jorawar Singh Gate (Amer Road)": 1,
+  "Tripolia (walled city)": 1,
+  "University of Rajasthan (JLN Marg) area": 1,
+  "Tripolia Bazar (Natanion Ka Rasta), Old City": 1,
+  "Nahargarh Road (Gangori Bazar), near Chandpole, Old City": 1
+ },
+ "platforms": {
+  "youtube": 127,
+  "blog": 53,
+  "news": 11,
+  "quora": 4,
+  "instagram": 4,
+  "facebook": 3
+ },
+ "sources": 401,
+ "media": {
+  "checked_live_on": "2026-12-22",
+  "links_total": 533,
+  "by_kind": {
+   "youtube_short": 19,
+   "youtube_video": 508,
+   "instagram_reel": 5,
+   "instagram_post": 1
+  },
+  "by_match_level": {
+   "named+area": 353,
+   "named+jaipur": 73,
+   "cited-source": 105,
+   "from-cited-article": 2
+  },
+  "vendors_with_any_media": 137,
+  "vendors_with_instagram": 6,
+  "hidden_gems_with_any_media": 77,
+  "media_thumbnails_saved": 362,
+  "vendor_instagram_accounts_confirmed": 1,
+  "needs_review": 84
+ }
+}
