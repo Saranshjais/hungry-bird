@@ -1,0 +1,113 @@
+STREET ZAIKA - HOW TO USE THIS PROJECT ON YOUR LAPTOP (NO CLAUDE NEEDED)
+========================================================================
+Written 2026-12-22. Every step below is done by hand. Commands are for Windows (Command Prompt).
+
+
+1. GET THE PROJECT
+------------------
+Install once: Git, Python 3.11 or newer, Node.js, Flutter.
+Then:
+    git clone https://github.com/Saranshjais/hungry-bird.git
+    cd hungry-bird
+    git checkout street-zaika-rebrand
+
+Two things do NOT come from GitHub. Copy them from the old computer with a pen drive or Google Drive:
+  a) The photos:   data\social_discovery\images\      (about 26 MB)
+     Without this folder the gallery opens but shows no pictures.
+  b) The APK:      mobile\build\app\outputs\flutter-apk\app-release.apk   (60 MB)
+
+
+2. SEE THE VENDORS, PHOTOS, REELS AND VIDEOS
+--------------------------------------------
+Double-click:   data\social_discovery\gallery.html
+It opens in your browser. You can search and filter by hidden gem, category and reels/videos.
+Clicking a reel or video opens it on Instagram or YouTube (needs internet).
+
+To read the data in Excel, open these from data\social_discovery\ :
+    jaipur_social_vendors_all.csv      all 151 new vendors
+    jaipur_hidden_gems_premium.csv     the 84 hidden gems
+    vendor_media.csv                   533 checked reel and video links
+    media_needs_review.csv             links that did not pass the check, with the reason
+    README.md                          full notes and the to-do list (open with Notepad)
+
+
+3. PUT THE NEW VENDORS INTO THE APP
+-----------------------------------
+WARNING: vendors go live in the app the moment you upload. Treat this as publishing.
+  1. Open the admin panel of the website and log in:   <your website address>/admin
+  2. Go to Vendors.
+  3. Click "Bulk upload".
+  4. Choose the file:   data\social_discovery\admin_import_READY.csv     (109 vendors)
+  5. Wait for the message "Successfully imported 109 vendors".
+Do not upload admin_import_HOLD_needs_checks.csv yet. Those 42 vendors need checking first.
+The mobile app shows the new vendors by itself. You do not need a new APK.
+
+
+4. PUT IMAGES INTO THE APP
+--------------------------
+The app shows one picture per vendor. It needs an internet link to the picture, not a file.
+  1. Use your own photo, or get the creator's permission. The saved photos belong to other creators.
+  2. Upload the photo to a site that gives a public link (for example Cloudinary or ImageKit, both free).
+  3. Copy the link. It must end in .jpg, .png or .webp and open the picture directly in a browser.
+  4. Either:
+     - before uploading: paste the link into the image_url column of admin_import_READY.csv (use Excel,
+       save as CSV), then do step 3 above; or
+     - after uploading: admin panel > Vendors > click the vendor > paste the link in the image field > Save.
+  5. Open the app and pull down to refresh.
+
+
+5. INSTALL THE APK ON A PHONE
+-----------------------------
+  1. Copy app-release.apk to the phone (USB cable, WhatsApp to yourself, or Google Drive).
+  2. Tap the file on the phone.
+  3. Allow "Install unknown apps" when Android asks.
+  4. Tap Install.
+This APK is for testing only. It is signed with a test key, so the Play Store will not accept it.
+
+
+6. BUILD A NEW APK ON THE LAPTOP (ONLY IF YOU CHANGE THE APP CODE)
+------------------------------------------------------------------
+    cd mobile
+    flutter pub get
+    flutter build apk --release
+The file appears at:   mobile\build\app\outputs\flutter-apk\app-release.apk
+The first build takes 5 to 10 minutes.
+
+
+7. RUN THE WEBSITE AND SERVER ON THE LAPTOP (OPTIONAL)
+------------------------------------------------------
+Server (first window):
+    cd backend
+    pip install -r requirements.txt
+    flask db upgrade
+    flask run --host 0.0.0.0
+    -> runs at http://127.0.0.1:5000
+
+Website and admin panel (second window):
+    cd frontend
+    npm install
+    set NEXT_PUBLIC_API_URL=http://127.0.0.1:5000
+    npm run dev
+    -> open http://localhost:3000   and   http://localhost:3000/admin
+
+The main README.md in the project folder has more detail.
+
+
+8. SAVE YOUR CHANGES TO GITHUB
+------------------------------
+    git add data
+    git commit -m "describe what you changed"
+    git push
+Use your personal GitHub account (Saranshjais). Never add the photos folder or the file
+data\jaipur_gov_street_vendor_register_INTERNAL.csv.
+
+
+9. THINGS STILL TO DO BEFORE A PUBLIC LAUNCH
+--------------------------------------------
+  - 35 hidden gems are not yet checked on Zomato and Swiggy. Search each name in both apps.
+    If you find it there, it is not a hidden gem.
+  - Replace the photos with your own, or get permission from the creators.
+  - More Instagram reels: search the vendor name inside the Instagram app, copy the reel link,
+    and add a row to vendor_media.csv.
+  - Visit the hidden gems in person where you can. Nothing has been checked on the ground yet.
+  - For the Play Store you need your own signing key (keystore). The test APK cannot be published.
