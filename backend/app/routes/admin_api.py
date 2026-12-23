@@ -24,7 +24,7 @@ from app.helpers import (
 from app.models import (
     ADMIN_ROLES, STOCK_PHOTO_HOST, AdminUser, AppBanner, AppImage, AppNotification, Category, City, ContactMessage,
     Payment, Rating, ReelSubmission, Report, ReviewMedia, SiteReview, SubscriptionEvent, SubscriptionPlan,
-    Trail, User, Vendor, VendorSubmission, utc_iso,
+    Trail, User, Vendor, VendorSubmission, utc_iso, youtube_id,
 )
 from app.payments import (
     PaymentProviderError, check_credentials, extend_premium, payments_available, revoke_premium,
@@ -544,7 +544,7 @@ VENDOR_STR_FIELDS = {
     "name": 200, "cuisine_type": 200, "food_category": 80, "specialty_dish": 150,
     "description": 5000, "opening_hours": 150, "closed_days": 60, "price_level": 20,
     "address_text": 300, "area": 150, "landmark": 150, "phone": 50, "website": 300,
-    "instagram": 150, "image_url": 500,
+    "instagram": 150, "image_url": 500, "video_url": 300,
 }
 VENDOR_FLOAT_FIELDS = ("price_min", "price_max", "lat", "lng")
 VENDOR_BOOL_FIELDS = ("is_hidden_gem", "is_famous", "is_premium", "team_verified")
@@ -577,6 +577,8 @@ def _apply_vendor_fields(vendor, data):
             return "Please choose a valid city"
         vendor.city_id = city.id
 
+    if data.get("video_url") and not youtube_id(vendor.video_url):
+        return "The video must be a YouTube link"
     if not vendor.name:
         return "Vendor name is required"
     if not vendor.city_id:

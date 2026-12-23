@@ -1,7 +1,8 @@
 import json
+import re
 from datetime import datetime
 from app import db
-from urllib.parse import urlparse
+from urllib.parse import urlencode, urlparse
 from werkzeug.security import generate_password_hash, check_password_hash
 
 # Old consumer hashes used a 1000-iteration PBKDF2; they are upgraded on the next successful login.
@@ -21,6 +22,15 @@ def _blank_to_none(value):
 
 # The first data import gave every vendor a generic stock photo from this site.
 STOCK_PHOTO_HOST = "images.unsplash.com"
+
+_YOUTUBE_RE = re.compile(
+    r"^https?://(?:(?:www\.|m\.)?youtube\.com/(?:watch\?(?:[^#]*&)?v=|shorts/|embed/)|youtu\.be/)([\w-]{11})(?![\w-])")
+
+
+def youtube_id(url):
+    """The video id in a YouTube link, or None."""
+    match = _YOUTUBE_RE.match((url or "").strip())
+    return match.group(1) if match else None
 
 
 class User(db.Model):
@@ -123,6 +133,7 @@ class Vendor(db.Model):
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     place_id = db.Column(db.String(200))
     photo_reference = db.Column(db.String(500))
+    video_url = db.Column(db.String(300), nullable=True)  # YouTube video about this vendor
     image_url = db.Column(db.String(500))
 
     # Street Zaika Data Schema Extensions
@@ -168,6 +179,17 @@ class Vendor(db.Model):
         """The vendor's real photo, or None. Stock photos show a stall that is not this one."""
         url = _blank_to_none(self.image_url)
         return None if url and urlparse(url.strip()).hostname == STOCK_PHOTO_HOST else url
+
+    @property
+    def google_maps_url(self):
+        """Opens the vendor on Google Maps, where its photos are. A plain link: no API key or billing."""
+        parts = [self.name, self.address_text or self.area]
+        if self.city and self.city.name.lower() not in (parts[1] or "").lower():
+            parts.append(self.city.name)
+        query = {"api": 1, "query": ", ".join(p.strip() for p in parts if p and p.strip())}
+        if (self.place_id or "").startswith("ChIJ"):
+            query["query_place_id"] = self.place_id
+        return f"https://www.google.com/maps/search/?{urlencode(query)}"
 
     @property
     def public_hidden_gem(self):
@@ -221,6 +243,8 @@ class Vendor(db.Model):
             "lng": self.lng,
             "verified_status": self.verified_status,
             "image_url": self.own_image_url,
+            "youtube_id": youtube_id(self.video_url),
+            "google_maps_url": self.google_maps_url,
             "website": _blank_to_none(self.website),
             "phone": _blank_to_none(self.phone),
             "instagram": _blank_to_none(self.instagram),
@@ -255,6 +279,7 @@ class Vendor(db.Model):
             "website": self.website,
             "instagram": self.instagram,
             "image_url": self.own_image_url,
+            "video_url": self.video_url,
             "source": self.source,
             "verified_status": self.verified_status or "verified",
             "is_premium": bool(self.is_premium),

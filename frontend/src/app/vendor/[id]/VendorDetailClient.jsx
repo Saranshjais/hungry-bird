@@ -7,7 +7,7 @@ import dynamic from 'next/dynamic';
 import { motion } from 'motion/react';
 import {
   MapPin, Star, Sparkles, ChevronLeft, Clock, Navigation, ShieldCheck, Flame, Loader2,
-  Heart, Flag, Phone, Globe, AtSign, CalendarX, Landmark, IndianRupee, Lock, Crown, Check, RefreshCw,
+  Heart, Flag, Phone, Globe, AtSign, CalendarX, Landmark, IndianRupee, Images, Lock, Crown, Check, RefreshCw,
 } from 'lucide-react';
 import { api, errorMessage } from '../../../lib/api';
 import { useAuth } from '../../../context/AuthContext';
@@ -23,6 +23,7 @@ import CustomerMediaStrip from '../../../components/reviews/CustomerMediaStrip';
 import MediaViewer from '../../../components/reviews/MediaViewer';
 import ReviewForm from '../../../components/reviews/ReviewForm';
 import ReviewItem from '../../../components/reviews/ReviewItem';
+import VendorVideo from '../../../components/vendors/VendorVideo';
 import StarRow from '../../../components/reviews/StarRow';
 import { vendorMediaItems } from '../../../components/reviews/reviewMedia';
 import { useProcessingPoll } from '../../../components/reviews/useProcessingPoll';
@@ -387,6 +388,8 @@ export default function VendorDetailPage() {
             )}
           </div>
 
+          <VendorVideo key={vendor.youtube_id} id={vendor.youtube_id} name={vendor.name} />
+
           <CustomerMediaStrip items={customerMedia} onOpen={index => setViewer({ items: customerMedia, index })} />
 
           {/* Reviews */}
@@ -447,6 +450,17 @@ export default function VendorDetailPage() {
               className="btn-orange w-full justify-center gap-2"
             >
               <Navigation size={16} /> {t('vendor.getDirections')}
+            </a>
+          )}
+
+          {vendor.google_maps_url && (
+            <a
+              href={vendor.google_maps_url}
+              target="_blank"
+              rel="noreferrer"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-stone-200 bg-white px-5 py-3 text-sm font-bold text-stone-700 hover:text-brand-600 hover:border-brand-500"
+            >
+              <Images size={16} className="text-brand-500" /> {t('vendor.googlePhotos')}
             </a>
           )}
 

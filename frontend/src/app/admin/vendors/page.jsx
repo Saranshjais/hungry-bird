@@ -33,13 +33,13 @@ const EMPTY_VENDOR = {
   name: "", city_id: "", cuisine_type: "", food_category: "", specialty_dish: "", description: "",
   opening_hours: "", closed_days: "", price_level: "", price_min: "", price_max: "",
   address_text: "", area: "", landmark: "", lat: "", lng: "",
-  phone: "", website: "", instagram: "", image_url: "",
+  phone: "", website: "", instagram: "", image_url: "", video_url: "",
   is_hidden_gem: false, is_famous: false, is_premium: false, team_verified: false, verified_status: "verified",
 };
 
 const STRING_FIELDS = [
   "name", "cuisine_type", "food_category", "specialty_dish", "description", "opening_hours", "closed_days",
-  "price_level", "address_text", "area", "landmark", "phone", "website", "instagram", "image_url",
+  "price_level", "address_text", "area", "landmark", "phone", "website", "instagram", "image_url", "video_url",
 ];
 const NUMBER_FIELDS = ["price_min", "price_max", "lat", "lng"];
 
@@ -640,6 +640,9 @@ export default function AdminVendors() {
                 <input className="admin-input" type="url" maxLength={500} value={form.image_url} onChange={(e) => setF({ image_url: e.target.value })} placeholder="https://..." />
               </Field>
               <ImagePreview src={form.image_url} height={150} />
+              <Field label="YouTube video" hint="A video about this shop. It plays on the shop's page.">
+                <input className="admin-input" type="url" maxLength={300} value={form.video_url} onChange={(e) => setF({ video_url: e.target.value })} placeholder="https://www.youtube.com/watch?v=..." />
+              </Field>
             </div>
             <div className="flex flex-col gap-3">
               <Field label="Status" hint={STATUS_HELP[form.verified_status]}>
