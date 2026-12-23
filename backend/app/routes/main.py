@@ -638,7 +638,7 @@ def get_vendor_reviews():
         data.append({
             "id": r.id,
             "vendor_id": r.vendor_id,
-            "vendor_image_url": r.vendor.image_url if r.vendor else None,
+            "vendor_image_url": r.vendor.own_image_url if r.vendor else None,
             "vendor_name": r.vendor.name if r.vendor else None,
             "city_name": r.vendor.city.name if r.vendor and r.vendor.city else None,
             "city_slug": r.vendor.city.slug if r.vendor and r.vendor.city else None,

@@ -40,7 +40,7 @@ export async function generateMetadata({ params }) {
         ? t('vendor.meta.descriptionCuisineRated', { ...vars, rating: rating.toFixed(1) })
         : t('vendor.meta.descriptionRated', { ...vars, rating: rating.toFixed(1) }))
       : (cuisine ? t('vendor.meta.descriptionCuisine', vars) : t('vendor.meta.description', vars));
-  const image = vendorImage(v) || '/vendor-placeholder.png';
+  const image = vendorImage(v) || '/logo.png';
   const canonical = `/vendor/${v.id}`;
 
   return {

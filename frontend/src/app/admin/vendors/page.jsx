@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  BadgeCheck, Calculator, CloudUpload, Crown, Download, ExternalLink, Eye, EyeOff, FileSpreadsheet, Gem, Info, Lock, Pencil, Plus, Save, Store, Trash2, X,
+  BadgeCheck, Calculator, CloudUpload, Crown, Download, ExternalLink, Eye, EyeOff, FileSpreadsheet, Gem, Info, Lock, Pencil, Plus, Save, Store, Trash2, Upload, X,
 } from "lucide-react";
 import { adminFetch, downloadFile, formatDate, qs, saveBlob } from "../lib/api";
 import { useCan, useCanRead, useDebounce, usePageFor } from "../lib/hooks";
+import { uploadImage } from "../lib/images";
 import { useToast } from "../components/Toast";
 import Modal, { useConfirm } from "../components/Modal";
 import {
@@ -96,6 +97,9 @@ export default function AdminVendors() {
   const [form, setForm] = useState(null); // { id?, ...fields }
   const [saving, setSaving] = useState(false);
   const [rowBusy, setRowBusy] = useState(null);
+
+  const photoRef = useRef(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
 
   const fileRef = useRef(null);
   const [uploading, setUploading] = useState(false);
@@ -233,6 +237,24 @@ export default function AdminVendors() {
     }
   };
 
+  const pickPhoto = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const target = form.id ?? "new";
+    setPhotoBusy(true);
+    try {
+      const image_url = await uploadImage("/vendors/image", file, 1200);
+      // Ignore the result if another vendor was opened meanwhile.
+      setForm((f) => (f && (f.id ?? "new") === target ? { ...f, image_url } : f));
+      toast.success("Photo uploaded. Save the vendor to publish it.");
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
   const handleUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -320,6 +342,7 @@ export default function AdminVendors() {
           <option value="famous">Famous</option>
           <option value="premium">Premium (locked for free users)</option>
           <option value="team_verified">Verified by our team</option>
+          <option value="missing_photo">Missing photo</option>
           <option value="missing_location">Missing location</option>
           <option value="missing_details">Missing description</option>
         </select>
@@ -514,7 +537,7 @@ export default function AdminVendors() {
             <button type="button" className="admin-btn" onClick={() => setForm(null)} disabled={saving}>
               Cancel
             </button>
-            <button type="submit" form="vendor-form" className="admin-btn admin-btn-brand" disabled={saving}>
+            <button type="submit" form="vendor-form" className="admin-btn admin-btn-brand" disabled={saving || photoBusy}>
               <Save size={15} /> {saving ? "Saving..." : form?.id ? "Save changes" : "Create vendor"}
             </button>
           </>
@@ -607,7 +630,13 @@ export default function AdminVendors() {
 
             <div className="admin-form-section">Photo & visibility</div>
             <div className="span-2 flex flex-col gap-3">
-              <Field label="Image URL">
+              <div>
+                <input ref={photoRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" aria-label="Vendor photo file" onChange={pickPhoto} />
+                <button type="button" className="admin-btn" onClick={() => photoRef.current?.click()} disabled={photoBusy || saving || !canWrite}>
+                  <Upload size={15} /> {photoBusy ? "Uploading..." : form.image_url ? "Replace photo" : "Upload photo"}
+                </button>
+              </div>
+              <Field label="Image URL" hint="Filled in when you upload, or paste a link. Only use photos of this shop that you may use.">
                 <input className="admin-input" type="url" maxLength={500} value={form.image_url} onChange={(e) => setF({ image_url: e.target.value })} placeholder="https://..." />
               </Field>
               <ImagePreview src={form.image_url} height={150} />

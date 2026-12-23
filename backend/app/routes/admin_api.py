@@ -22,7 +22,7 @@ from app.helpers import (
     recompute_vendor_rating, save_settings, slugify, iso,
 )
 from app.models import (
-    ADMIN_ROLES, AdminUser, AppBanner, AppImage, AppNotification, Category, City, ContactMessage,
+    ADMIN_ROLES, STOCK_PHOTO_HOST, AdminUser, AppBanner, AppImage, AppNotification, Category, City, ContactMessage,
     Payment, Rating, ReelSubmission, Report, ReviewMedia, SiteReview, SubscriptionEvent, SubscriptionPlan,
     Trail, User, Vendor, VendorSubmission, utc_iso,
 )
@@ -625,6 +625,9 @@ def get_vendors():
         query = query.filter(Vendor.team_verified == True)  # noqa: E712
     elif flag == "missing_location":
         query = query.filter(db.or_(Vendor.lat.is_(None), Vendor.lng.is_(None)))
+    elif flag == "missing_photo":
+        query = query.filter(db.or_(Vendor.image_url.is_(None), Vendor.image_url == "",
+                                    Vendor.image_url.contains(f"//{STOCK_PHOTO_HOST}/")))
     elif flag == "missing_details":
         query = query.filter(db.or_(Vendor.description.is_(None), Vendor.description == ""))
 
@@ -667,10 +670,14 @@ def create_vendor():
 @admin_required("vendors")
 def update_vendor(vendor_id):
     vendor = db.get_or_404(Vendor, vendor_id)
+    old_image = vendor.image_url
     error = _apply_vendor_fields(vendor, _json())
     if error:
         db.session.rollback()
         return jsonify({"error": error}), 400
+    if vendor.image_url != old_image:
+        db.session.flush()
+        _drop_unused_image(old_image)
     db.session.commit()
     return jsonify({"message": "Vendor updated successfully.", "vendor": vendor.to_admin_dict()}), 200
 
@@ -691,6 +698,8 @@ def recalculate_vendor_rating(vendor_id):
 def delete_vendor(vendor_id):
     vendor = db.get_or_404(Vendor, vendor_id)
     db.session.delete(vendor)
+    db.session.flush()
+    _drop_unused_image(vendor.image_url)
     db.session.commit()
     return jsonify({"message": "Vendor deleted."}), 200
 
@@ -1902,15 +1911,16 @@ def _image_type(data):
 
 
 def _drop_unused_image(url):
-    """Delete an uploaded image once no banner uses it. Call after flushing the banner change."""
+    """Delete an uploaded image once no banner or vendor uses it. Call after flushing the change."""
     match = _UPLOADED_IMAGE_RE.search(url or "")
-    if match and not AppBanner.query.filter(AppBanner.image_url.endswith(match.group(0))).first():
+    if not match:
+        return
+    if not any(model.query.filter(model.image_url.endswith(match.group(0))).first() for model in (AppBanner, Vendor)):
         AppImage.query.filter_by(id=match.group(1)).delete()
 
 
-@admin_api_bp.route("/banners/image", methods=["POST"])
-@admin_required("app")
-def upload_banner_image():
+def _save_uploaded_image():
+    """Store the request's "image" file and answer with its public link."""
     request.max_content_length = current_app.config["MAX_IMAGE_UPLOAD_BYTES"]
     file = request.files.get("image")
     data = file.read() if file else b""
@@ -1923,6 +1933,18 @@ def upload_banner_image():
     db.session.add(image)
     db.session.commit()
     return jsonify({"image_url": f"{request.host_url.rstrip('/')}/api/images/{image.id}"}), 201
+
+
+@admin_api_bp.route("/banners/image", methods=["POST"])
+@admin_required("app")
+def upload_banner_image():
+    return _save_uploaded_image()
+
+
+@admin_api_bp.route("/vendors/image", methods=["POST"])
+@admin_required("vendors")
+def upload_vendor_image():
+    return _save_uploaded_image()
 
 
 def _apply_banner_fields(banner, data):

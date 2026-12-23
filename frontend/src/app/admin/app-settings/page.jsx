@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bell, BellOff, Construction, Image as ImageIcon, Images, Link2, Megaphone, Pencil, Plus, RotateCcw, Save, Send, Settings, Smartphone, Trash2, Upload, X } from "lucide-react";
 import { adminFetch, formatDateTime, isValidUrl, timeAgo } from "../lib/api";
 import { useCan, useCanRead } from "../lib/hooks";
+import { uploadImage } from "../lib/images";
 import { useToast } from "../components/Toast";
 import Modal, { useConfirm } from "../components/Modal";
 import { EmptyState, ErrorBanner, Field, ImagePreview, Loading, PageHeader, ReadOnlyNote, Spinner, Switch, Tabs, Thumb } from "../components/ui";
@@ -200,31 +201,7 @@ const STARTER_BANNERS = [
   "Walk a food trail",
   "Know a hidden gem? Add it",
 ];
-const BANNER_MAX_WIDTH = 1600;
-
-/** Shrinks a photo to banner size so it loads fast on phones; small-enough images are sent untouched. */
-async function shrinkImage(file) {
-  const bitmap = await createImageBitmap(file).catch(() => null);
-  if (!bitmap) throw new Error("That file could not be read as an image. Use a JPG, PNG or WebP.");
-  const scale = Math.min(1, BANNER_MAX_WIDTH / bitmap.width);
-  if (scale === 1 && file.size <= 500 * 1024) return file;
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.86));
-  return blob || file;
-}
-
-/** Uploads an image for a banner and returns its public URL. */
-async function uploadBannerImage(file) {
-  const body = new FormData();
-  body.append("image", await shrinkImage(file), "banner");
-  return (await adminFetch("/banners/image", { method: "POST", body, isForm: true })).image_url;
-}
+const uploadBannerImage = (file) => uploadImage("/banners/image", file, 1600);
 
 const EMPTY_BANNER = { title: "", subtitle: "", image_url: "", show_title: true, link_type: "none", link_value: "", sort_order: "", is_active: true };
 

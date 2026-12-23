@@ -3,7 +3,7 @@
 
 import { formatDate as formatLocalDate, tClient } from '../i18n/translate';
 
-export const VENDOR_PLACEHOLDER = '/vendor-placeholder.png';
+export const VENDOR_PLACEHOLDER = '/vendor-placeholder.svg';
 
 export const isLocked = (v) => !!(v && v.locked);
 
