@@ -1,5 +1,6 @@
 import '../core/formatters.dart';
 import 'premium.dart';
+import 'review_media.dart';
 
 class FoodCategory {
   const FoodCategory({required this.name, required this.slug, this.icon, this.imageUrl});
@@ -46,6 +47,7 @@ class AppBanner {
     this.subtitle,
     this.imageUrl,
     this.assetImage,
+    this.showTitle = true,
     this.linkType = LinkType.none,
     this.linkValue,
   });
@@ -54,6 +56,9 @@ class AppBanner {
   final String? subtitle;
   final String? imageUrl;
   final String? assetImage;
+
+  /// False when the artwork carries its own headline, so the app draws no text over it.
+  final bool showTitle;
   final LinkType linkType;
   final String? linkValue;
 
@@ -61,15 +66,17 @@ class AppBanner {
         title: asString(json['title']) ?? '',
         subtitle: asString(json['subtitle']),
         imageUrl: asString(json['image_url']),
+        showTitle: json['show_title'] != false,
         linkType: parseLinkType(json['link_type']),
         linkValue: asString(json['link_value']),
       );
 
   /// Bundled brand artwork (slogans only, no claims) shown when the admin hasn't published banners.
   static const fallback = [
-    AppBanner(title: 'Discover the zaika hiding in every gully', assetImage: 'assets/images/banner_1.jpg'),
-    AppBanner(title: 'Find delicious street food near you', assetImage: 'assets/images/banner_2.jpg'),
-    AppBanner(title: 'Find flavour on every corner', assetImage: 'assets/images/banner_3.jpg'),
+    AppBanner(title: 'Discover the zaika in every gully', assetImage: 'assets/images/banner_1.jpg', showTitle: false),
+    AppBanner(title: 'Find your next favourite stall', assetImage: 'assets/images/banner_2.jpg', showTitle: false),
+    AppBanner(title: 'Walk a food trail', assetImage: 'assets/images/banner_3.jpg', showTitle: false),
+    AppBanner(title: 'Know a hidden gem? Add it', assetImage: 'assets/images/banner_4.jpg', showTitle: false),
   ];
 }
 
@@ -95,6 +102,7 @@ class AppSettings {
     this.defaultCity = 'jaipur',
     this.pushAvailable = false,
     this.premium = const PremiumConfig(),
+    this.reviewMedia = const ReviewMediaConfig(),
   });
 
   final bool maintenanceMode;
@@ -118,6 +126,9 @@ class AppSettings {
   /// Whether the server can send push notifications at all (no Firebase project yet → false).
   final bool pushAvailable;
   final PremiumConfig premium;
+
+  /// Photos and videos on reviews: off until the server has media storage configured.
+  final ReviewMediaConfig reviewMedia;
 
   /// (label, url) for every social profile the admin has set.
   List<(String, String)> get socialLinks => [
@@ -161,6 +172,7 @@ class AppSettings {
               'plans': json['premium_plans'],
               'benefits': json['premium_benefits'],
             }),
+      reviewMedia: ReviewMediaConfig.fromJson(json['review_media']),
     );
   }
 }

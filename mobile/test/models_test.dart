@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -130,6 +131,25 @@ void main() {
     expect(parseLinkType('vendor'), LinkType.vendor);
     expect(parseLinkType('nope'), LinkType.none);
     expect(AppBanner.fromJson({'title': 'x', 'image_url': 'https://a/b.jpg', 'link_type': 'category'}).linkType, LinkType.category);
+  });
+
+  test('banner text is drawn unless the admin says the artwork has its own', () {
+    expect(AppBanner.fromJson({'title': 'x', 'image_url': 'https://a/b.jpg'}).showTitle, isTrue);
+    expect(AppBanner.fromJson({'title': 'x', 'image_url': 'https://a/b.jpg', 'show_title': false}).showTitle, isFalse);
+  });
+
+  test('fallback banners are the four Street Zaika slogans with bundled art', () {
+    expect(AppBanner.fallback.map((b) => b.title), [
+      'Discover the zaika in every gully',
+      'Find your next favourite stall',
+      'Walk a food trail',
+      'Know a hidden gem? Add it',
+    ]);
+    for (var i = 0; i < 4; i++) {
+      final asset = AppBanner.fallback[i].assetImage!;
+      expect(asset, 'assets/images/banner_${i + 1}.jpg');
+      expect(File(asset).existsSync(), isTrue, reason: asset);
+    }
   });
 
   group('launch build: nullable vendor fields, no invented defaults', () {

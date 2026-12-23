@@ -68,6 +68,12 @@
 		</array>
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>Street Zaika uses your location to show street-food stalls near you and to pin stalls you suggest.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>Street Zaika lets you choose photos and videos to add to your stall reviews.</string>
+		<key>NSCameraUsageDescription</key>
+		<string>Street Zaika uses the camera to take photos and videos for your stall reviews.</string>
+		<key>NSMicrophoneUsageDescription</key>
+		<string>Street Zaika records sound with the videos you take for your stall reviews.</string>
 		<key>LSApplicationQueriesSchemes</key>
 		<array>
 			<string>https</string>

@@ -261,8 +261,12 @@ class _BannerCarouselState extends State<BannerCarousel> {
                           if (banner.assetImage != null)
                             Image.asset(banner.assetImage!, fit: BoxFit.cover, semanticLabel: banner.title)
                           else
-                            AppNetworkImage(url: banner.imageUrl),
-                          if (banner.assetImage == null) ...[
+                            Semantics(
+                              image: true,
+                              label: banner.showTitle ? null : banner.title,
+                              child: AppNetworkImage(url: banner.imageUrl),
+                            ),
+                          if (banner.showTitle) ...[
                             const DecoratedBox(
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(

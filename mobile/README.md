@@ -12,7 +12,7 @@ minimum app version, push/in-app notifications).
 | **Home** | City picker, notification inbox, search, admin-managed announcement strip + banner carousel, craving categories, Hidden gems, Near you (GPS, 5 km), Most loved, food trails, community reviews, "Suggest a stall" |
 | **Explore** | Debounced search across name / dish / area, filter chips (city or all cities, hidden gems, local legends, categories), sort (top rated, most reviewed, newest, nearest), recent + popular searches, infinite scroll |
 | **Map** | OpenStreetMap with colour-coded pins (purple = hidden gem), tap-to-preview card, directions, my-location, hidden-gems-only toggle |
-| **Vendor page** | Hero image, badges, rating summary + distribution, quick actions (directions, call, share, review), hours / price / address / socials, about, mini-map, reviews (write, edit your own, report), nearby stalls, report listing |
+| **Vendor page** | Hero image, badges, rating summary + distribution, quick actions (directions, call, share, review), hours / price / address / socials, about, mini-map, reviews with photos and a video (write, edit or delete your own, report), a customer photos & videos strip with a full-screen viewer, nearby stalls, report listing |
 | **Saved** | Works for guests (stored on the device) and syncs to the account on login |
 | **Suggest a stall** | Form with city, category, price band, address, pin via GPS or draggable map picker, optional Google Maps link and rating |
 | **Profile** | Login / register, edit profile, change password, my suggestions (with moderation status + notes), my reviews, theme (system / light / dark), notification preference, help & FAQ with support form, about, privacy / terms, delete account |

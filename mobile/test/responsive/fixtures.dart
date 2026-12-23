@@ -182,6 +182,25 @@ List<Map<String, dynamic>> stressVendors() => [
       vendorJson(110, 'Shri Ganesh Ji Ki Kachori Aur Samose Ki Dukaan', rating: 4.0, total: 10000, lat: 26.9120, lng: 75.7700),
     ];
 
+/// A review file. Its URLs are never fetched: thumbnails use a non-http one (placeholder).
+Map<String, dynamic> mediaJson(int id, {String type = 'image', String status = 'ready', num? duration}) => {
+      'id': id,
+      'type': type,
+      'status': status,
+      'url': status == 'ready' ? 'https://media.test/$id.${type == 'video' ? 'mp4' : 'jpg'}' : null,
+      'thumb_url': status == 'ready' ? 'thumb-$id.jpg' : null,
+      'width': 1500,
+      'height': 2000,
+      'duration': duration,
+    };
+
+/// The viewer's own review (id 1) with every kind of tile: photos, a processing and a failed video.
+List<Map<String, dynamic>> stressMyMedia() => [
+      for (var id = 11; id <= 14; id++) mediaJson(id),
+      mediaJson(15, type: 'video', status: 'failed'),
+      mediaJson(16, type: 'video', status: 'processing', duration: 58.4),
+    ];
+
 Map<String, dynamic> stressVendorDetail() => {
       'is_favorite': false,
       'vendor': {
@@ -210,6 +229,7 @@ Map<String, dynamic> stressVendorDetail() => {
           'author_name': 'Aishwarya Ramakrishnan-Venkataraman',
           'created_at': '2026-10-01T10:00:00',
           'is_mine': true,
+          'media': stressMyMedia(),
         },
         {
           'id': 2,
@@ -217,12 +237,15 @@ Map<String, dynamic> stressVendorDetail() => {
           'review_text': 'बहुत स्वादिष्ट कचौरी, लेकिन सुबह बहुत भीड़ होती है। जल्दी पहुँचें।',
           'author_name': 'राजेंद्र प्रसाद शर्मा',
           'created_at': '2026-09-20T10:00:00',
+          'media': [mediaJson(21, type: 'video', duration: 59.6), mediaJson(22), mediaJson(23)],
         },
         {
           'id': 3,
           'rating_value': 3,
           'review_text': 'Okay.',
           'author_name': 'Al',
+          // Someone else's failed file is never shown.
+          'media': [mediaJson(31, type: 'video', status: 'failed')],
           'created_at': '2025-01-20T10:00:00',
         },
         {'id': 4, 'rating_value': 5, 'review_text': null, 'author_name': 'Meera', 'created_at': '2026-10-10T10:00:00'},
@@ -439,6 +462,14 @@ Map<String, dynamic> appConfig(FixtureMode mode, [Backend backend = const Backen
       'benefits': stressBenefits(),
     },
     'push_available': false,
+    'review_media': {
+      'enabled': true,
+      'max_photos': 5,
+      'max_photo_bytes': 10 * 1024 * 1024,
+      'max_videos': 1,
+      'max_video_bytes': 50 * 1024 * 1024,
+      'max_video_seconds': 60,
+    },
     'banners': mode == FixtureMode.stress || mode == FixtureMode.vendorsDown
         ? [
             {
@@ -640,6 +671,8 @@ http.Client fakeBackend(FixtureMode mode, [Backend backend = const Backend(), Li
       final trail = stressTrails(locked: locks).firstWhere((t) => '${t['id']}' == trailId.group(1), orElse: () => const {});
       if (trail.isEmpty) return _error('NOT_FOUND', 'Not found');
       body = {...trail, 'trail': trail};
+    } else if (path == '/api/reviews/1/media') {
+      body = {'success': true, 'media': stressMyMedia()};
     } else if (path == '/api/vendor-reviews') {
       body = {'reviews': stress ? stressCommunity() : []};
     } else if (path == '/api/notifications') {

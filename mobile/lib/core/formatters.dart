@@ -53,6 +53,15 @@ class Fmt {
   /// "1 day", "30 days".
   static String days(int count) => '$count ${count == 1 ? 'day' : 'days'}';
 
+  /// "10 MB", "12.3 MB".
+  static String megabytes(int bytes) {
+    final text = (bytes / (1024 * 1024)).toStringAsFixed(1);
+    return '${text.endsWith('.0') ? text.substring(0, text.length - 2) : text} MB';
+  }
+
+  /// Video time: "0:09", "1:05".
+  static String clock(Duration value) => '${value.inMinutes}:${(value.inSeconds % 60).toString().padLeft(2, '0')}';
+
   /// Backend timestamps are naive UTC ISO strings.
   static DateTime? parseDate(Object? value) {
     if (value is! String || value.isEmpty) return null;

@@ -58,6 +58,32 @@ void showSnack(BuildContext context, String message, {bool error = false}) {
   ));
 }
 
+/// Asks before something that can't be undone. True only when confirmed.
+Future<bool> confirmDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String confirmLabel,
+  String cancelLabel = 'Cancel',
+}) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(title),
+      content: Text(message),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(cancelLabel)),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(confirmLabel),
+        ),
+      ],
+    ),
+  );
+  return ok ?? false;
+}
+
 /// Shown where a photo is missing: a plain tile with an icon, never a stock photo that could
 /// pass for the stall's own.
 class ImagePlaceholder extends StatelessWidget {

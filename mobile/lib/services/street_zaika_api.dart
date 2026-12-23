@@ -4,6 +4,7 @@ import '../models/app_content.dart';
 import '../models/city.dart';
 import '../models/premium.dart';
 import '../models/review.dart';
+import '../models/review_media.dart';
 import '../models/trail.dart';
 import '../models/user.dart';
 import '../models/vendor.dart';
@@ -133,6 +134,29 @@ class StreetZaikaApi {
       'author_name': authorName ?? '',
     });
     return RateResult.fromJson(Map<String, dynamic>.from(data as Map));
+  }
+
+  /// Attaches one photo or video to the viewer's own review. Errors: `UNSUPPORTED_MEDIA`,
+  /// `MEDIA_LIMIT`, `VIDEO_TOO_LONG`, `FILE_TOO_LARGE`, `MEDIA_NOT_CONFIGURED`, `MEDIA_UPLOAD_FAILED`.
+  Future<ReviewMedia> uploadReviewMedia(
+    int reviewId,
+    UploadFile file, {
+    void Function(double fraction)? onProgress,
+    Future<void>? cancel,
+  }) async {
+    final data = await client.upload('/api/reviews/$reviewId/media', file: file, onProgress: onProgress, cancel: cancel);
+    return ReviewMedia.fromJson(Map<String, dynamic>.from((data as Map)['media'] as Map));
+  }
+
+  Future<List<ReviewMedia>> getReviewMedia(int reviewId) async =>
+      ReviewMedia.listFrom((await client.get('/api/reviews/$reviewId/media') as Map)['media']);
+
+  Future<void> deleteReviewMedia(int reviewId, int mediaId) => client.delete('/api/reviews/$reviewId/media/$mediaId');
+
+  /// Deletes the viewer's own review with its files; returns the stall's new rating.
+  Future<({double? avgRating, int totalRatings})> deleteReview(int reviewId) async {
+    final data = await client.delete('/api/reviews/$reviewId') as Map;
+    return (avgRating: asDouble(data['avg_rating']), totalRatings: asInt(data['total_ratings']));
   }
 
   Future<String> submitStall(StallSubmission submission) async {

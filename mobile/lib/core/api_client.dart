@@ -28,6 +28,12 @@ enum ApiErrorCode {
   premiumRequired,
   unauthorized,
   notFound,
+  unsupportedMedia,
+  mediaLimit,
+  videoTooLong,
+  fileTooLarge,
+  mediaNotConfigured,
+  mediaUploadFailed,
   unknown;
 
   static ApiErrorCode? parse(Object? value, {int? statusCode}) {
@@ -53,16 +59,27 @@ enum ApiErrorCode {
       'PREMIUM_REQUIRED' => premiumRequired,
       'UNAUTHORIZED' => unauthorized,
       'NOT_FOUND' => notFound,
+      'UNSUPPORTED_MEDIA' => unsupportedMedia,
+      'MEDIA_LIMIT' => mediaLimit,
+      'VIDEO_TOO_LONG' => videoTooLong,
+      'FILE_TOO_LARGE' => fileTooLarge,
+      'MEDIA_NOT_CONFIGURED' => mediaNotConfigured,
+      'MEDIA_UPLOAD_FAILED' => mediaUploadFailed,
       null || '' => null,
       _ => unknown,
     };
-    // A bare 429 (e.g. from a proxy's rate limiter) carries no code.
-    return code ?? (statusCode == 429 ? rateLimited : null);
+    // A bare 429 or 413 (e.g. from a proxy) carries no code.
+    return code ??
+        switch (statusCode) {
+          429 => rateLimited,
+          413 => fileTooLarge,
+          _ => null,
+        };
   }
 }
 
 class ApiException implements Exception {
-  ApiException(this.message, {this.statusCode, this.code, this.retryAfter, this.attemptsLeft});
+  ApiException(this.message, {this.statusCode, this.code, this.retryAfter, this.attemptsLeft, this.isCancelled = false});
 
   final String message;
 
@@ -78,6 +95,9 @@ class ApiException implements Exception {
   /// `INVALID_CODE`: wrong tries left for this code.
   final int? attemptsLeft;
 
+  /// An upload stopped by the app itself (see [ApiClient.upload]), not a failure to report.
+  final bool isCancelled;
+
   bool get isUnauthorized => statusCode == 401;
   bool get isForbidden => statusCode == 403;
   bool get isNotFound => statusCode == 404;
@@ -85,6 +105,16 @@ class ApiException implements Exception {
 
   @override
   String toString() => message;
+}
+
+/// One file for [ApiClient.upload]. [openRead] is only called when the request is sent, so the
+/// file is streamed from disk rather than held in memory.
+class UploadFile {
+  const UploadFile({required this.name, required this.length, required this.openRead});
+
+  final String name;
+  final int length;
+  final Stream<List<int>> Function() openRead;
 }
 
 /// Thin JSON wrapper around `package:http` for the Flask backend.
@@ -107,6 +137,9 @@ class ApiClient {
   /// The free hosting tier sleeps when idle; the first request can take ~40s.
   static const defaultTimeout = Duration(seconds: 45);
 
+  /// 50 MB over a slow mobile connection.
+  static const uploadTimeout = Duration(minutes: 5);
+
   Future<dynamic> get(String path, {Map<String, Object?>? query, Duration? timeout}) =>
       _send('GET', path, query: query, timeout: timeout);
 
@@ -116,6 +149,45 @@ class ApiClient {
   Future<dynamic> put(String path, {Object? body}) => _send('PUT', path, body: body);
 
   Future<dynamic> delete(String path, {Object? body}) => _send('DELETE', path, body: body);
+
+  /// Sends [file] as multipart/form-data in [field]. [onProgress] reports 0–1 as bytes are handed
+  /// to the connection (1 = sent, the server may still be working on it). Completing [cancel]
+  /// drops the connection and fails the call with [ApiException.isCancelled].
+  Future<dynamic> upload(
+    String path, {
+    required UploadFile file,
+    String field = 'file',
+    void Function(double fraction)? onProgress,
+    Future<void>? cancel,
+    Duration timeout = uploadTimeout,
+  }) async {
+    final abort = Completer<void>();
+    var cancelled = false;
+    cancel?.then((_) {
+      cancelled = true;
+      if (!abort.isCompleted) abort.complete();
+    });
+
+    Stream<List<int>> body() async* {
+      var sent = 0;
+      await for (final chunk in file.openRead()) {
+        yield chunk;
+        sent += chunk.length;
+        if (file.length > 0) onProgress?.call((sent / file.length).clamp(0.0, 1.0));
+      }
+    }
+
+    final request = http.AbortableMultipartRequest('POST', uri(path), abortTrigger: abort.future)
+      ..files.add(http.MultipartFile(field, body(), file.length, filename: file.name));
+    try {
+      return await _dispatch(request, timeout);
+    } on ApiException catch (e) {
+      if (cancelled) throw ApiException('Upload cancelled.', isCancelled: true);
+      // Timed out: also stop sending, or it would compete with the retry.
+      if (e.isNetwork && !abort.isCompleted) abort.complete();
+      rethrow;
+    }
+  }
 
   Uri uri(String path, [Map<String, Object?>? query]) {
     final params = <String, String>{};
@@ -136,17 +208,23 @@ class ApiClient {
     Duration? timeout,
   }) async {
     final request = http.Request(method, uri(path, query));
-    request.headers['Accept'] = 'application/json';
-    final sentToken = token;
-    if (sentToken != null) request.headers['Authorization'] = 'Bearer $sentToken';
     if (body != null) {
       request.headers['Content-Type'] = 'application/json';
       request.body = jsonEncode(body);
     }
+    return _dispatch(request, timeout ?? defaultTimeout);
+  }
+
+  /// Sends any request with the session token, decodes the JSON answer and maps every failure to
+  /// an [ApiException].
+  Future<dynamic> _dispatch(http.BaseRequest request, Duration timeout) async {
+    request.headers['Accept'] = 'application/json';
+    final sentToken = token;
+    if (sentToken != null) request.headers['Authorization'] = 'Bearer $sentToken';
 
     http.Response response;
     try {
-      final streamed = await _client.send(request).timeout(timeout ?? defaultTimeout);
+      final streamed = await _client.send(request).timeout(timeout);
       response = await http.Response.fromStream(streamed);
     } on TimeoutException {
       throw ApiException('The server is taking too long to respond. Please try again.');
@@ -180,6 +258,8 @@ class ApiClient {
       message = (data['error'] ?? data['message']).toString();
     } else if (response.statusCode == 404) {
       message = 'We couldn\'t find what you were looking for.';
+    } else if (response.statusCode == 413) {
+      message = 'This file is too large.';
     } else if (response.statusCode >= 500) {
       message = 'Something went wrong on our side. Please try again shortly.';
     } else {

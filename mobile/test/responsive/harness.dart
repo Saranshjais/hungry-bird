@@ -190,6 +190,7 @@ const _assetImages = [
   'assets/images/banner_1.jpg',
   'assets/images/banner_2.jpg',
   'assets/images/banner_3.jpg',
+  'assets/images/banner_4.jpg',
   'assets/images/city_delhi.jpg',
   'assets/images/city_jaipur.jpg',
   'assets/images/city_mumbai.jpg',

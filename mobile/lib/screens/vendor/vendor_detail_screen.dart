@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -10,13 +12,18 @@ import '../../core/formatters.dart';
 import '../../core/links.dart';
 import '../../core/theme.dart';
 import '../../models/review.dart';
+import '../../models/review_media.dart';
 import '../../models/vendor.dart';
 import '../../services/street_zaika_api.dart';
+import '../../state/auth_provider.dart';
 import '../../state/favorites_provider.dart';
 import '../../state/premium_provider.dart';
 import '../../widgets/common.dart';
 import '../../widgets/vendor_cards.dart';
 import '../premium/paywall.dart';
+import 'review_media_viewer.dart';
+import 'review_media_widgets.dart';
+import 'review_sheet.dart';
 import 'vendor_sheets.dart';
 
 class VendorDetailScreen extends StatefulWidget {
@@ -28,7 +35,7 @@ class VendorDetailScreen extends StatefulWidget {
   State<VendorDetailScreen> createState() => _VendorDetailScreenState();
 }
 
-class _VendorDetailScreenState extends State<VendorDetailScreen> {
+class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBindingObserver {
   final _scroll = ScrollController();
   final _reviewsKey = GlobalKey();
 
@@ -41,10 +48,23 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
   bool _showAllReviews = false;
   bool _expandAbout = false;
   String? _unlockKey;
+  bool? _loggedIn;
+
+  /// Checks videos the server is still converting: every 5 s, for at most 3 minutes.
+  static const _pollEvery = Duration(seconds: 5);
+  static const _maxPolls = 36;
+  Timer? _pollTimer;
+  int _polls = 0;
+  bool _polling = false;
+  bool _inForeground = true;
+
+  /// Bumped whenever [_reviews] is replaced, so a poll answer from before that is dropped.
+  int _reviewsVersion = 0;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _scroll.addListener(() {
       final collapsed = _scroll.hasClients && _scroll.offset > 230;
       if (collapsed != _collapsed) setState(() => _collapsed = collapsed);
@@ -57,13 +77,18 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
     super.didChangeDependencies();
     // Premium bought (or lost) while this page is open: reload the full / locked shape.
     final unlock = context.watch<PremiumProvider>().unlockKey;
-    final changed = _unlockKey != null && unlock != _unlockKey;
+    // Logging in or out (e.g. from the review sheet) changes which review is mine.
+    final loggedIn = context.watch<AuthProvider>().isLoggedIn;
+    final changed = (_unlockKey != null && unlock != _unlockKey) || (_loggedIn != null && loggedIn != _loggedIn);
     _unlockKey = unlock;
+    _loggedIn = loggedIn;
     if (changed) _load();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _pollTimer?.cancel();
     _scroll.dispose();
     super.dispose();
   }
@@ -79,7 +104,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
       if (!detail.locked) context.read<FavoritesProvider>().reconcile(detail.vendor, detail.isFavorite);
       setState(() {
         _vendor = detail.vendor;
-        _reviews = detail.reviews;
+        _setReviews(detail.reviews);
         _nearby = detail.nearby;
       });
     } on ApiException catch (e) {
@@ -88,6 +113,81 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
       }
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  // ---------- photos and videos ----------
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _inForeground = state == AppLifecycleState.resumed || state == AppLifecycleState.inactive;
+    _updatePolling();
+  }
+
+  /// Call inside setState. Also gives processing videos a fresh 3 minutes.
+  void _setReviews(List<Review> reviews) {
+    _reviews = reviews;
+    _reviewsVersion++;
+    _polls = 0;
+    _updatePolling();
+  }
+
+  Iterable<Review> get _processing => _reviews.where((r) => r.media.any((m) => m.isProcessing));
+
+  /// Runs the timer only while there is something to wait for.
+  void _updatePolling() {
+    if (_inForeground && _polls < _maxPolls && _processing.isNotEmpty) {
+      _pollTimer ??= Timer.periodic(_pollEvery, (_) => _poll());
+    } else {
+      _pollTimer?.cancel();
+      _pollTimer = null;
+    }
+  }
+
+  Future<void> _poll() async {
+    // Another page or sheet is on top.
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    _polls++;
+    if (!_polling) {
+      _polling = true;
+      final version = _reviewsVersion;
+      final api = context.read<StreetZaikaApi>();
+      for (final id in _processing.map((r) => r.id).toList()) {
+        try {
+          final media = await api.getReviewMedia(id);
+          if (!mounted || version != _reviewsVersion) break;
+          setState(() => _reviews = [for (final r in _reviews) r.id == id ? r.copyWith(media: media) : r]);
+        } on ApiException {
+          // Asked again on the next tick.
+        }
+        if (!mounted) return;
+      }
+      _polling = false;
+    }
+    if (mounted) _updatePolling();
+  }
+
+  void _openMedia(List<MediaEntry> entries, int index) =>
+      showReviewMediaViewer(context, entries: entries, initialIndex: index);
+
+  Future<void> _deleteReview(Review review) async {
+    final ok = await confirmDialog(
+      context,
+      title: 'Delete your review?',
+      message: 'Your rating, comment, photos and video will be removed for good.',
+      confirmLabel: 'Delete',
+    );
+    if (!ok || !mounted) return;
+    try {
+      final result = await context.read<StreetZaikaApi>().deleteReview(review.id);
+      if (!mounted) return;
+      setState(() {
+        _setReviews(_reviews.where((r) => r.id != review.id).toList());
+        _vendor = _vendor?.copyWith(rating: result.avgRating, totalRatings: result.totalRatings);
+      });
+      showSnack(context, 'Your review was deleted');
+    } on ApiException catch (e) {
+      if (mounted) showSnack(context, e.message, error: true);
     }
   }
 
@@ -101,10 +201,19 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
   Future<void> _writeReview() async {
     final vendor = _vendor;
     if (vendor == null) return;
-    final result = await showReviewSheet(context, vendor: vendor, existing: _myReview);
+    final mine = _myReview;
+    final result = await showReviewSheet(
+      context,
+      vendor: vendor,
+      existing: mine,
+      onMediaChanged: (media) {
+        if (!mounted) return;
+        setState(() => _setReviews([for (final r in _reviews) r.id == mine?.id ? r.copyWith(media: media) : r]));
+      },
+    );
     if (result == null || !mounted) return;
     setState(() {
-      _reviews = [result.review, ..._reviews.where((r) => r.id != result.review.id)];
+      _setReviews([result.review, ..._reviews.where((r) => r.id != result.review.id)]);
       _vendor = vendor.copyWith(rating: result.avgRating, totalRatings: result.totalRatings);
     });
     showSnack(context, result.updated ? 'Your review was updated' : 'Thanks! Your review is live');
@@ -127,6 +236,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
       );
     }
     if (vendor.locked) return _LockedDetail(vendor: vendor, onRefresh: _load);
+    final media = readyMedia(_reviews);
 
     final theme = Theme.of(context);
     return Scaffold(
@@ -199,6 +309,8 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                 SliverToBoxAdapter(child: _infoCard(vendor)),
                 if (vendor.description != null) SliverToBoxAdapter(child: _about(vendor)),
                 if (vendor.hasLocation) SliverToBoxAdapter(child: _miniMap(vendor)),
+                if (media.isNotEmpty)
+                  SliverToBoxAdapter(child: CustomerMediaStrip(entries: media, onOpen: (i) => _openMedia(media, i))),
                 SliverToBoxAdapter(child: _reviewsSection(vendor)),
                 if (_nearby.isNotEmpty) ...[
                   const SliverToBoxAdapter(child: SectionHeader(title: 'More stalls nearby')),
@@ -585,6 +697,11 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                 child: _ReviewTile(
                   review: r,
                   onEdit: _writeReview,
+                  onDelete: () => _deleteReview(r),
+                  onOpenMedia: (m) {
+                    final entries = readyMedia([r]);
+                    _openMedia(entries, entries.indexWhere((e) => e.media.id == m.id));
+                  },
                   onReport: () => showReportSheet(context, targetType: 'review', targetId: r.id, title: 'Report this review'),
                 ),
               ),
@@ -676,11 +793,19 @@ class _LockedDetail extends StatelessWidget {
 }
 
 class _ReviewTile extends StatelessWidget {
-  const _ReviewTile({required this.review, required this.onEdit, required this.onReport});
+  const _ReviewTile({
+    required this.review,
+    required this.onEdit,
+    required this.onDelete,
+    required this.onReport,
+    required this.onOpenMedia,
+  });
 
   final Review review;
   final VoidCallback onEdit;
+  final VoidCallback onDelete;
   final VoidCallback onReport;
+  final ValueChanged<ReviewMedia> onOpenMedia;
 
   @override
   Widget build(BuildContext context) {
@@ -734,9 +859,14 @@ class _ReviewTile extends StatelessWidget {
                 PopupMenuButton<String>(
                   tooltip: 'Review options',
                   icon: Icon(Icons.more_horiz_rounded, color: theme.colorScheme.onSurfaceVariant),
-                  onSelected: (v) => v == 'edit' ? onEdit() : onReport(),
+                  onSelected: (v) => switch (v) {
+                    'edit' => onEdit(),
+                    'delete' => onDelete(),
+                    _ => onReport(),
+                  },
                   itemBuilder: (_) => [
                     if (review.isMine) const PopupMenuItem(value: 'edit', child: Text('Edit review')),
+                    if (review.isMine) const PopupMenuItem(value: 'delete', child: Text('Delete review')),
                     if (!review.isMine) const PopupMenuItem(value: 'report', child: Text('Report review')),
                   ],
                 ),
@@ -747,6 +877,13 @@ class _ReviewTile extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(right: 10),
                 child: Text(review.text!, style: theme.textTheme.bodyMedium?.copyWith(height: 1.5)),
+              ),
+            ],
+            if (ReviewMediaGrid.hasContent(review)) ...[
+              const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: ReviewMediaGrid(review: review, onOpen: onOpenMedia),
               ),
             ],
           ],

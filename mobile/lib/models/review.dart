@@ -1,4 +1,5 @@
 import '../core/formatters.dart';
+import 'review_media.dart';
 
 class Review {
   const Review({
@@ -8,6 +9,7 @@ class Review {
     required this.authorName,
     this.createdAt,
     this.isMine = false,
+    this.media = const [],
   });
 
   final int id;
@@ -17,6 +19,19 @@ class Review {
   final DateTime? createdAt;
   final bool isMine;
 
+  /// Photos and videos, oldest first.
+  final List<ReviewMedia> media;
+
+  Review copyWith({List<ReviewMedia>? media}) => Review(
+        id: id,
+        rating: rating,
+        text: text,
+        authorName: authorName,
+        createdAt: createdAt,
+        isMine: isMine,
+        media: media ?? this.media,
+      );
+
   factory Review.fromJson(Map<String, dynamic> json) => Review(
         id: asInt(json['id']),
         rating: asDouble(json['rating_value']) ?? 0,
@@ -24,6 +39,7 @@ class Review {
         authorName: asString(json['author_name']) ?? 'Anonymous',
         createdAt: Fmt.parseDate(json['created_at']),
         isMine: asBool(json['is_mine']),
+        media: ReviewMedia.listFrom(json['media']),
       );
 }
 
@@ -116,6 +132,9 @@ class RateResult {
   final double? avgRating;
   final int totalRatings;
   final bool updated;
+
+  RateResult withMedia(List<ReviewMedia> media) =>
+      RateResult(review: review.copyWith(media: media), avgRating: avgRating, totalRatings: totalRatings, updated: updated);
 
   factory RateResult.fromJson(Map<String, dynamic> json) => RateResult(
         review: Review.fromJson(Map<String, dynamic>.from(json['review'] as Map)),
