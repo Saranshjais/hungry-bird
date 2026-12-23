@@ -345,7 +345,12 @@ export default function HomePage() {
                     aria-pressed={activeCategory === cat.slug}
                     className={`chip flex-shrink-0 ${activeCategory === cat.slug ? 'active' : ''}`}
                   >
-                    {cat.icon && <span aria-hidden="true">{cat.icon}</span>} {cat.name}
+                    {cat.image_url ? (
+                      <img src={cat.image_url} alt="" className="inline-block w-6 h-6 rounded-full object-cover align-middle" />
+                    ) : (
+                      cat.icon && <span aria-hidden="true">{cat.icon}</span>
+                    )}{' '}
+                    {cat.name}
                   </button>
                 ))}
               </div>

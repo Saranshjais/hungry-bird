@@ -1,0 +1,20 @@
+Category photos: where each file comes from
+CC0 and public domain photos need no credit.
+
+chaat.jpg - cc0 - https://wordpress.org/photos/photo/18969fcc34/
+golgappa.jpg - resized from this project's own public/cat-street.png
+samosa.jpg - cc0 - https://wordpress.org/photos/photo/351675d04e/
+chai.jpg - Public domain - https://commons.wikimedia.org/wiki/File:Masala_Chai.JPG
+milkshake.jpg - CC0 - https://wordpress.org/photos/photo/8026a4a6fc/
+gulab-jamun.jpg - CC0 - https://wordpress.org/photos/photo/62165b3e93/
+jalebi.jpg - CC0 - https://wordpress.org/photos/photo/9926ad70b4/
+kulfi.jpg - CC0 - https://wordpress.org/photos/photo/1668db7ae3/
+burger.jpg - Public domain - https://commons.wikimedia.org/wiki/File:NCI_Visuals_Food_Hamburger.jpg
+thali.jpg - resized from this project's own public/cat-north.png
+pizza.jpg - CC0 - https://commons.wikimedia.org/wiki/File:Pizza_pan_and_pizza.jpg
+noodles.jpg - CC0 - https://wordpress.org/photos/photo/6506adf084/
+momos.jpg - CC0 - https://wordpress.org/photos/photo/6386a2adbb/
+biryani.jpg - resized from this project's own public/cat-biryani.png
+dosa.jpg - CC0 - https://wordpress.org/photos/photo/2676a2a4dc/
+paratha.jpg - CC0 - https://wordpress.org/photos/photo/70869e88d7/
+cupcakes.jpg - CC0 - https://wordpress.org/photos/photo/927695b942/

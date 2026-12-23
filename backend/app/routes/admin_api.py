@@ -978,10 +978,14 @@ def add_category():
 @admin_required("categories")
 def update_category(cat_id):
     cat = db.get_or_404(Category, cat_id)
+    old_image = cat.image_url
     error = _apply_category_fields(cat, _json())
     if error:
         db.session.rollback()
         return jsonify({"error": error}), 400
+    if cat.image_url != old_image:
+        db.session.flush()
+        _drop_unused_image(old_image)
     db.session.commit()
     return jsonify({"message": "Category updated.", "category": cat.to_dict()})
 
@@ -991,6 +995,8 @@ def update_category(cat_id):
 def delete_category(cat_id):
     cat = db.get_or_404(Category, cat_id)
     db.session.delete(cat)
+    db.session.flush()
+    _drop_unused_image(cat.image_url)
     db.session.commit()
     return jsonify({"message": "Category deleted."})
 
@@ -1911,11 +1917,11 @@ def _image_type(data):
 
 
 def _drop_unused_image(url):
-    """Delete an uploaded image once no banner or vendor uses it. Call after flushing the change."""
+    """Delete an uploaded image once no banner, vendor or category uses it. Call after flushing the change."""
     match = _UPLOADED_IMAGE_RE.search(url or "")
     if not match:
         return
-    if not any(model.query.filter(model.image_url.endswith(match.group(0))).first() for model in (AppBanner, Vendor)):
+    if not any(model.query.filter(model.image_url.endswith(match.group(0))).first() for model in (AppBanner, Vendor, Category)):
         AppImage.query.filter_by(id=match.group(1)).delete()
 
 
@@ -1944,6 +1950,12 @@ def upload_banner_image():
 @admin_api_bp.route("/vendors/image", methods=["POST"])
 @admin_required("vendors")
 def upload_vendor_image():
+    return _save_uploaded_image()
+
+
+@admin_api_bp.route("/categories/image", methods=["POST"])
+@admin_required("categories")
+def upload_category_image():
     return _save_uploaded_image()
 
 
