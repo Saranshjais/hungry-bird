@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../models/premium.dart';
 import '../../state/app_config_provider.dart';
 import '../../state/auth_provider.dart';
@@ -22,7 +23,7 @@ Future<bool> startPremiumPurchase(BuildContext context, PremiumPlan plan) async 
     await context.push('/login?reason=premium');
     if (!context.mounted || !auth.isLoggedIn) return false;
     if (premium.isPremium) {
-      showSnack(context, 'Your account already has Premium — everything is unlocked.');
+      showSnack(context, context.l10n.premiumAlreadyActive);
       return true;
     }
   }
@@ -39,9 +40,9 @@ Future<bool> startPremiumPurchase(BuildContext context, PremiumPlan plan) async 
         await _showWelcome(context, outcome.user?.premiumUntil ?? premium.premiumUntil);
         return true;
       case PurchaseStatus.cancelled:
-        showSnack(context, outcome.message ?? 'Payment cancelled.');
+        showSnack(context, outcome.message ?? context.l10n.paymentCancelledShort);
       case PurchaseStatus.failed:
-        showSnack(context, outcome.message ?? 'The payment didn\'t go through. Please try again.', error: true);
+        showSnack(context, outcome.message ?? context.l10n.paymentFailedShort, error: true);
       case PurchaseStatus.pending:
         if (outcome.message != null) await _showPending(context, outcome.message!);
     }
@@ -53,17 +54,17 @@ Future<bool> startPremiumPurchase(BuildContext context, PremiumPlan plan) async 
         if (verified == true && context.mounted) return startPremiumPurchase(context, plan);
       case ApiErrorCode.premiumDisabled:
         await context.read<AppConfigProvider>().load();
-        if (context.mounted) showSnack(context, 'Premium isn\'t available right now.', error: true);
+        if (context.mounted) showSnack(context, context.l10n.errorPremiumDisabled, error: true);
       case ApiErrorCode.paymentsNotConfigured:
-        showSnack(context, 'Payments aren\'t available right now. Please try again a little later.', error: true);
+        showSnack(context, context.l10n.paymentUnavailable, error: true);
       case ApiErrorCode.paymentProviderError:
-        showSnack(context, 'We couldn\'t start the payment. Nothing was charged — please try again.', error: true);
+        showSnack(context, context.l10n.paymentStartFailed, error: true);
       default:
         if (e.isNotFound) {
           await premium.loadPlans();
-          if (context.mounted) showSnack(context, 'That pass is no longer available. Please pick another one.', error: true);
+          if (context.mounted) showSnack(context, context.l10n.premiumPassGone, error: true);
         } else {
-          showSnack(context, e.message, error: true);
+          showSnack(context, describeError(context.l10n, e), error: true);
         }
     }
   }
@@ -75,14 +76,12 @@ Future<void> _showWelcome(BuildContext context, DateTime? until) => showDialog<v
       builder: (ctx) => AlertDialog(
         scrollable: true,
         icon: const Icon(Icons.workspace_premium_rounded, color: AppColors.premium, size: 40),
-        title: const Text('Welcome to Premium!'),
+        title: Text(ctx.l10n.premiumWelcomeTitle),
         content: Text(
-          until == null
-              ? 'Every hidden gem and food trail is now unlocked.'
-              : 'Every hidden gem and food trail is unlocked until ${Fmt.date(until)}.',
+          until == null ? ctx.l10n.premiumWelcomeBody : ctx.l10n.premiumWelcomeBodyUntil(Fmt.date(until)),
           textAlign: TextAlign.center,
         ),
-        actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Start exploring'))],
+        actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.l10n.premiumStartExploring))],
       ),
     );
 
@@ -90,9 +89,9 @@ Future<void> _showPending(BuildContext context, String message) => showDialog<vo
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
-        title: const Text('Confirming your payment'),
+        title: Text(ctx.l10n.paymentConfirmingTitle),
         content: Text(message),
-        actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
+        actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.l10n.commonOk))],
       ),
     );
 
@@ -186,14 +185,15 @@ class _PaywallPanelState extends State<PaywallPanel> {
     final premium = context.watch<PremiumProvider>();
     final loggedIn = context.select<AuthProvider, bool>((a) => a.isLoggedIn);
     final body = theme.textTheme.bodyMedium?.copyWith(color: muted, height: 1.45);
+    final l = context.l10n;
 
     if (!premium.enabled) {
-      return Text('This listing isn\'t available right now. Please check back later.', style: body);
+      return Text(l.paywallUnavailable, style: body);
     }
 
     if (premium.isPremium) {
       // Premium arrived while this page was open; it reloads on its own.
-      return Text('Your account has Premium — this unlocks in a moment.', style: body);
+      return Text(l.paywallUnlocking, style: body);
     }
 
     if (!PremiumProvider.storeAllowed) {
@@ -201,19 +201,18 @@ class _PaywallPanelState extends State<PaywallPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'This is part of Street Zaika Premium. Premium hidden gems and food trails open automatically when your '
-            'account has Premium.',
+            l.paywallStoreless,
             style: body,
           ),
           if (loggedIn) ...[
             const SizedBox(height: 10),
-            Text('Premium isn\'t active on this account.', style: theme.textTheme.titleSmall),
+            Text(l.paywallNotActive, style: theme.textTheme.titleSmall),
           ] else ...[
             const SizedBox(height: 16),
             OutlinedButton.icon(
               onPressed: () => context.push('/login?reason=premium'),
               icon: const Icon(Icons.login_rounded),
-              label: const Text('Log in'),
+              label: Text(l.commonLogIn),
             ),
           ],
         ],
@@ -221,7 +220,7 @@ class _PaywallPanelState extends State<PaywallPanel> {
     }
 
     if (!premium.purchaseOffered) {
-      return Text('Premium passes can\'t be bought right now. Please try again a little later.', style: body);
+      return Text(l.premiumCantBuy, style: body);
     }
 
     final plans = premium.plans;
@@ -231,10 +230,10 @@ class _PaywallPanelState extends State<PaywallPanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Unlock with Premium', style: theme.textTheme.titleMedium),
+        Text(l.paywallUnlockTitle, style: theme.textTheme.titleMedium),
         const SizedBox(height: 6),
         if (benefits.isEmpty)
-          Text('A Premium pass opens every hidden gem — name, address and directions — and every food trail.', style: body)
+          Text(l.paywallDefaultBenefit, style: body)
         else
           for (final b in benefits) BenefitRow(text: b),
         const SizedBox(height: 14),
@@ -261,21 +260,22 @@ class _PaywallPanelState extends State<PaywallPanel> {
           onPressed: premium.buying ? null : () => _buy(selected),
           child: premium.buying
               ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-              : Text(payLabel(selected, premium.config), maxLines: 1, overflow: TextOverflow.ellipsis),
+              : Text(payLabel(l, selected, premium.config), maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
         const SizedBox(height: 6),
-        Text(oneTimeNote(premium.config), textAlign: TextAlign.center, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
-        TextButton(onPressed: () => context.push('/premium'), child: const Text('About Premium')),
+        Text(oneTimeNote(l, premium.config), textAlign: TextAlign.center, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
+        TextButton(onPressed: () => context.push('/premium'), child: Text(l.paywallAboutPremium)),
       ],
     );
   }
 }
 
 /// "Pay ₹49 with UPI".
-String payLabel(PremiumPlan plan, PremiumConfig config) => config.upiOnly ? 'Pay ${plan.price} with UPI' : 'Pay ${plan.price}';
+String payLabel(AppLocalizations l, PremiumPlan plan, PremiumConfig config) =>
+    config.upiOnly ? l.paymentPayWithUpi(plan.price) : l.paymentPay(plan.price);
 
-String oneTimeNote(PremiumConfig config) =>
-    '${config.upiOnly ? 'One-time UPI payment' : 'One-time payment'}. Passes don\'t renew automatically.';
+String oneTimeNote(AppLocalizations l, PremiumConfig config) =>
+    config.upiOnly ? l.paymentOneTimeUpiNote : l.paymentOneTimeNote;
 
 class BenefitRow extends StatelessWidget {
   const BenefitRow({super.key, required this.text});

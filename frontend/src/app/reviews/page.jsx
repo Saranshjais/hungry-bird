@@ -6,7 +6,7 @@ import { Star, MessageSquare, MapPin, Search, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
 import { api, errorMessage } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
-import { formatDate } from '../../lib/vendors';
+import { useI18n } from '../../i18n/LanguageProvider';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -19,6 +19,7 @@ const staggerGrid = {
 };
 
 function ReviewCard({ review, type }) {
+  const { t, formatDate } = useI18n();
   const isVendor = type === 'vendor';
   return (
     <motion.div
@@ -50,7 +51,7 @@ function ReviewCard({ review, type }) {
         <div className="mt-auto pt-4 border-t border-stone-100 flex items-center justify-between relative z-10">
           <Link href={`/vendor/${review.vendor_id}`} className="flex items-center gap-1.5 overflow-hidden min-w-0 hover:text-brand-600 py-1">
             <MapPin size={13} className="text-brand-500 flex-shrink-0" />
-            <span className="text-xs font-bold text-stone-800 truncate">{review.vendor_name || 'Premium hidden gem'}</span>
+            <span className="text-xs font-bold text-stone-800 truncate">{review.vendor_name || t('reviewsPage.premiumGem')}</span>
           </Link>
           {review.city_name && review.city_slug && (
             <Link 
@@ -82,6 +83,7 @@ export default function ReviewsPage() {
   const [formFailed, setFormFailed] = useState(false);
 
   const { user } = useAuth();
+  const { t, locale } = useI18n();
   const [loadError, setLoadError] = useState(null);
   const [attempt, setAttempt] = useState(0);
 
@@ -119,7 +121,8 @@ export default function ReviewsPage() {
           rating_value: formRating,
         },
       });
-      setFormMsg(data.message || "Thank you! Your review will appear here once our team has checked it.");
+      // The server's thank-you is English; other languages show their own.
+      setFormMsg((locale === 'en' && data.message) || t('reviewsPage.form.thanks'));
       setFormText("");
       setFormRating(5);
 
@@ -132,7 +135,7 @@ export default function ReviewsPage() {
       }, 5000);
     } catch (err) {
       setFormFailed(true);
-      setFormMsg(errorMessage(err, { default: "Failed to submit review." }));
+      setFormMsg(errorMessage(err, { default: t('reviewsPage.form.failed') }));
     } finally {
       setIsSubmitting(false);
     }
@@ -147,14 +150,13 @@ export default function ReviewsPage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 text-center">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
           <span className="eyebrow mb-4 inline-block bg-white border border-stone-200/60 shadow-sm text-stone-600">
-            <MessageSquare size={12} className="inline mr-1 -mt-0.5 text-brand-500" /> Community Voices
+            <MessageSquare size={12} className="inline mr-1 -mt-0.5 text-brand-500" /> {t('reviewsPage.eyebrow')}
           </span>
           <h1 className="text-4xl sm:text-5xl font-extrabold text-stone-900 leading-tight mb-4 tracking-tight">
-            What people are <span className="text-brand-500">saying</span>
+            {t.rich('reviewsPage.title', { hl: (text) => <span className="text-brand-500">{text}</span> })}
           </h1>
           <p className="text-stone-500 text-sm max-w-lg mx-auto leading-relaxed">
-            Discover real experiences from food lovers across India. 
-            From hidden street stalls to our platform itself.
+            {t('reviewsPage.subtitle')}
           </p>
         </motion.div>
       </div>
@@ -170,7 +172,7 @@ export default function ReviewsPage() {
                 activeTab === 'vendor' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700'
               }`}
             >
-              Vendor Reviews
+              {t('reviewsPage.tabs.vendor')}
             </button>
             <button
               onClick={() => setActiveTab('site')}
@@ -178,7 +180,7 @@ export default function ReviewsPage() {
                 activeTab === 'site' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700'
               }`}
             >
-              Platform Feedback
+              {t('reviewsPage.tabs.site')}
             </button>
           </div>
 
@@ -187,7 +189,7 @@ export default function ReviewsPage() {
               onClick={() => setShowForm(true)}
               className="btn-primary whitespace-nowrap text-sm h-[44px] w-full sm:w-auto justify-center"
             >
-              Leave a Review
+              {t('reviewsPage.leaveReview')}
             </button>
           )}
         </div>
@@ -202,7 +204,7 @@ export default function ReviewsPage() {
               className="mb-10 overflow-hidden"
             >
               <form onSubmit={submitSiteReview} className="panel p-6 sm:p-8 bg-white border-brand-100 ring-4 ring-brand-50/50 max-w-2xl mx-auto">
-                <h3 className="text-lg font-extrabold text-stone-900 mb-5">Rate Street Zaika</h3>
+                <h3 className="text-lg font-extrabold text-stone-900 mb-5">{t('reviewsPage.form.title')}</h3>
                 
                 {formMsg && (
                   <div role="status" className={`mb-4 p-3 rounded-xl text-sm font-bold border ${formFailed ? 'bg-red-50 text-red-600 border-red-100' : 'bg-green-50 text-green-700 border-green-200'}`}>
@@ -212,7 +214,7 @@ export default function ReviewsPage() {
                 
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
-                    <span className="text-sm font-bold text-stone-700">Your Rating:</span>
+                    <span className="text-sm font-bold text-stone-700">{t('reviewsPage.form.rating')}</span>
                     <div className="flex gap-1">
                       {[1,2,3,4,5].map(star => (
                         <button
@@ -231,8 +233,8 @@ export default function ReviewsPage() {
                     required
                     type="text"
                     maxLength={100}
-                    aria-label="Your name"
-                    placeholder="Your Name"
+                    aria-label={t('reviewsPage.form.nameLabel')}
+                    placeholder={t('reviewsPage.form.namePlaceholder')}
                     value={formName}
                     onChange={e => setFormName(e.target.value)}
                     className="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all"
@@ -241,8 +243,8 @@ export default function ReviewsPage() {
                   <textarea
                     required
                     maxLength={1000}
-                    aria-label="Your review"
-                    placeholder="Tell us what you love (or hate) about the platform..."
+                    aria-label={t('reviewsPage.form.textLabel')}
+                    placeholder={t('reviewsPage.form.textPlaceholder')}
                     value={formText}
                     onChange={e => setFormText(e.target.value)}
                     className="w-full min-h-[100px] resize-none bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all"
@@ -250,10 +252,10 @@ export default function ReviewsPage() {
                   
                   <div className="flex justify-end gap-3 pt-2">
                     <button type="button" onClick={() => setShowForm(false)} className="px-5 py-2.5 rounded-xl text-sm font-bold text-stone-500 hover:bg-stone-100 transition-colors">
-                      Cancel
+                      {t('common.cancel')}
                     </button>
                     <button type="submit" disabled={isSubmitting} className="btn-primary text-sm h-[44px]">
-                      {isSubmitting ? 'Submitting...' : 'Submit Review'}
+                      {isSubmitting ? t('reviewsPage.form.submitting') : t('reviewsPage.form.submit')}
                     </button>
                   </div>
                 </div>
@@ -270,7 +272,7 @@ export default function ReviewsPage() {
         ) : loadError ? (
           <div className="panel p-12 text-center bg-white max-w-2xl mx-auto">
             <p className="text-stone-500 text-sm mb-5">{errorMessage(loadError)}</p>
-            <button type="button" onClick={() => setAttempt((a) => a + 1)} className="btn-primary"><RefreshCw size={15} /> Try again</button>
+            <button type="button" onClick={() => setAttempt((a) => a + 1)} className="btn-primary"><RefreshCw size={15} /> {t('common.tryAgain')}</button>
           </div>
         ) : (
           <AnimatePresence mode="wait">
@@ -283,9 +285,9 @@ export default function ReviewsPage() {
                 <div className="w-12 h-12 rounded-full bg-stone-50 border border-stone-200/85 flex items-center justify-center mx-auto mb-4">
                   <Search size={20} className="text-stone-400" />
                 </div>
-                <h3 className="font-extrabold text-stone-900 text-lg mb-2">No reviews yet</h3>
+                <h3 className="font-extrabold text-stone-900 text-lg mb-2">{t('reviewsPage.empty.title')}</h3>
                 <p className="text-stone-400 text-sm">
-                  {activeTab === 'vendor' ? "Looks like no one has left a text review for a vendor yet." : "Be the first to review Street Zaika!"}
+                  {activeTab === 'vendor' ? t('reviewsPage.empty.vendor') : t('reviewsPage.empty.site')}
                 </p>
               </motion.div>
             ) : (

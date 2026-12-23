@@ -6,10 +6,12 @@ import 'package:provider/provider.dart';
 
 import '../core/api_client.dart';
 import '../core/theme.dart';
+import '../l10n/l10n.dart';
 import '../state/app_config_provider.dart';
 import '../state/auth_provider.dart';
 import '../state/preferences_provider.dart';
 import '../widgets/common.dart';
+import '../widgets/language_picker.dart';
 import 'auth/auth_widgets.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -18,6 +20,7 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final prefs = context.watch<PreferencesProvider>();
     final auth = context.watch<AuthProvider>();
     final user = auth.user;
@@ -30,26 +33,26 @@ class SettingsScreen extends StatelessWidget {
         );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(l.settingsTitle)),
       body: ListView(
         padding: readableInsets(context, EdgeInsets.only(bottom: 32 + MediaQuery.paddingOf(context).bottom)),
         children: [
-          heading('Appearance'),
+          heading(l.settingsAppearance),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: LayoutBuilder(builder: (context, constraints) {
               // Drop the segment icons when a third of the width can't hold icon + label, and
               // stack the segments when it can't even hold the label (cover screens, large text).
               final labelStyle = theme.textTheme.labelLarge ?? const TextStyle();
-              final widest = ['System', 'Light', 'Dark'].map((l) => textWidth(context, l, labelStyle)).reduce(math.max);
+              final widest = [l.settingsThemeSystem, l.settingsThemeLight, l.settingsThemeDark].map((t) => textWidth(context, t, labelStyle)).reduce(math.max);
               final vertical = widest + 34 > constraints.maxWidth / 3;
               final icons = vertical || widest + 18 + 8 + 34 <= constraints.maxWidth / 3;
               return SegmentedButton<ThemeMode>(
                 direction: vertical ? Axis.vertical : Axis.horizontal,
                 segments: [
-                  ButtonSegment(value: ThemeMode.system, icon: icons ? const Icon(Icons.brightness_auto_rounded) : null, label: const Text('System')),
-                  ButtonSegment(value: ThemeMode.light, icon: icons ? const Icon(Icons.light_mode_rounded) : null, label: const Text('Light')),
-                  ButtonSegment(value: ThemeMode.dark, icon: icons ? const Icon(Icons.dark_mode_rounded) : null, label: const Text('Dark')),
+                  ButtonSegment(value: ThemeMode.system, icon: icons ? const Icon(Icons.brightness_auto_rounded) : null, label: Text(l.settingsThemeSystem)),
+                  ButtonSegment(value: ThemeMode.light, icon: icons ? const Icon(Icons.light_mode_rounded) : null, label: Text(l.settingsThemeLight)),
+                  ButtonSegment(value: ThemeMode.dark, icon: icons ? const Icon(Icons.dark_mode_rounded) : null, label: Text(l.settingsThemeDark)),
                 ],
                 selected: {prefs.themeMode},
                 showSelectedIcon: false,
@@ -61,52 +64,60 @@ class SettingsScreen extends StatelessWidget {
               );
             }),
           ),
+          heading(l.languageLabel),
+          ListTile(
+            leading: const Icon(Icons.translate_rounded, color: AppColors.brand),
+            title: Text(prefs.locale == null ? l.languagePhoneDefault : currentLanguageName(context)),
+            subtitle: prefs.locale == null ? Text(currentLanguageName(context)) : null,
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => showLanguagePicker(context),
+          ),
           // Push isn't wired up yet (no Firebase project): a switch that does nothing would mislead,
           // so it only appears once the server can actually send push notifications.
           if (user != null && pushAvailable) ...[
-            heading('Notifications'),
+            heading(l.settingsNotifications),
             SwitchListTile(
               secondary: const Icon(Icons.notifications_active_outlined, color: AppColors.brand),
-              title: const Text('Push notifications'),
-              subtitle: const Text('Announcements about new stalls and food trails. The in-app inbox always shows them.'),
+              title: Text(l.settingsPushNotifications),
+              subtitle: Text(l.settingsPushNotificationsHint),
               value: user.notificationsEnabled,
               onChanged: (v) async {
                 try {
                   await context.read<AuthProvider>().setNotificationsEnabled(v);
                 } on ApiException catch (e) {
-                  if (context.mounted) showSnack(context, e.message, error: true);
+                  if (context.mounted) showSnack(context, describeError(context.l10n, e), error: true);
                 }
               },
             ),
           ],
-          heading('Search'),
+          heading(l.settingsSearch),
           ListTile(
             leading: const Icon(Icons.history_rounded, color: AppColors.brand),
-            title: const Text('Clear recent searches'),
+            title: Text(l.settingsClearRecentSearches),
             enabled: prefs.recentSearches.isNotEmpty,
             onTap: () async {
               await prefs.clearRecentSearches();
-              if (context.mounted) showSnack(context, 'Recent searches cleared');
+              if (context.mounted) showSnack(context, context.l10n.settingsRecentSearchesCleared);
             },
           ),
           if (user != null) ...[
-            heading('Account'),
+            heading(l.settingsAccount),
             ListTile(
               leading: const Icon(Icons.person_outline_rounded, color: AppColors.brand),
-              title: const Text('Edit profile'),
+              title: Text(l.settingsEditProfile),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => context.push('/profile/edit'),
             ),
             ListTile(
               leading: const Icon(Icons.lock_reset_rounded, color: AppColors.brand),
-              title: const Text('Change password'),
+              title: Text(l.settingsChangePassword),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => context.push('/profile/password'),
             ),
             ListTile(
               leading: const Icon(Icons.delete_forever_outlined, color: AppColors.danger),
-              title: const Text('Delete account', style: TextStyle(color: AppColors.danger)),
-              subtitle: const Text('Permanently remove your account and saved stalls'),
+              title: Text(l.settingsDeleteAccount, style: const TextStyle(color: AppColors.danger)),
+              subtitle: Text(l.settingsDeleteAccountHint),
               onTap: () => _confirmDelete(context),
             ),
           ],
@@ -118,7 +129,7 @@ class SettingsScreen extends StatelessWidget {
   Future<void> _confirmDelete(BuildContext context) async {
     final deleted = await showDialog<bool>(context: context, builder: (_) => const _DeleteAccountDialog());
     if (deleted != true || !context.mounted) return;
-    showSnack(context, 'Your account has been deleted');
+    showSnack(context, context.l10n.settingsAccountDeleted);
     context.go('/home');
   }
 }
@@ -159,8 +170,8 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => _error = switch (e.code) {
-            ApiErrorCode.invalidPassword => 'That password isn\'t right. Your account was not deleted.',
-            _ => authErrorMessage(e),
+            ApiErrorCode.invalidPassword => context.l10n.settingsDeleteWrongPassword,
+            _ => authErrorMessage(context.l10n, e),
           });
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -176,10 +187,11 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return AlertDialog(
       // Scrolls when the keyboard leaves little room (short phones, large text).
       scrollable: true,
-      title: const Text('Delete your account?'),
+      title: Text(l.settingsDeleteDialogTitle),
       // Phone-sized on tablets: the warning's single-line width would otherwise widen the dialog.
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
@@ -187,18 +199,18 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('This permanently deletes your account and saved stalls. Your reviews stay up anonymously. This can\'t be undone.'),
+            Text(l.settingsDeleteDialogBody),
             const SizedBox(height: 16),
             TextField(
               controller: _confirm,
               enabled: !_busy,
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(hintText: 'Type DELETE to confirm'),
+              decoration: InputDecoration(hintText: l.settingsDeleteDialogConfirmHint),
             ),
             const SizedBox(height: 12),
             PasswordField(
               controller: _password,
-              label: 'Your password',
+              label: l.commonYourPassword,
               enabled: !_busy,
               autofillHints: const [AutofillHints.password],
               textInputAction: TextInputAction.done,
@@ -208,19 +220,19 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
             ),
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: TextButton(onPressed: _busy ? null : _forgotPassword, child: const Text('Forgot password?')),
+              child: TextButton(onPressed: _busy ? null : _forgotPassword, child: Text(l.commonForgotPassword)),
             ),
           ],
         ),
       ),
       actions: [
-        TextButton(onPressed: _busy ? null : () => Navigator.pop(context, false), child: const Text('Cancel')),
+        TextButton(onPressed: _busy ? null : () => Navigator.pop(context, false), child: Text(l.commonCancel)),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
           onPressed: _ready && !_busy ? _delete : null,
           child: _busy
               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-              : const Text('Delete'),
+              : Text(l.commonDelete),
         ),
       ],
     );

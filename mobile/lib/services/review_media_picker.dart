@@ -8,6 +8,7 @@ import 'package:image_picker_android/image_picker_android.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 
 import '../core/formatters.dart';
+import '../l10n/l10n.dart';
 import '../models/review_media.dart';
 import 'local_media.dart';
 
@@ -55,11 +56,12 @@ class ReviewMediaPicker {
       }
     } on PlatformException catch (e) {
       final camera = source == MediaSource.takePhoto || source == MediaSource.recordVideo;
+      final l = currentL10n;
       throw MediaRejected(switch (e.code) {
-        'camera_access_denied' => 'Allow camera access for Street Zaika in your phone\'s settings to use the camera.',
-        'photo_access_denied' => 'Allow photo access for Street Zaika in your phone\'s settings to choose files.',
-        'no_available_camera' => 'No camera is available on this device.',
-        _ => camera ? 'The camera couldn\'t be opened. Please try again.' : 'Your photos couldn\'t be opened. Please try again.',
+        'camera_access_denied' => l.mediaCameraDenied,
+        'photo_access_denied' => l.mediaPhotosDenied,
+        'no_available_camera' => l.mediaNoCamera,
+        _ => camera ? l.mediaCameraFailed : l.mediaPhotosFailed,
       });
     }
   }
@@ -90,31 +92,32 @@ class ReviewMediaPicker {
       }
       head = bytes.takeBytes();
     } catch (_) {
-      throw const MediaRejected('That file couldn\'t be read. Please choose another one.');
+      throw MediaRejected(currentL10n.mediaUnreadable);
     }
 
     final type = detectMediaType(head);
     if (type == null) {
-      throw MediaRejected('${_name(file)} isn\'t a supported type. Choose a JPG, PNG, WebP or HEIC photo, or an MP4, MOV or WebM video.');
+      throw MediaRejected(currentL10n.mediaUnsupportedType(_name(file)));
     }
     final isVideo = type == ReviewMediaType.video;
     final maxBytes = isVideo ? limits.maxVideoBytes : limits.maxPhotoBytes;
     if (size > maxBytes) {
-      throw MediaRejected('${_name(file)} is ${Fmt.megabytes(size)}. '
-          '${isVideo ? 'Videos' : 'Photos'} can be up to ${Fmt.megabytes(maxBytes)}.');
+      final name = _name(file);
+      throw MediaRejected(isVideo
+          ? currentL10n.mediaVideoTooLarge(name, Fmt.megabytes(size), Fmt.megabytes(maxBytes))
+          : currentL10n.mediaPhotoTooLarge(name, Fmt.megabytes(size), Fmt.megabytes(maxBytes)));
     }
     final duration = isVideo ? await _duration(file) : null;
     // A second of slack: a "60 second" recording is often 60.4 s long.
     if (duration != null && duration > Duration(seconds: limits.maxVideoSeconds + 1)) {
-      throw MediaRejected('${_name(file)} is ${duration.inSeconds} seconds long. '
-          'Videos can be up to ${limits.maxVideoSeconds} seconds.');
+      throw MediaRejected(currentL10n.mediaVideoTooLong(_name(file), duration.inSeconds, limits.maxVideoSeconds));
     }
     return (file: file, type: type, size: size, duration: duration);
   }
 
   static String _name(XFile file) {
     final name = file.name;
-    if (name.isEmpty) return 'This file';
+    if (name.isEmpty) return currentL10n.mediaThisFile;
     return name.length <= 28 ? name : '${name.substring(0, 14)}…${name.substring(name.length - 10)}';
   }
 

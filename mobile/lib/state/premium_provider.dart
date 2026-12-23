@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../core/api_client.dart';
+import '../l10n/l10n.dart';
 import '../models/premium.dart';
 import '../models/user.dart';
 import '../services/street_zaika_api.dart';
@@ -96,7 +97,7 @@ class PremiumProvider extends ChangeNotifier {
         await _auth?.refreshUser();
       }
     } on ApiException catch (e) {
-      _statusError = e.isNotFound ? null : e.message;
+      _statusError = e.isNotFound ? null : describeError(currentL10n, e);
     } finally {
       _loadingStatus = false;
       notifyListeners();
@@ -131,21 +132,14 @@ class PremiumProvider extends ChangeNotifier {
       if (!result.isSuccess) {
         if (result.errorCode == -1) {
           unawaited(refreshStatus());
-          return const PurchaseOutcome(
-            PurchaseStatus.pending,
-            message: 'We\'re still waiting to hear back about your payment. If you paid, Premium switches on '
-                'by itself within a few minutes.',
-          );
+          return PurchaseOutcome(PurchaseStatus.pending, message: currentL10n.paymentStillWaiting);
         }
         if (result.cancelled) {
-          return const PurchaseOutcome(PurchaseStatus.cancelled, message: 'Payment cancelled. You haven\'t been charged.');
+          return PurchaseOutcome(PurchaseStatus.cancelled, message: currentL10n.paymentCancelled);
         }
         return PurchaseOutcome(
           PurchaseStatus.failed,
-          message: result.networkError
-              ? 'The connection dropped during payment. If money left your account, Premium switches on by itself '
-                  'within a few minutes — otherwise please try again.'
-              : 'The payment didn\'t go through. No money was taken — please try again.',
+          message: result.networkError ? currentL10n.paymentConnectionDropped : currentL10n.paymentFailed,
         );
       }
       try {
@@ -167,9 +161,8 @@ class PremiumProvider extends ChangeNotifier {
         return PurchaseOutcome(
           PurchaseStatus.pending,
           message: e.code == ApiErrorCode.paymentVerificationFailed
-              ? 'We couldn\'t confirm this payment. If money left your account, Premium switches on by itself '
-                  'within a few minutes, or write to us from Help & support.'
-              : 'Payment received — we\'re confirming it. Premium switches on by itself within a few minutes.',
+              ? currentL10n.paymentNotConfirmed
+              : currentL10n.paymentConfirming,
         );
       }
     } finally {

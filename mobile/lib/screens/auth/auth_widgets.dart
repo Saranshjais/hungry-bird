@@ -5,22 +5,24 @@ import 'package:flutter/services.dart';
 
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 
 final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
+// Validators run without a BuildContext (`validator: validateEmail`), so they use [currentL10n].
 String? validateEmail(String? value) {
   final v = value?.trim() ?? '';
-  if (v.isEmpty) return 'Enter your email';
-  if (!_emailPattern.hasMatch(v)) return 'Enter a valid email address';
+  if (v.isEmpty) return currentL10n.authEnterEmail;
+  if (!_emailPattern.hasMatch(v)) return currentL10n.authInvalidEmail;
   return null;
 }
 
 /// The server's password rule (register, reset, change): 8+ characters with a letter and a digit.
-const passwordRules = [
-  ('At least 8 characters', _longEnough),
-  ('At least one letter', _hasLetter),
-  ('At least one digit', _hasDigit),
-];
+List<(String, bool Function(String))> passwordRules(AppLocalizations l) => [
+      (l.passwordRuleLength, _longEnough),
+      (l.passwordRuleLetter, _hasLetter),
+      (l.passwordRuleDigit, _hasDigit),
+    ];
 
 bool _longEnough(String v) => v.length >= 8;
 bool _hasLetter(String v) => RegExp(r'[A-Za-z]').hasMatch(v);
@@ -28,37 +30,38 @@ bool _hasDigit(String v) => RegExp(r'\d').hasMatch(v);
 
 String? validateNewPassword(String? value) {
   final v = value ?? '';
-  if (!_longEnough(v)) return 'Use at least 8 characters';
-  if (!_hasLetter(v) || !_hasDigit(v)) return 'Use at least one letter and one digit';
+  if (!_longEnough(v)) return currentL10n.passwordTooShort;
+  if (!_hasLetter(v) || !_hasDigit(v)) return currentL10n.passwordNeedsLetterAndDigit;
   return null;
 }
 
-String _seconds(int? s) => s == null || s <= 0 ? 'a minute' : (s < 90 ? '$s seconds' : '${(s / 60).ceil()} minutes');
+/// Markers for [slotSpans]: pass them to a translated message in place of the parts that are
+/// styled differently (a bold email address, a tappable link).
+const kSlot1 = '\u0001';
+const kSlot2 = '\u0002';
 
-/// A clear message for the auth/email-code error codes; falls back to the server's text.
-String authErrorMessage(ApiException e, {bool sending = false}) => switch (e.code) {
-      ApiErrorCode.rateLimited => sending
-          ? 'We just sent a code. Please wait ${_seconds(e.retryAfter)} before asking for another one.'
-          : 'Too many tries. Please wait ${_seconds(e.retryAfter)} and try again.',
-      ApiErrorCode.invalidCode => switch (e.attemptsLeft) {
-          null => 'That code isn\'t right. Check the latest email from Street Zaika and try again.',
-          1 => 'That code isn\'t right. You have 1 try left before you need a new code.',
-          final n => 'That code isn\'t right. You have $n tries left.',
-        },
-      ApiErrorCode.codeExpired => 'That code has expired. Tap "Resend code" to get a new one.',
-      ApiErrorCode.tooManyAttempts => 'Too many wrong tries for this code. Tap "Resend code" to get a new one.',
-      ApiErrorCode.weakPassword => 'Choose a stronger password: at least 8 characters with a letter and a digit.',
-      ApiErrorCode.emailNotConfigured =>
-        'We can\'t send emails right now. Please try again later, or write to us from Help & support.',
-      ApiErrorCode.emailSendFailed => 'We couldn\'t send the email just now. Please try again in a moment.',
-      ApiErrorCode.emailNotVerified => 'Please verify your email address first.',
-      ApiErrorCode.emailInUse => 'An account already uses this email. Log in instead, or reset its password.',
-      ApiErrorCode.invalidCredentials => 'That email and password don\'t match. Check for typos or reset your password.',
-      ApiErrorCode.invalidPassword => 'Your current password isn\'t right.',
-      ApiErrorCode.accountSuspended => 'This account has been suspended. Please contact Street Zaika support.',
-      ApiErrorCode.alreadyVerified => 'Your email is already verified.',
-      _ => e.message,
-    };
+/// Splits a translated sentence that was filled with [kSlot1]/[kSlot2] into spans, putting
+/// [slots] in their places, so each language keeps its own word order.
+List<InlineSpan> slotSpans(String text, List<InlineSpan> slots) {
+  final spans = <InlineSpan>[];
+  var start = 0;
+  for (var i = 0; i < text.length; i++) {
+    final slot = text.codeUnitAt(i) - 1;
+    if (slot < 0 || slot >= slots.length) continue;
+    if (i > start) spans.add(TextSpan(text: text.substring(start, i)));
+    spans.add(slots[slot]);
+    start = i + 1;
+  }
+  if (start < text.length) spans.add(TextSpan(text: text.substring(start)));
+  return spans;
+}
+
+/// A clear message for the auth/email-code error codes, in the current language; falls back to
+/// the server's text. [sending]: the request asked for a new email code.
+String authErrorMessage(AppLocalizations l, ApiException e, {bool sending = false}) {
+  if (sending && e.code == ApiErrorCode.rateLimited) return l.errorWaitBeforeResend(waitText(l, e.retryAfter));
+  return describeError(l, e);
+}
 
 class PasswordField extends StatefulWidget {
   const PasswordField({
@@ -110,7 +113,7 @@ class _PasswordFieldState extends State<PasswordField> {
         errorMaxLines: 3,
         prefixIcon: const Icon(Icons.lock_outline_rounded),
         suffixIcon: IconButton(
-          tooltip: _obscure ? 'Show password' : 'Hide password',
+          tooltip: _obscure ? context.l10n.passwordShow : context.l10n.passwordHide,
           icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
           onPressed: () => setState(() => _obscure = !_obscure),
         ),
@@ -128,6 +131,7 @@ class PasswordRulesHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final rules = passwordRules(context.l10n);
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
@@ -137,7 +141,7 @@ class PasswordRulesHint extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final (label, rule) in passwordRules)
+              for (final (label, rule) in rules)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   child: Row(
@@ -201,6 +205,7 @@ class OtpCodeField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return TextField(
       controller: controller,
       enabled: enabled,
@@ -215,10 +220,10 @@ class OtpCodeField extends StatelessWidget {
       },
       onSubmitted: onCompleted,
       decoration: InputDecoration(
-        labelText: '6-digit code',
+        labelText: l.authCodeLabel,
         prefixIcon: const Icon(Icons.pin_outlined),
         suffixIcon: IconButton(
-          tooltip: 'Paste code',
+          tooltip: l.authPasteCode,
           icon: const Icon(Icons.content_paste_rounded),
           onPressed: enabled ? _paste : null,
         ),
@@ -270,12 +275,13 @@ class ResendCodeButton extends StatelessWidget {
     return ListenableBuilder(
       listenable: cooldown,
       builder: (context, _) {
+        final l = context.l10n;
         final wait = cooldown.seconds;
         final label = sending
-            ? 'Sending…'
+            ? l.authSending
             : wait > 0
-                ? 'Resend code in ${wait ~/ 60}:${(wait % 60).toString().padLeft(2, '0')}'
-                : 'Resend code';
+                ? l.authResendCodeIn('${wait ~/ 60}:${(wait % 60).toString().padLeft(2, '0')}')
+                : l.authResendCode;
         return TextButton.icon(
           onPressed: sending || wait > 0 ? null : onPressed,
           icon: const Icon(Icons.refresh_rounded, size: 18),

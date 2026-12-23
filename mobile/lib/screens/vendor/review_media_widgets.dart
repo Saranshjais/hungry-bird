@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../models/review.dart';
 import '../../models/review_media.dart';
 import '../../widgets/common.dart';
@@ -56,13 +57,13 @@ class ReviewMediaThumb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final status = media.isProcessing
-        ? ', processing'
-        : media.isFailed
-            ? ', could not be processed'
-            : '';
+    final l = context.l10n;
     return Semantics(
-      label: '$label$status',
+      label: media.isProcessing
+          ? l.mediaThumbProcessing(label)
+          : media.isFailed
+              ? l.mediaThumbFailed(label)
+              : label,
       image: true,
       button: onTap != null,
       onTap: onTap,
@@ -78,14 +79,14 @@ class ReviewMediaThumb extends StatelessWidget {
               ColoredBox(color: scheme.surfaceContainerHighest),
             if (media.isProcessing)
               MediaTileStatus(
-                label: 'Processing',
+                label: l.mediaProcessing,
                 dark: media.thumbUrl != null,
                 indicator: const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.5)),
               )
             else if (media.isFailed)
-              const MediaTileStatus(
-                label: 'Couldn\'t process',
-                indicator: Icon(Icons.error_outline_rounded, size: 24, color: AppColors.danger),
+              MediaTileStatus(
+                label: l.mediaCouldNotProcess,
+                indicator: const Icon(Icons.error_outline_rounded, size: 24, color: AppColors.danger),
               )
             else if (media.isVideo)
               VideoBadge(duration: media.duration),
@@ -186,13 +187,14 @@ class ReviewMediaGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shown = review.media.where((m) => !m.isFailed || review.isMine).toList();
+    final l = context.l10n;
     return SquareGrid(
       children: [
         for (final (i, media) in shown.indexed)
           ReviewMediaThumb(
             key: ValueKey(media.id),
             media: media,
-            label: '${media.isVideo ? 'Video' : 'Photo'} ${i + 1} by ${review.authorName}',
+            label: media.isVideo ? l.mediaVideoNumberBy(i + 1, review.authorName) : l.mediaPhotoNumberBy(i + 1, review.authorName),
             onTap: media.isReady ? () => onOpen(media) : null,
           ),
       ],
@@ -211,10 +213,11 @@ class CustomerMediaStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeader(title: 'Customer photos & videos'),
+        SectionHeader(title: l.mediaCustomerTitle),
         SizedBox(
           height: _size,
           child: ListView.separated(
@@ -228,7 +231,9 @@ class CustomerMediaStrip extends StatelessWidget {
                 dimension: _size,
                 child: ReviewMediaThumb(
                   media: media,
-                  label: '${media.isVideo ? 'Video' : 'Photo'} by ${review.authorName}, ${i + 1} of ${entries.length}',
+                  label: media.isVideo
+                      ? l.mediaVideoByPosition(review.authorName, i + 1, entries.length)
+                      : l.mediaPhotoByPosition(review.authorName, i + 1, entries.length),
                   onTap: () => onOpen(i),
                 ),
               );

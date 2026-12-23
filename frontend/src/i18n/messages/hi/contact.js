@@ -1,0 +1,40 @@
+// contact — Hindi. See docs/TRANSLATIONS.md.
+export default {
+  meta: {
+    title: 'संपर्क करें | Street Zaika',
+    description: 'Street Zaika टीम से संपर्क करें।',
+  },
+  kicker: 'हमें आपकी बात सुनकर ख़ुशी होगी!',
+  title: 'संपर्क करें',
+  subtitle: 'कोई सवाल या सुझाव है?<br></br>हम आपके लिए यहाँ हैं।',
+  formTitle: 'हमें मैसेज भेजें',
+  formSubtitle: 'सवाल, सुझाव या किसी लिस्टिंग में दिक्कत — हमें बताएँ।',
+  details: {
+    title: 'संपर्क में रहें',
+    formOnly: 'हम तक पहुँचने का सबसे तेज़ तरीका यह फ़ॉर्म है — हर मैसेज सीधे हमारी टीम तक जाता है।',
+    email: 'ईमेल',
+    phone: 'फ़ोन',
+    follow: 'हमें फ़ॉलो करें',
+    followText: 'नई फ़ूड जगहें और खोजें।',
+  },
+  form: {
+    name: 'आपका नाम',
+    namePlaceholder: 'अपना पूरा नाम डालें',
+    email: 'ईमेल पता',
+    emailPlaceholder: 'अपना ईमेल डालें',
+    subject: 'विषय',
+    selectSubject: 'विषय चुनें',
+    subjects: {
+      support: 'सपोर्ट',
+      feedback: 'सुझाव',
+    },
+    message: 'मैसेज',
+    messagePlaceholder: 'हम आपकी क्या मदद कर सकते हैं?',
+    sending: 'भेज रहे हैं...',
+    send: 'मैसेज भेजें',
+    sent: 'धन्यवाद! हमारी टीम जल्द ही आपसे संपर्क करेगी।',
+    network: 'हमारे सर्वर से कनेक्ट नहीं हो पाया। कृपया थोड़ी देर में फिर से कोशिश करें या हमें सीधे ईमेल करें।',
+  },
+  supportEmailFallback: 'हमारा संपर्क पेज',
+  socialOn: '{network} पर Street Zaika',
+};

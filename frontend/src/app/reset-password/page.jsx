@@ -7,11 +7,13 @@ import { Mail, Lock, ArrowRight, RotateCw } from 'lucide-react';
 import { api, errorMessage, isStrongPassword } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
 import { Alert, AuthLayout, CodeInput, Field, PageSpinner, PasswordField, PasswordRules, SubmitButton } from '../../components/ui/forms';
+import { useT } from '../../i18n/LanguageProvider';
 
 function ResetPassword() {
   const params = useSearchParams();
   const router = useRouter();
   const { user, clearSession } = useAuth();
+  const t = useT();
   const [email, setEmail] = useState(params.get('email') || '');
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
@@ -23,8 +25,8 @@ function ResetPassword() {
 
   useEffect(() => {
     if (cooldown <= 0) return undefined;
-    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(timer);
   }, [cooldown]);
 
   const submit = async (e) => {
@@ -47,14 +49,14 @@ function ResetPassword() {
       router.push(`/login?reset=1&email=${encodeURIComponent(email.trim())}`);
     } catch (err) {
       if (err.code === 'CODE_EXPIRED' || err.code === 'TOO_MANY_ATTEMPTS') setCode('');
-      setError(errorMessage(err, { default: "We couldn't reset your password. Please try again." }));
+      setError(errorMessage(err, { default: t('auth.reset.failed') }));
       setSaving(false);
     }
   };
 
   const resend = async () => {
     if (!email.trim()) {
-      setError('Enter your email address first.');
+      setError(t('auth.reset.enterEmailFirst'));
       return;
     }
     if (cooldown > 0 || resending) return;
@@ -63,7 +65,7 @@ function ResetPassword() {
     setInfo('');
     try {
       await api('/api/auth/password/forgot', { method: 'POST', body: { email: email.trim() }, auth: false });
-      setInfo(`If an account exists for ${email.trim()}, a new code is on its way.`);
+      setInfo(t('auth.reset.resent', { email: email.trim() }));
       setCooldown(60);
     } catch (err) {
       if (err.code === 'RATE_LIMITED') setCooldown(Number(err.data?.resend_after) > 0 ? Number(err.data.resend_after) : 60);
@@ -75,11 +77,11 @@ function ResetPassword() {
 
   return (
     <AuthLayout
-      title="Set a new password"
-      subtitle="Enter the 6-digit code we emailed you and choose a new password."
+      title={t('auth.reset.title')}
+      subtitle={t('auth.reset.subtitle')}
       below={
         <Link href="/login" className="font-bold text-stone-500 hover:text-stone-800 py-2 inline-block">
-          Back to login
+          {t('auth.backToLogin')}
         </Link>
       }
     >
@@ -88,7 +90,7 @@ function ResetPassword() {
         <Alert tone="success">{info}</Alert>
 
         <Field
-          label="Email address"
+          label={t('auth.fields.email')}
           icon={Mail}
           id="email"
           type="email"
@@ -109,14 +111,14 @@ function ResetPassword() {
               className="inline-flex items-center gap-1 py-2 text-sm font-bold text-brand-500 hover:text-brand-600 disabled:text-stone-400 disabled:cursor-not-allowed"
             >
               <RotateCw size={13} className={resending ? 'animate-spin' : ''} />
-              {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Send a new code'}
+              {cooldown > 0 ? t('auth.reset.resendIn', { seconds: cooldown }) : t('auth.reset.sendNew')}
             </button>
           </div>
         </div>
 
         <div>
           <PasswordField
-            label="New password"
+            label={t('auth.fields.newPassword')}
             icon={Lock}
             id="new-password"
             autoComplete="new-password"
@@ -129,7 +131,7 @@ function ResetPassword() {
         </div>
 
         <SubmitButton loading={saving} disabled={code.length !== 6 || !isStrongPassword(password) || !email.trim()}>
-          Save new password <ArrowRight className="h-4 w-4" />
+          {t('auth.reset.submit')} <ArrowRight className="h-4 w-4" />
         </SubmitButton>
       </form>
     </AuthLayout>

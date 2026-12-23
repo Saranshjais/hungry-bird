@@ -6,6 +6,7 @@ import '../../core/api_client.dart';
 import '../../state/auth_provider.dart';
 import '../../widgets/common.dart';
 import '../auth/auth_widgets.dart';
+import '../../l10n/l10n.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
   const ChangePasswordScreen({super.key});
@@ -39,10 +40,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     try {
       await context.read<AuthProvider>().changePassword(_current.text, _next.text);
       if (!mounted) return;
-      showSnack(context, 'Password changed. Your other devices have been logged out.');
+      showSnack(context, context.l10n.passwordChanged);
       context.pop();
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = authErrorMessage(e));
+      if (mounted) setState(() => _error = authErrorMessage(context.l10n, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -60,8 +61,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Change password')),
+      appBar: AppBar(title: Text(l.settingsChangePassword)),
       body: SafeArea(
         child: Form(
           key: _form,
@@ -70,17 +72,17 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
             children: [
               PasswordField(
                 controller: _current,
-                label: 'Current password',
-                validator: (v) => (v == null || v.isEmpty) ? 'Enter your current password' : null,
+                label: l.passwordCurrent,
+                validator: (v) => (v == null || v.isEmpty) ? l.passwordEnterCurrent : null,
               ),
               const SizedBox(height: 14),
-              PasswordField(controller: _next, label: 'New password', validator: validateNewPassword),
+              PasswordField(controller: _next, label: l.passwordNew, validator: validateNewPassword),
               PasswordRulesHint(controller: _next),
               const SizedBox(height: 14),
               PasswordField(
                 controller: _confirm,
-                label: 'Confirm new password',
-                validator: (v) => v != _next.text ? 'Passwords don\'t match' : null,
+                label: l.passwordConfirmNew,
+                validator: (v) => v != _next.text ? l.authPasswordsDontMatch : null,
                 onSubmitted: (_) => _save(),
               ),
               if (_error != null) FormErrorBanner(message: _error!),
@@ -89,10 +91,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 onPressed: _busy ? null : _save,
                 child: _busy
                     ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                    : const Text('Update password'),
+                    : Text(l.passwordUpdate),
               ),
               const SizedBox(height: 8),
-              TextButton(onPressed: _busy ? null : _forgot, child: const Text('Forgot your current password?')),
+              TextButton(onPressed: _busy ? null : _forgot, child: Text(l.passwordForgotCurrent)),
             ],
           ),
         ),

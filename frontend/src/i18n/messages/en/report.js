@@ -1,0 +1,26 @@
+// report — English. See docs/TRANSLATIONS.md.
+export default {
+  defaultTitle: 'Report a problem',
+  reasons: {
+    closed: 'Permanently closed',
+    wrongDetails: 'Wrong location or details',
+    duplicate: 'Duplicate listing',
+    inappropriate: 'Inappropriate photo or content',
+    spamAds: 'Spam or advertising',
+    offensive: 'Offensive or abusive',
+    notThisStall: 'Not about this stall',
+    fake: 'Fake review',
+    spam: 'Spam',
+    notStreetFood: 'Not about street food',
+    other: 'Other',
+  },
+  chooseReason: 'Please choose a reason.',
+  failed: "We couldn't send your report. Please try again.",
+  thanks: 'Thanks for letting us know',
+  willLook: 'Our team will take a look.',
+  whatsWrong: "What's wrong?",
+  details: 'Details (optional)',
+  detailsPlaceholder: 'Anything that helps us check it',
+  yourName: 'Your name (optional)',
+  send: 'Send report',
+};

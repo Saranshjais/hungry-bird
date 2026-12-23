@@ -10,6 +10,8 @@ dependencies:
   cached_network_image: ^4.0.4
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   flutter_map: ^8.3.2
   flutter_secure_storage: ^11.2.0
   geolocator: ^14.1.1
@@ -39,6 +41,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Builds lib/l10n/app_localizations*.dart from lib/l10n/app_*.arb (see l10n.yaml).
+  generate: true
   assets:
     - assets/images/
   fonts:

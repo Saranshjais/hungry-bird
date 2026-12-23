@@ -47,6 +47,15 @@ npm run dev                                     # http://localhost:3000 and /adm
 **Mobile app** — see [`mobile/README.md`](mobile/README.md):
 `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5000`
 
+## Languages
+
+The website and the app are in **English and Hindi**. Visitors switch in the website's navbar, mobile menu or
+footer (remembered in the `sz_lang` cookie; first visit follows the browser's language), and in the app under
+**Settings → Language** or on the first onboarding screen (default: the phone's language). The admin panel, and
+everything entered through it (vendor and city names, descriptions, reviews, banners), stays as written.
+How to add or change text, the Hindi style guide and how to add another language: [`docs/TRANSLATIONS.md`](docs/TRANSLATIONS.md).
+Check the website's messages with `npm run i18n:check` in `frontend/`.
+
 ## Admin panel
 
 `/admin` manages everything the website and the app show:

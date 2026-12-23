@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
+import '../l10n/l10n.dart';
 import '../state/city_provider.dart';
 import '../state/notifications_provider.dart';
 import 'common.dart';
@@ -23,6 +24,7 @@ class _CityPickerSheet extends StatelessWidget {
     final theme = Theme.of(context);
     final provider = context.watch<CityProvider>();
     final cities = provider.cities;
+    final l = context.l10n;
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.75),
@@ -32,12 +34,12 @@ class _CityPickerSheet extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 4),
-              child: Text('Choose your city', style: theme.textTheme.titleLarge),
+              child: Text(l.cityPickerTitle, style: theme.textTheme.titleLarge),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
               child: Text(
-                'We\'re mapping street food city by city.',
+                l.cityPickerSubtitle,
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ),
@@ -87,8 +89,8 @@ class _CityPickerSheet extends StatelessWidget {
                                   const SizedBox(height: 2),
                                   Text(
                                     city.vendorCount > 0
-                                        ? '${city.vendorCount} stalls${city.state != null ? ' • ${city.state}' : ''}'
-                                        : 'Coming soon',
+                                        ? '${l.cityPickerStalls(city.vendorCount)}${city.state != null ? ' • ${city.state}' : ''}'
+                                        : l.cityPickerComingSoon,
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: selected ? AppColors.muted : theme.colorScheme.onSurfaceVariant,
                                     ),

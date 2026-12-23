@@ -1,5 +1,6 @@
 import '../core/formatters.dart';
 import 'review.dart';
+import '../l10n/l10n.dart';
 
 /// A street-food stall / eatery.
 ///
@@ -84,7 +85,7 @@ class Vendor {
   bool get hasRating => rating != null && totalRatings > 0;
 
   /// What to call the stall on screen. Locked vendors have no name by design.
-  String get displayName => locked ? 'Premium hidden gem' : (name ?? 'Unnamed stall');
+  String get displayName => locked ? currentL10n.vendorPremiumHiddenGem : (name ?? currentL10n.vendorUnnamed);
 
   /// The category shown on cards (locked vendors carry `food_category` / `cuisine_type`).
   String? get category => cuisineType ?? foodCategory;
@@ -113,7 +114,7 @@ class Vendor {
       if (landmark != null && !(address ?? '').contains(landmark!))
         RegExp(r'^(near|next|opp|opposite|behind|beside|inside|outside|in front|at)\b', caseSensitive: false).hasMatch(landmark!)
             ? landmark!
-            : 'Near $landmark',
+            : currentL10n.vendorNearLandmark(landmark!),
       if (cityName != null && !(address ?? '').contains(cityName!)) cityName!,
     ];
     return parts.isEmpty ? (area ?? '') : parts.join(', ');

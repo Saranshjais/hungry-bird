@@ -10,6 +10,7 @@ import { usePathname } from 'next/navigation';
 import { Megaphone, MailWarning, X } from 'lucide-react';
 import { useConfig } from '../context/ConfigContext';
 import { useAuth, isEmailUnverified } from '../context/AuthContext';
+import { useT } from '../i18n/LanguageProvider';
 
 const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
@@ -38,6 +39,7 @@ function writeFlag(storage, key) {
 export default function SiteStrips({ collapsed = false }) {
   const { announcement } = useConfig();
   const { user } = useAuth();
+  const t = useT();
   const pathname = usePathname() || '/';
   const ref = useRef(null);
 
@@ -90,7 +92,7 @@ export default function SiteStrips({ collapsed = false }) {
           </div>
           <button
             type="button"
-            aria-label="Dismiss announcement"
+            aria-label={t('site.strips.dismissAnnouncement')}
             onClick={() => {
               writeFlag('localStorage', annKey);
               setAnnDismissed(true);
@@ -106,15 +108,15 @@ export default function SiteStrips({ collapsed = false }) {
           <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pl-4 pr-12 py-2 text-xs sm:text-[13px] font-semibold leading-snug">
             <span className="inline-flex items-center gap-1.5 min-w-0">
               <MailWarning size={14} className="flex-shrink-0" />
-              <span className="break-words">Please verify your email address.</span>
+              <span className="break-words">{t('site.strips.verifyEmail')}</span>
             </span>
             <Link href={`/verify-email?next=${next}`} className="underline font-bold whitespace-nowrap py-1">
-              Verify now
+              {t('site.strips.verifyNow')}
             </Link>
           </div>
           <button
             type="button"
-            aria-label="Dismiss reminder"
+            aria-label={t('site.strips.dismissReminder')}
             onClick={() => {
               writeFlag('sessionStorage', 'hb_verify_banner_dismissed');
               setVerifyDismissed(true);

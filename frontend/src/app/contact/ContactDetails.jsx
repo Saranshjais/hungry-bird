@@ -5,10 +5,12 @@
 import { Mail, Phone, AtSign } from 'lucide-react';
 import { useConfig } from '../../context/ConfigContext';
 import SocialLinks, { useSocialLinks } from '../../components/SocialLinks';
+import { useT } from '../../i18n/LanguageProvider';
 
 export default function ContactDetails() {
   const { loaded, supportEmail, supportPhone } = useConfig();
   const socials = useSocialLinks();
+  const t = useT();
 
   if (!loaded) {
     return (
@@ -23,11 +25,11 @@ export default function ContactDetails() {
 
   return (
     <div className="flex flex-col space-y-4 pt-2 lg:pt-0">
-      <h2 className="font-kalam text-3xl font-bold text-stone-800 mb-1 drop-shadow-sm">Get in touch</h2>
+      <h2 className="font-kalam text-3xl font-bold text-stone-800 mb-1 drop-shadow-sm">{t('contact.details.title')}</h2>
 
       {nothing && (
         <div className="bg-white p-5 rounded-2xl shadow-sm border border-stone-100">
-          <p className="text-stone-600 text-sm font-medium m-0">The quickest way to reach us is the form — every message goes straight to our team.</p>
+          <p className="text-stone-600 text-sm font-medium m-0">{t('contact.details.formOnly')}</p>
         </div>
       )}
 
@@ -39,7 +41,7 @@ export default function ContactDetails() {
               <Mail size={20} />
             </div>
             <div className="min-w-0">
-              <h3 className="font-bold text-stone-900 mb-0.5">Email</h3>
+              <h3 className="font-bold text-stone-900 mb-0.5">{t('contact.details.email')}</h3>
               <p className="text-stone-500 text-sm font-medium break-all m-0">{supportEmail}</p>
             </div>
           </div>
@@ -54,7 +56,7 @@ export default function ContactDetails() {
               <Phone size={20} />
             </div>
             <div className="min-w-0">
-              <h3 className="font-bold text-stone-900 mb-0.5">Phone</h3>
+              <h3 className="font-bold text-stone-900 mb-0.5">{t('contact.details.phone')}</h3>
               <p className="text-stone-500 text-sm font-medium m-0 break-words">{supportPhone}</p>
             </div>
           </div>
@@ -69,8 +71,8 @@ export default function ContactDetails() {
               <AtSign size={20} />
             </div>
             <div className="min-w-0">
-              <h3 className="font-bold text-stone-900 mb-0.5">Follow Us</h3>
-              <p className="text-stone-500 text-sm font-medium m-0">New food spots and finds.</p>
+              <h3 className="font-bold text-stone-900 mb-0.5">{t('contact.details.follow')}</h3>
+              <p className="text-stone-500 text-sm font-medium m-0">{t('contact.details.followText')}</p>
             </div>
           </div>
           <SocialLinks />

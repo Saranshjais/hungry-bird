@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../core/api_client.dart';
+import '../l10n/l10n.dart';
 import '../models/city.dart';
 import '../services/street_zaika_api.dart';
 import '../services/local_store.dart';
@@ -51,7 +52,7 @@ class CityProvider extends ChangeNotifier {
       _error = null;
       await _store.setJson(_kCache, list.map((c) => c.toJson()).toList());
     } on ApiException catch (e) {
-      _error = e.message;
+      _error = describeError(currentL10n, e);
     }
     _selected = _find(_store.getString(_kCity)) ?? _find(defaultSlug) ?? _find(_selected?.slug);
     _loading = false;

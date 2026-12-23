@@ -3,6 +3,7 @@
 // Social profile links from the admin config. A network whose URL is empty is not shown at all.
 
 import { useConfig } from '../context/ConfigContext';
+import { useT } from '../i18n/LanguageProvider';
 
 const ICONS = {
   instagram: (
@@ -33,6 +34,7 @@ export function useSocialLinks() {
 
 export default function SocialLinks({ variant = 'light', className = '' }) {
   const links = useSocialLinks();
+  const t = useT();
   if (!links.length) return null;
   return (
     <div className={`flex items-center flex-wrap gap-3 ${className}`}>
@@ -42,7 +44,7 @@ export default function SocialLinks({ variant = 'light', className = '' }) {
           href={n.url}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Street Zaika on ${n.label}`}
+          aria-label={t('contact.socialOn', { network: n.label })}
           title={n.label}
           className={`w-10 h-10 rounded-full flex items-center justify-center hover:scale-110 transition-transform ${
             variant === 'dark' ? 'bg-stone-800 text-stone-300 hover:text-white' : n.tone

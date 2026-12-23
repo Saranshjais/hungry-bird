@@ -9,8 +9,10 @@ import { errorMessage } from '../../lib/api';
 import ConfirmDialog from './ConfirmDialog';
 import { ThumbContent } from './MediaThumb';
 import { ACCEPT, deleteReviewMedia, formatDuration, usedPlaces } from './reviewMedia';
+import { useT } from '../../i18n/LanguageProvider';
 
 function Tile({ children, label, onRemove, removeDisabled, failed }) {
+  const t = useT();
   return (
     <div className={`relative w-full aspect-square overflow-hidden rounded-xl bg-stone-100 border ${failed ? 'border-red-400' : 'border-stone-200'}`}>
       {children}
@@ -18,7 +20,7 @@ function Tile({ children, label, onRemove, removeDisabled, failed }) {
         type="button"
         onClick={onRemove}
         disabled={removeDisabled}
-        aria-label={`Remove ${label}`}
+        aria-label={t('reviewUi.picker.remove', { label })}
         className="absolute top-0 right-0 w-10 h-10 flex items-start justify-end p-1 disabled:hidden"
       >
         <span className="w-6 h-6 rounded-full bg-black/65 text-white flex items-center justify-center"><X size={14} /></span>
@@ -30,6 +32,7 @@ function Tile({ children, label, onRemove, removeDisabled, failed }) {
 // Preview of a picked file. Most browsers can't show HEIC and some MOV files: those get a named placeholder.
 function LocalPreview({ item }) {
   const [unreadable, setUnreadable] = useState(false);
+  const t = useT();
   const cls = 'absolute inset-0 w-full h-full object-cover';
   if (unreadable) {
     const Icon = item.kind === 'video' ? FileVideo : FileImage;
@@ -55,7 +58,7 @@ function LocalPreview({ item }) {
         className={cls}
       />
       <span className="absolute bottom-1 left-1 rounded bg-black/70 px-1 py-0.5 text-[10px] font-bold leading-none text-white">
-        {formatDuration(item.duration) || 'Video'}
+        {formatDuration(item.duration) || t('reviewUi.picker.video')}
       </span>
     </>
   );
@@ -66,6 +69,7 @@ export default function ReviewMediaPicker({ limits, queue, reviewId, existing, d
   const [removing, setRemoving] = useState(null); // media already on the review
   const [removeBusy, setRemoveBusy] = useState(false);
   const [removeError, setRemoveError] = useState('');
+  const t = useT();
 
   const photos = usedPlaces(existing, 'image') + queue.items.filter((i) => i.kind === 'image').length;
   const videos = usedPlaces(existing, 'video') + queue.items.filter((i) => i.kind === 'video').length;
@@ -82,7 +86,7 @@ export default function ReviewMediaPicker({ limits, queue, reviewId, existing, d
       onRemoved(reviewId, removing.id);
       setRemoving(null);
     } catch (e) {
-      setRemoveError(errorMessage(e, { default: "We couldn't remove this file. Please try again." }));
+      setRemoveError(errorMessage(e, { default: t('reviewUi.picker.removeFailed') }));
     } finally {
       setRemoveBusy(false);
     }
@@ -109,10 +113,10 @@ export default function ReviewMediaPicker({ limits, queue, reviewId, existing, d
           disabled={disabled || full || queue.checking}
           className="min-h-[44px] px-4 rounded-full border border-dashed border-stone-300 bg-stone-50 text-sm font-bold text-stone-700 inline-flex items-center gap-2 hover:border-brand-500 hover:text-brand-600 disabled:opacity-50 disabled:pointer-events-none transition-colors"
         >
-          {queue.checking ? <Loader2 size={16} className="animate-spin" /> : <Camera size={16} />} Add photos / video
+          {queue.checking ? <Loader2 size={16} className="animate-spin" /> : <Camera size={16} />} {t('reviewUi.picker.add')}
         </button>
         <span className="text-xs font-semibold text-stone-500">
-          {photos} of {limits.maxPhotos} photos · {videos} of {limits.maxVideos} {limits.maxVideos === 1 ? 'video' : 'videos'}
+          {t('reviewUi.picker.photoCount', { used: photos, max: limits.maxPhotos })} · {t('reviewUi.picker.videoCount', { used: videos, count: limits.maxVideos })}
         </span>
       </div>
 
@@ -121,7 +125,7 @@ export default function ReviewMediaPicker({ limits, queue, reviewId, existing, d
           {existing.map((m, i) => (
             <li key={`saved-${m.id}`}>
               <Tile
-                label={`${m.type === 'video' ? 'video' : 'photo'} ${i + 1} from your review`}
+                label={m.type === 'video' ? t('reviewUi.picker.savedVideo', { n: i + 1 }) : t('reviewUi.picker.savedPhoto', { n: i + 1 })}
                 onRemove={() => { setRemoveError(''); setRemoving(m); }}
                 removeDisabled={disabled}
               >
@@ -163,10 +167,10 @@ export default function ReviewMediaPicker({ limits, queue, reviewId, existing, d
                   type="button"
                   onClick={() => onRetry(item.key)}
                   disabled={disabled}
-                  aria-label={`Retry ${item.file.name}`}
+                  aria-label={t('reviewUi.picker.retryFile', { name: item.file.name })}
                   className="flex-shrink-0 min-h-[40px] px-2 inline-flex items-center gap-1 font-bold text-stone-800 hover:text-brand-600 disabled:opacity-50"
                 >
-                  <RotateCw size={13} /> Retry
+                  <RotateCw size={13} /> {t('reviewUi.picker.retry')}
                 </button>
               )}
             </li>
@@ -176,9 +180,9 @@ export default function ReviewMediaPicker({ limits, queue, reviewId, existing, d
 
       {removing && (
         <ConfirmDialog
-          title={removing.type === 'video' ? 'Remove this video?' : 'Remove this photo?'}
-          text="It will be taken off your review now. This can't be undone."
-          confirmLabel="Remove"
+          title={removing.type === 'video' ? t('reviewUi.picker.removeVideoTitle') : t('reviewUi.picker.removePhotoTitle')}
+          text={t('reviewUi.picker.removeText')}
+          confirmLabel={t('reviewUi.picker.removeConfirm')}
           busy={removeBusy}
           error={removeError}
           onConfirm={removeExisting}

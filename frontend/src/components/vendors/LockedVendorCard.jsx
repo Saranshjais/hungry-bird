@@ -6,6 +6,7 @@
 import Link from 'next/link';
 import { Lock, Star, Crown } from 'lucide-react';
 import { formatRating, ratingCount, vendorArea, vendorCategory, vendorImageOrPlaceholder } from '../../lib/vendors';
+import { useT } from '../../i18n/LanguageProvider';
 
 export function lockedMeta(v) {
   return [vendorArea(v), vendorCategory(v)].filter(Boolean).join(' · ');
@@ -24,13 +25,14 @@ export function LockedRating({ vendor, className = '' }) {
 
 export default function LockedVendorCard({ vendor, variant = 'grid', className = '' }) {
   const meta = lockedMeta(vendor);
+  const t = useT();
 
   if (variant === 'row') {
     return (
       <Link
         href="/premium"
         className={`flex items-center gap-3 bg-white panel p-3 hover:-translate-y-0.5 transition-transform ${className}`}
-        aria-label={`Premium hidden gem${meta ? ` — ${meta}` : ''}. Unlock with Premium`}
+        aria-label={meta ? t('vendor.locked.ariaWithMeta', { meta }) : t('vendor.locked.aria')}
       >
         <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-stone-200 flex-shrink-0">
           <img src={vendorImageOrPlaceholder(vendor)} alt="" className="w-full h-full object-cover blur-md scale-110" />
@@ -40,10 +42,10 @@ export default function LockedVendorCard({ vendor, variant = 'grid', className =
         </div>
         <div className="min-w-0">
           <p className="font-bold text-stone-900 text-sm truncate flex items-center gap-1">
-            <Crown size={12} className="text-amber-500 flex-shrink-0" /> Premium hidden gem
+            <Crown size={12} className="text-amber-500 flex-shrink-0" /> {t('vendor.locked.title')}
           </p>
           {meta && <p className="text-stone-400 text-xs truncate">{meta}</p>}
-          <p className="text-brand-600 text-[11px] font-bold">Unlock with Premium</p>
+          <p className="text-brand-600 text-[11px] font-bold">{t('vendor.locked.unlock')}</p>
         </div>
       </Link>
     );
@@ -60,7 +62,7 @@ export default function LockedVendorCard({ vendor, variant = 'grid', className =
           </div>
         </div>
         <span className="absolute top-3 left-3 bg-amber-400 text-stone-900 text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
-          <Crown size={10} /> Premium
+          <Crown size={10} /> {t('common.premium')}
         </span>
         {vendor.price_level && (
           <span className="absolute bottom-3 left-3 bg-white/90 text-stone-800 text-[10px] font-black px-2 py-0.5 rounded-md">{vendor.price_level}</span>
@@ -68,7 +70,7 @@ export default function LockedVendorCard({ vendor, variant = 'grid', className =
       </Link>
       <div className="p-4 bg-white flex flex-col flex-1 gap-2">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="font-extrabold text-stone-900 text-[15px] leading-tight">Premium hidden gem</h3>
+          <h3 className="font-extrabold text-stone-900 text-[15px] leading-tight">{t('vendor.locked.title')}</h3>
           <LockedRating vendor={vendor} className="flex-shrink-0" />
         </div>
         {meta && <p className="text-[12px] font-medium text-stone-500 m-0 break-words">{meta}</p>}
@@ -76,7 +78,7 @@ export default function LockedVendorCard({ vendor, variant = 'grid', className =
           href="/premium"
           className="mt-auto inline-flex items-center justify-center gap-1.5 min-h-[40px] rounded-full bg-stone-900 text-white text-xs font-bold hover:bg-stone-800 transition-colors"
         >
-          <Lock size={12} /> Unlock with Premium
+          <Lock size={12} /> {t('vendor.locked.unlock')}
         </Link>
       </div>
     </div>

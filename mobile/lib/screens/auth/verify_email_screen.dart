@@ -9,6 +9,7 @@ import '../../core/theme.dart';
 import '../../state/auth_provider.dart';
 import '../../widgets/common.dart';
 import 'auth_widgets.dart';
+import '../../l10n/l10n.dart';
 
 /// "Verify your email": the 6-digit code sent after sign-up or an email change.
 ///
@@ -69,7 +70,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       final wait = await auth.sendVerificationCode();
       if (!mounted) return;
       _cooldown.start(wait);
-      setState(() => _info = 'We sent a new code to ${auth.user?.email ?? 'your email'}.');
+      final email = auth.user?.email;
+      setState(() => _info = email == null ? context.l10n.verifyNewCodeSentNoEmail : context.l10n.verifyNewCodeSent(email));
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.code == ApiErrorCode.alreadyVerified || e.statusCode == 409) {
@@ -79,7 +81,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
         return;
       }
       if (e.code == ApiErrorCode.rateLimited) _cooldown.start(e.retryAfter ?? ResendCooldown.defaultSeconds);
-      setState(() => _error = authErrorMessage(e, sending: true));
+      setState(() => _error = authErrorMessage(context.l10n, e, sending: true));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -88,7 +90,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   Future<void> _verify() async {
     final code = _code.text.trim();
     if (code.length != 6) {
-      setState(() => _error = 'Enter the 6-digit code from the email.');
+      setState(() => _error = context.l10n.authEnterCode);
       return;
     }
     FocusScope.of(context).unfocus();
@@ -100,10 +102,10 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     try {
       await context.read<AuthProvider>().verifyEmail(code);
       if (!mounted) return;
-      showSnack(context, 'Email verified. Thanks!');
+      showSnack(context, context.l10n.verifyVerified);
       _finish(true);
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = authErrorMessage(e));
+      if (mounted) setState(() => _error = authErrorMessage(context.l10n, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -124,13 +126,14 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     _cooldown.start(ResendCooldown.defaultSeconds);
     setState(() {
       _error = null;
-      _info = 'We sent a code to your new address.';
+      _info = context.l10n.verifyCodeSentToNewAddress;
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final auth = context.watch<AuthProvider>();
     final user = auth.user;
     final muted = theme.colorScheme.onSurfaceVariant;
@@ -139,17 +142,17 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     if (!auth.isLoggedIn || user == null) {
       body = EmptyState(
         icon: Icons.lock_outline_rounded,
-        title: 'Log in to verify your email',
-        message: 'Verification codes are linked to your Street Zaika account.',
-        actionLabel: 'Log in',
+        title: l.verifyLoginTitle,
+        message: l.verifyLoginMessage,
+        actionLabel: l.commonLogIn,
         onAction: () => context.pushReplacement('/login'),
       );
     } else if (user.emailVerified) {
       body = EmptyState(
         icon: Icons.mark_email_read_outlined,
-        title: 'Your email is verified',
+        title: l.verifyAlreadyTitle,
         message: user.email,
-        actionLabel: 'Done',
+        actionLabel: l.verifyDone,
         onAction: () => _finish(true),
       );
     } else {
@@ -160,14 +163,14 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
           children: [
             const AuthIconBadge(icon: Icons.mark_email_unread_outlined),
             const SizedBox(height: 20),
-            Text('Verify your email', style: theme.textTheme.headlineMedium),
+            Text(l.verifyTitle, style: theme.textTheme.headlineMedium),
             const SizedBox(height: 6),
             Text.rich(
-              TextSpan(children: [
-                const TextSpan(text: 'Enter the 6-digit code we sent to '),
-                TextSpan(text: user.email, style: TextStyle(fontWeight: FontWeight.w800, color: theme.colorScheme.onSurface)),
-                const TextSpan(text: '.'),
-              ]),
+              TextSpan(
+                children: slotSpans(l.verifyEnterCode(kSlot1), [
+                  TextSpan(text: user.email, style: TextStyle(fontWeight: FontWeight.w800, color: theme.colorScheme.onSurface)),
+                ]),
+              ),
               style: theme.textTheme.bodyLarge?.copyWith(color: muted),
             ),
             const SizedBox(height: 24),
@@ -179,14 +182,14 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
               onPressed: _busy ? null : _verify,
               child: _busy
                   ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                  : const Text('Verify email'),
+                  : Text(l.verifyButton),
             ),
             const SizedBox(height: 8),
             ResendCodeButton(cooldown: _cooldown, sending: _sending, onPressed: _send),
-            TextButton(onPressed: _changeEmail, child: const Text('Wrong email? Change it')),
+            TextButton(onPressed: _changeEmail, child: Text(l.verifyChangeEmail)),
             const SizedBox(height: 4),
             Text(
-              'Codes work for 10 minutes. Can\'t find the email? Check your spam folder.',
+              l.authCodeHelp,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(color: muted),
             ),
@@ -194,7 +197,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
             TextButton(
               style: TextButton.styleFrom(foregroundColor: AppColors.muted),
               onPressed: () => _finish(false),
-              child: const Text('I\'ll do this later'),
+              child: Text(l.verifyLater),
             ),
           ],
         ),

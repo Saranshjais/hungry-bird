@@ -18,6 +18,7 @@ import {
 import LockedVendorCard from '../../../components/vendors/LockedVendorCard';
 import TrailsSection from '../../../components/TrailsSection';
 import { loginHref } from '../../../components/RequireAuth';
+import { useT } from '../../../i18n/LanguageProvider';
 
 const CityMap = dynamic(() => import('./CityMap'), { ssr: false });
 
@@ -33,6 +34,7 @@ const staggerGrid = {
 function InteractiveRating({ vendor }) {
   const { user } = useAuth();
   const { allowGuestReviews } = useConfig();
+  const t = useT();
   const [rating, setRating] = useState(vendorRating(vendor) || 0);
   const [total, setTotal] = useState(ratingCount(vendor));
   const [hoverRating, setHoverRating] = useState(0);
@@ -67,7 +69,7 @@ function InteractiveRating({ vendor }) {
       if (typeof data.avg_rating === 'number') setRating(data.avg_rating);
       if (typeof data.total_ratings === 'number') setTotal(data.total_ratings);
       setShowReviewForm(false);
-      setSubmittedMessage(data.updated ? "Updated!" : "Rated!");
+      setSubmittedMessage(data.updated ? t('city.rating.updated') : t('city.rating.rated'));
       setTimeout(() => setSubmittedMessage(""), 3000);
     } catch (e) {
       setError(e);
@@ -84,7 +86,7 @@ function InteractiveRating({ vendor }) {
             <button
               key={star}
               type="button"
-              aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
+              aria-label={t('city.rating.rateStars', { count: star })}
               onMouseEnter={() => setHoverRating(star)}
               onMouseLeave={() => setHoverRating(0)}
               onClick={(e) => { e.preventDefault(); handleStarClick(star); }}
@@ -103,7 +105,7 @@ function InteractiveRating({ vendor }) {
           ))}
         </div>
         <span className="text-[11px] font-bold text-stone-700 bg-stone-100 px-1.5 py-0.5 rounded shadow-sm border border-stone-200/50 ml-1">
-          {rating > 0 && total > 0 ? rating.toFixed(1) : 'New'}
+          {rating > 0 && total > 0 ? rating.toFixed(1) : t('common.new')}
         </span>
         <span className="text-[10px] text-stone-400 font-medium">({total})</span>
         {submittedMessage && <span className="text-[10px] text-green-500 ml-1 font-bold">{submittedMessage}</span>}
@@ -119,9 +121,9 @@ function InteractiveRating({ vendor }) {
           >
             {needsLogin ? (
               <div className="flex items-center justify-between gap-2 bg-stone-50 border border-stone-200 rounded p-2">
-                <span className="text-[11px] text-stone-600 font-medium">Log in to rate stalls.</span>
+                <span className="text-[11px] text-stone-600 font-medium">{t('city.rating.loginPrompt')}</span>
                 <Link href={loginHref(`/vendor/${vendor.id}`)} className="text-[10px] font-bold bg-stone-900 text-white px-2.5 py-1 rounded inline-flex items-center gap-1">
-                  <LogIn size={10} /> LOG IN
+                  <LogIn size={10} /> {t('city.rating.logIn')}
                 </Link>
               </div>
             ) : (
@@ -129,7 +131,7 @@ function InteractiveRating({ vendor }) {
                 {!user && (
                   <input
                     type="text"
-                    placeholder="Your Name (Optional)"
+                    placeholder={t('city.rating.namePlaceholder')}
                     maxLength={100}
                     value={authorName}
                     onChange={e => setAuthorName(e.target.value)}
@@ -137,7 +139,7 @@ function InteractiveRating({ vendor }) {
                   />
                 )}
                 <textarea
-                  placeholder="Write a review... (Optional)"
+                  placeholder={t('city.rating.reviewPlaceholder')}
                   maxLength={1000}
                   value={reviewText}
                   onChange={e => setReviewText(e.target.value)}
@@ -146,8 +148,8 @@ function InteractiveRating({ vendor }) {
                 {error && (
                   <p className="text-[11px] text-red-500 font-semibold">
                     {error.status === 401 ? (
-                      <>Please <Link href={loginHref(`/vendor/${vendor.id}`)} className="underline">log in</Link> to rate.</>
-                    ) : errorMessage(error, { default: "Couldn't save your rating." })}
+                      t.rich('city.rating.loginToRate', { link: (text) => <Link href={loginHref(`/vendor/${vendor.id}`)} className="underline">{text}</Link> })
+                    ) : errorMessage(error, { default: t('city.rating.saveFailed') })}
                   </p>
                 )}
               </>
@@ -158,7 +160,7 @@ function InteractiveRating({ vendor }) {
                 onClick={() => setShowReviewForm(false)}
                 className="text-[10px] font-bold text-stone-500 px-2 py-1 hover:text-stone-700 transition-colors"
               >
-                CANCEL
+                {t('city.rating.cancel')}
               </button>
               {!needsLogin && (
                 <button
@@ -167,7 +169,7 @@ function InteractiveRating({ vendor }) {
                   disabled={isSubmitting}
                   className="text-[10px] font-bold bg-brand-500 hover:bg-brand-600 text-white px-3 py-1 rounded shadow-sm transition-colors"
                 >
-                  {isSubmitting ? "..." : "SUBMIT"}
+                  {isSubmitting ? "..." : t('city.rating.submit')}
                 </button>
               )}
             </div>
@@ -180,6 +182,7 @@ function InteractiveRating({ vendor }) {
 
 function VendorCard({ vendor, recommended }) {
   const premiumOn = useConfig().premium.enabled;
+  const t = useT();
   if (isLocked(vendor)) {
     return (
       <motion.div variants={fadeUp} className="flex flex-col">
@@ -212,12 +215,12 @@ function VendorCard({ vendor, recommended }) {
           <div className="flex items-center gap-1.5 flex-wrap">
             {premiumOn && vendor.is_premium && (
               <span className="bg-amber-400 text-stone-900 text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-sm">
-                <Crown size={8} /> Premium
+                <Crown size={8} /> {t('common.premium')}
               </span>
             )}
             {vendor.is_hidden_gem && (
               <span className="bg-violet-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-sm">
-                <Sparkles size={8} /> Hidden Gem
+                <Sparkles size={8} /> {t('common.hiddenGem')}
               </span>
             )}
             {vendor.price_level && (
@@ -228,7 +231,7 @@ function VendorCard({ vendor, recommended }) {
           </div>
           {recommended && (
             <span className="bg-white/90 backdrop-blur-sm text-stone-800 text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-sm">
-              <Flame size={8} className="text-brand-500" /> Curated
+              <Flame size={8} className="text-brand-500" /> {t('city.curated')}
             </span>
           )}
         </div>
@@ -258,7 +261,7 @@ function VendorCard({ vendor, recommended }) {
               onClick={(e) => e.stopPropagation()}
               className="text-[10px] font-bold bg-brand-50 text-brand-600 px-2 py-0.5 rounded border border-brand-100 hover:bg-brand-100 transition-colors flex items-center gap-1 flex-shrink-0"
             >
-              <MapPin size={10} /> Directions
+              <MapPin size={10} /> {t('city.directions')}
             </a>
           )}
         </div>
@@ -328,6 +331,7 @@ function recommendedVendors(recommendations, vendors) {
 export default function CityPage() {
   const { slug } = useParams();
   const config = useConfig();
+  const t = useT();
   const { cities } = useCities();
   const { categories } = useCategories();
   const [data, setData] = useState(null);
@@ -351,7 +355,7 @@ export default function CityPage() {
       return;
     }
     if (!navigator.geolocation) {
-      setLocationError('Geolocation is not supported by your browser.');
+      setLocationError(t('city.geoUnsupported'));
       return;
     }
     setLocating(true);
@@ -362,7 +366,7 @@ export default function CityPage() {
         setLocating(false);
       },
       () => {
-        setLocationError('Unable to get your location. Check browser permissions.');
+        setLocationError(t('city.geoFailed'));
         setLocating(false);
       },
       { enableHighAccuracy: true, timeout: 8000 }
@@ -407,11 +411,11 @@ export default function CityPage() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-stone-50 py-24 px-4 text-center">
         <div className="text-6xl">🔍</div>
-        <h2 className="text-2xl font-extrabold text-stone-900">{missing ? 'City not found' : "We couldn't load this city"}</h2>
+        <h2 className="text-2xl font-extrabold text-stone-900">{missing ? t('city.notFound') : t('city.loadFailed')}</h2>
         {!missing && <p className="text-stone-500 text-sm max-w-sm">{errorMessage(loadError)}</p>}
         <div className="flex flex-wrap justify-center gap-3">
-          {!missing && <button type="button" onClick={load} className="btn-primary">Try again</button>}
-          <Link href="/" className="btn-ghost">← Back to Home</Link>
+          {!missing && <button type="button" onClick={load} className="btn-primary">{t('common.tryAgain')}</button>}
+          <Link href="/" className="btn-ghost">{t('city.backHome')}</Link>
         </div>
       </div>
     );
@@ -426,10 +430,10 @@ export default function CityPage() {
   const baseList = categoryActive ? categoryVendors.list : vendors;
 
   const quickFilters = [
-    { id: 'all', label: 'All' },
-    { id: 'gems', label: 'Hidden Gems' },
-    { id: 'top', label: 'Top Rated' },
-    ...(config.premium.enabled ? [{ id: 'premium', label: 'Premium Picks' }] : []),
+    { id: 'all', label: t('city.filters.all') },
+    { id: 'gems', label: t('city.filters.gems') },
+    { id: 'top', label: t('city.filters.top') },
+    ...(config.premium.enabled ? [{ id: 'premium', label: t('city.filters.premium') }] : []),
   ];
 
   const q = search.trim().toLowerCase();
@@ -452,7 +456,7 @@ export default function CityPage() {
   const plain = !categoryActive && quick === 'all' && !q;
   const listLoading = categoryActive && categoryVendors.loading;
   const quickLabel = quickFilters.find(f => f.id === quick)?.label;
-  const heading = categoryActive ? activeCategory.name : quick === 'all' ? 'All Stalls' : quickLabel;
+  const heading = categoryActive ? activeCategory.name : quick === 'all' ? t('city.allStalls') : quickLabel;
 
   return (
     <div className="min-h-screen bg-stone-50">
@@ -477,10 +481,10 @@ export default function CityPage() {
             transition={{ duration: 0.6 }}
           >
             <Link href="/" className="inline-flex items-center gap-1.5 text-white/70 hover:text-white font-semibold text-sm mb-4 transition-colors">
-              <ChevronLeft size={15} /> All Cities
+              <ChevronLeft size={15} /> {t('city.allCities')}
             </Link>
             <span className="eyebrow mb-3 block w-fit bg-white/20 text-white border-white/20">
-              <Sparkles size={11} /> Street Zaika Curated
+              <Sparkles size={11} /> {t('city.curatedBadge')}
             </span>
             <h1 className="text-4xl sm:text-5xl font-extrabold text-white leading-none break-words">
               {city.name}
@@ -505,8 +509,8 @@ export default function CityPage() {
               </div>
               <input
                 type="text"
-                placeholder="Search for stalls, dishes, or cravings..."
-                aria-label={`Search stalls in ${city.name}`}
+                placeholder={t('city.searchPlaceholder')}
+                aria-label={t('city.searchAria', { city: city.name })}
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 className="w-full bg-white border-2 border-stone-100 rounded-[1.25rem] py-3.5 pl-12 pr-12 text-[15px] font-medium text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all shadow-sm hover:shadow-md"
@@ -515,7 +519,7 @@ export default function CityPage() {
                 <button
                   type="button"
                   onClick={() => setSearch('')}
-                  aria-label="Clear search"
+                  aria-label={t('city.clearSearch')}
                   className="absolute inset-y-0 right-4 flex items-center text-stone-300 hover:text-stone-500 transition-colors"
                 >
                   <X size={16} />
@@ -538,7 +542,7 @@ export default function CityPage() {
               ) : (
                 <MapPin size={18} className={userLocation ? 'text-white' : 'text-stone-400 group-hover:text-brand-500 transition-colors'} />
               )}
-              {userLocation ? 'Sorted by Distance' : 'Near Me'}
+              {userLocation ? t('city.sortedByDistance') : t('city.nearMe')}
             </button>
           </div>
 
@@ -549,7 +553,7 @@ export default function CityPage() {
           {/* ── Category Tabs (admin-managed) ── */}
           {categories.length > 0 && (
             <div className="flex items-start gap-4 overflow-x-auto pb-4 custom-scrollbar">
-              <CategoryTile label="All" image="/cat-all.png" active={!activeCategory} onClick={() => setActiveCategory(null)} />
+              <CategoryTile label={t('city.all')} image="/cat-all.png" active={!activeCategory} onClick={() => setActiveCategory(null)} />
               {categories.map(cat => (
                 <CategoryTile
                   key={cat.id ?? cat.slug}
@@ -588,7 +592,7 @@ export default function CityPage() {
             {plain && recommendations.length > 0 && (
               <div>
                 <h2 className="text-[11px] font-black text-stone-400 tracking-[0.18em] uppercase mb-6 flex items-center gap-2">
-                  <Flame size={13} className="text-brand-600" /> Recommended
+                  <Flame size={13} className="text-brand-600" /> {t('city.recommended')}
                 </h2>
                 <motion.div
                   initial="hidden"
@@ -611,7 +615,7 @@ export default function CityPage() {
                   {heading}
                 </h2>
                 <span className="text-[11px] font-black text-stone-500 bg-stone-100 px-3 py-1.5 rounded-full border border-stone-200 whitespace-nowrap">
-                  {listLoading ? '…' : `${filtered.length} ${filtered.length === 1 ? 'stall' : 'stalls'}`}
+                  {listLoading ? '…' : t('city.stallCount', { count: filtered.length })}
                 </span>
               </div>
 
@@ -622,7 +626,7 @@ export default function CityPage() {
               ) : categoryActive && categoryVendors.error ? (
                 <div className="panel p-10 text-center bg-white">
                   <p className="text-stone-500 text-sm mb-4">{errorMessage(categoryVendors.error)}</p>
-                  <button type="button" onClick={() => setActiveCategory({ ...activeCategory })} className="btn-primary">Try again</button>
+                  <button type="button" onClick={() => setActiveCategory({ ...activeCategory })} className="btn-primary">{t('common.tryAgain')}</button>
                 </div>
               ) : (
                 <>
@@ -649,11 +653,11 @@ export default function CityPage() {
                       <div className="w-12 h-12 rounded-full bg-stone-50 border border-stone-200/80 flex items-center justify-center mx-auto mb-4">
                         <Search size={20} className="text-stone-400" />
                       </div>
-                      <h3 className="text-xl font-extrabold text-stone-900 mb-2">Nothing here yet</h3>
+                      <h3 className="text-xl font-extrabold text-stone-900 mb-2">{t('city.empty.title')}</h3>
                       <p className="text-stone-500 mb-8 text-sm">
-                        {q || quick !== 'all' ? 'No stalls match these filters.' : `Be the first to add a ${categoryActive ? activeCategory.name : ''} spot in ${city.name}!`}
+                        {q || quick !== 'all' ? t('city.empty.noMatch') : t('city.empty.beFirst', { category: categoryActive ? activeCategory.name : '', city: city.name })}
                       </p>
-                      <Link href="/submit-vendor" className="btn-orange">Add a Vendor</Link>
+                      <Link href="/submit-vendor" className="btn-orange">{t('city.addVendor')}</Link>
                     </motion.div>
                   )}
                 </>
@@ -667,7 +671,7 @@ export default function CityPage() {
           <div className="xl:col-span-1">
             <div className="sticky top-24 panel p-5 overflow-hidden bg-white h-[min(560px,75vh)] xl:h-[560px]">
               <h3 className="font-extrabold text-stone-900 mb-4 flex items-center gap-2 text-base">
-                <MapPin size={18} className="text-brand-500" /> Map Explorer
+                <MapPin size={18} className="text-brand-500" /> {t('city.mapExplorer')}
               </h3>
               <div className="rounded-2xl overflow-hidden bg-stone-100 h-[calc(100%-56px)] border border-stone-200">
                 {city.lat && city.lng ? (
@@ -675,7 +679,7 @@ export default function CityPage() {
                 ) : (
                   <div className="h-full flex flex-col items-center justify-center gap-3 text-stone-400">
                     <MapPin size={36} />
-                    <p className="text-sm font-medium text-center px-4">Map not available yet</p>
+                    <p className="text-sm font-medium text-center px-4">{t('city.mapUnavailable')}</p>
                   </div>
                 )}
               </div>

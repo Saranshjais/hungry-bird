@@ -1,0 +1,27 @@
+// reels — Hindi. See docs/TRANSLATIONS.md.
+// Community reels on the home page (components/ReelsSection.jsx).
+export default {
+  eyebrow: 'शॉर्ट्स और रील',
+  title: 'देखिए और <hl>ललचाइए</hl>',
+  subtitle: 'भारत के सबसे लज़ीज़ स्ट्रीट फ़ूड को क़रीब से देखिए, कम्युनिटी के कैमरे से।',
+  upload: 'वीडियो अपलोड करें',
+  views: '{views} व्यूज़',
+  report: 'वीडियो रिपोर्ट करें',
+  reportTitle: 'इस वीडियो को रिपोर्ट करें',
+  shareTitle: 'वीडियो शेयर करें',
+  shareAria: 'वीडियो शेयर करें',
+  shareText: 'यह स्ट्रीट फ़ूड वीडियो ज़रूर देखें!',
+  modalTitle: 'वीडियो रील अपलोड करें',
+  nameLabel: 'आपका नाम / हैंडल',
+  namePlaceholder: 'जैसे Foodie123',
+  titleLabel: 'वीडियो का टाइटल',
+  titlePlaceholder: 'जैसे सबसे बढ़िया वड़ा पाव!',
+  fileLabel: 'वीडियो फ़ाइल (MP4/WebM, {mb} MB तक)',
+  uploading: 'अपलोड हो रहा है...',
+  submit: 'रिव्यू के लिए भेजें',
+  chooseFile: 'कृपया एक वीडियो फ़ाइल चुनें।',
+  wrongType: 'कृपया MP4 या WebM वीडियो अपलोड करें।',
+  tooLarge: 'वीडियो {mb} MB तक का हो सकता है।',
+  thanks: 'धन्यवाद! हमारी टीम के जाँचने के बाद आपका वीडियो यहाँ दिखेगा।',
+  uploadFailed: 'अपलोड नहीं हो पाया। कृपया फिर से कोशिश करें।',
+};

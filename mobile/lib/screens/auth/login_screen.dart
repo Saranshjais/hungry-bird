@@ -7,6 +7,7 @@ import '../../core/theme.dart';
 import '../../state/auth_provider.dart';
 import '../../widgets/common.dart';
 import 'auth_widgets.dart';
+import '../../l10n/l10n.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, this.reason, this.email});
@@ -28,12 +29,12 @@ class _LoginScreenState extends State<LoginScreen> {
   String? _error;
   String? _info;
 
-  String get _subtitle => switch (widget.reason) {
-        'review' => 'Log in to post and manage your reviews.',
-        'saved' => 'Log in to keep your saved stalls on every device.',
-        'submit' => 'Log in to track the stalls you suggest.',
-        'premium' => 'Log in to use Street Zaika Premium on this device.',
-        _ => 'Welcome back! Log in to continue your food trail.',
+  String _subtitle(AppLocalizations l) => switch (widget.reason) {
+        'review' => l.loginSubtitleReview,
+        'saved' => l.loginSubtitleSaved,
+        'submit' => l.loginSubtitleSubmit,
+        'premium' => l.loginSubtitlePremium,
+        _ => l.loginSubtitle,
       };
 
   Future<void> _forgotPassword() async {
@@ -46,7 +47,7 @@ class _LoginScreenState extends State<LoginScreen> {
     _password.clear();
     setState(() {
       _error = null;
-      _info = 'Password updated. Log in with your new password.';
+      _info = context.l10n.loginPasswordUpdated;
     });
   }
 
@@ -69,14 +70,15 @@ class _LoginScreenState extends State<LoginScreen> {
       final auth = context.read<AuthProvider>();
       await auth.login(_email.text, _password.text);
       if (!mounted) return;
-      showSnack(context, 'Welcome back, ${auth.user?.name.split(' ').first ?? 'foodie'}!');
+      final first = auth.user?.name.split(' ').first;
+      showSnack(context, first == null ? context.l10n.loginWelcomeBackFoodie : context.l10n.loginWelcomeBack(first));
       if (context.canPop()) {
         context.pop(true);
       } else {
         context.go('/profile');
       }
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = authErrorMessage(e));
+      if (mounted) setState(() => _error = authErrorMessage(context.l10n, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -85,6 +87,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Scaffold(
       appBar: AppBar(),
       body: SafeArea(
@@ -98,30 +101,30 @@ class _LoginScreenState extends State<LoginScreen> {
                 children: [
                   Image.asset('assets/images/logo.png', height: 64, alignment: Alignment.centerLeft),
                   const SizedBox(height: 20),
-                  Text('Log in', style: theme.textTheme.headlineMedium),
+                  Text(l.loginTitle, style: theme.textTheme.headlineMedium),
                   const SizedBox(height: 6),
-                  Text(_subtitle, style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                  Text(_subtitle(l), style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                   const SizedBox(height: 28),
                   TextFormField(
                     controller: _email,
                     keyboardType: TextInputType.emailAddress,
                     autofillHints: const [AutofillHints.email],
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.alternate_email_rounded)),
+                    decoration: InputDecoration(labelText: l.authEmailLabel, prefixIcon: const Icon(Icons.alternate_email_rounded)),
                     validator: validateEmail,
                   ),
                   const SizedBox(height: 14),
                   PasswordField(
                     controller: _password,
-                    label: 'Password',
+                    label: l.authPasswordLabel,
                     autofillHints: const [AutofillHints.password],
                     textInputAction: TextInputAction.done,
                     onSubmitted: (_) => _submit(),
-                    validator: (v) => (v == null || v.isEmpty) ? 'Enter your password' : null,
+                    validator: (v) => (v == null || v.isEmpty) ? l.loginEnterPassword : null,
                   ),
                   Align(
                     alignment: Alignment.centerRight,
-                    child: TextButton(onPressed: _busy ? null : _forgotPassword, child: const Text('Forgot password?')),
+                    child: TextButton(onPressed: _busy ? null : _forgotPassword, child: Text(l.commonForgotPassword)),
                   ),
                   if (_error != null) FormErrorBanner(message: _error!),
                   if (_info != null && _error == null) FormInfoBanner(message: _info!, icon: Icons.lock_reset_rounded),
@@ -130,24 +133,24 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: _busy ? null : _submit,
                     child: _busy
                         ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                        : const Text('Log in'),
+                        : Text(l.commonLogIn),
                   ),
                   const SizedBox(height: 12),
                   Wrap(
                     alignment: WrapAlignment.center,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Text('New to Street Zaika?', style: theme.textTheme.bodyMedium),
+                      Text(l.loginNewHere, style: theme.textTheme.bodyMedium),
                       TextButton(
                         onPressed: () => context.pushReplacement('/register'),
-                        child: const Text('Create account'),
+                        child: Text(l.authCreateAccount),
                       ),
                     ],
                   ),
                   TextButton(
                     style: TextButton.styleFrom(foregroundColor: AppColors.muted),
                     onPressed: () => context.push('/help'),
-                    child: const Text('Help & support'),
+                    child: Text(l.helpTitle),
                   ),
                 ],
               ),

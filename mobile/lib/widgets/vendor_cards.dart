@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../core/api_client.dart';
 import '../core/formatters.dart';
 import '../core/theme.dart';
+import '../l10n/l10n.dart';
 import '../models/vendor.dart';
 import '../screens/premium/paywall.dart';
 import '../state/favorites_provider.dart';
@@ -32,10 +33,11 @@ class FavoriteButton extends StatelessWidget {
           try {
             final nowSaved = await context.read<FavoritesProvider>().toggle(vendor);
             if (context.mounted) {
-              showSnack(context, nowSaved ? 'Saved ${vendor.displayName}' : 'Removed from saved');
+              final l = context.l10n;
+              showSnack(context, nowSaved ? l.cardSaved(vendor.displayName) : l.cardRemovedFromSaved);
             }
           } on ApiException catch (e) {
-            if (context.mounted) showSnack(context, e.message, error: true);
+            if (context.mounted) showSnack(context, describeError(context.l10n, e), error: true);
           }
         },
         child: Padding(
@@ -48,7 +50,7 @@ class FavoriteButton extends StatelessWidget {
               key: ValueKey(saved),
               size: size,
               color: saved ? AppColors.danger : (onImage ? AppColors.ink : Theme.of(context).colorScheme.onSurfaceVariant),
-              semanticLabel: saved ? 'Remove from saved' : 'Save',
+              semanticLabel: saved ? context.l10n.cardRemoveFromSaved : context.l10n.cardSave,
             ),
           ),
         ),
@@ -63,7 +65,7 @@ void openLockedVendor(BuildContext context, Vendor vendor) =>
 
 /// "Unlock with Premium" where this build sells passes, a plain "Premium" label elsewhere (iOS).
 String lockedCta(BuildContext context) =>
-    context.select<PremiumProvider, bool>((p) => p.purchaseOffered) ? 'Unlock with Premium' : 'Premium';
+    context.select<PremiumProvider, bool>((p) => p.purchaseOffered) ? context.l10n.cardUnlockWithPremium : context.l10n.cardPremium;
 
 /// Image-forward card for horizontal carousels.
 class VendorCard extends StatelessWidget {
@@ -332,7 +334,7 @@ class _LockedVendorTile extends StatelessWidget {
                     if (offered) ...[
                       const SizedBox(height: 6),
                       Text(
-                        'Unlock with Premium',
+                        context.l10n.cardUnlockWithPremium,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.labelMedium?.copyWith(color: AppColors.premium, fontWeight: FontWeight.w800),

@@ -2,6 +2,7 @@
 // the checks here only save people from waiting for an upload that would be refused.
 
 import { api, uploadFile } from '../../lib/api';
+import { tClient } from '../../i18n/translate';
 
 export const ACCEPT =
   'image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,video/webm,.mov';
@@ -27,8 +28,6 @@ export function fileKind(file) {
   return KIND_BY_TYPE[(file.type || '').toLowerCase()] || KIND_BY_EXT[ext] || null;
 }
 
-export const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
 function formatBytes(bytes) {
   const mb = bytes / (1024 * 1024);
   if (mb < 1) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -41,15 +40,16 @@ export function formatDuration(seconds) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-// Type and size check. Returns { kind } or { error }.
+// Type and size check. Returns { kind } or { error }. Runs in the browser only (file picker).
 export function checkFile(file, limits) {
   const kind = fileKind(file);
   const name = `"${file.name}"`;
-  if (!kind) return { error: `${name} isn't supported. Use JPG, PNG, WebP, HEIC, MP4, MOV or WebM.` };
-  if (!file.size) return { error: `${name} is empty.` };
+  if (!kind) return { error: tClient('reviewUi.file.unsupported', { name }) };
+  if (!file.size) return { error: tClient('reviewUi.file.empty', { name }) };
   const max = kind === 'video' ? limits.maxVideoBytes : limits.maxPhotoBytes;
   if (file.size > max) {
-    return { error: `${name} is too large. ${kind === 'video' ? 'Videos' : 'Photos'} can be up to ${formatBytes(max)}.` };
+    const size = formatBytes(max);
+    return { error: kind === 'video' ? tClient('reviewUi.file.videoTooLarge', { name, size }) : tClient('reviewUi.file.photoTooLarge', { name, size }) };
   }
   return { kind };
 }

@@ -10,9 +10,9 @@ import RequireAuth from '../../components/RequireAuth';
 import { useAuth } from '../../context/AuthContext';
 import { useConfig } from '../../context/ConfigContext';
 import { api, errorMessage, isStrongPassword } from '../../lib/api';
-import { formatDate } from '../../lib/vendors';
 import { formatPaise, premiumEnabled } from '../../lib/premium';
 import { Alert, Field, PasswordField, PasswordRules } from '../../components/ui/forms';
+import { useI18n, useT } from '../../i18n/LanguageProvider';
 
 function Section({ icon: Icon, title, description, children, tone = 'default' }) {
   return (
@@ -31,16 +31,18 @@ function Section({ icon: Icon, title, description, children, tone = 'default' })
   );
 }
 
-function SaveButton({ loading, children = 'Save changes', disabled }) {
+function SaveButton({ loading, children, disabled }) {
+  const t = useT();
   return (
     <button type="submit" disabled={loading || disabled} className="btn-primary w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed">
-      {loading ? <Loader2 size={16} className="animate-spin" /> : <Save size={15} />} {children}
+      {loading ? <Loader2 size={16} className="animate-spin" /> : <Save size={15} />} {children ?? t('account.saveChanges')}
     </button>
   );
 }
 
 function ProfileForm({ user }) {
   const { updateUser } = useAuth();
+  const t = useT();
   const [name, setName] = useState(user.name || '');
   const [phone, setPhone] = useState(user.phone || '');
   const [saving, setSaving] = useState(false);
@@ -49,11 +51,11 @@ function ProfileForm({ user }) {
   const submit = async (e) => {
     e.preventDefault();
     if (!name.trim()) {
-      setMsg({ tone: 'error', text: 'Please enter your name.' });
+      setMsg({ tone: 'error', text: t('account.profile.nameRequired') });
       return;
     }
     if (phone.trim() && !/^\+?[0-9 ()-]{7,20}$/.test(phone.trim())) {
-      setMsg({ tone: 'error', text: 'Enter a valid phone number (digits, spaces, + and - only).' });
+      setMsg({ tone: 'error', text: t('account.profile.phoneInvalid') });
       return;
     }
     setSaving(true);
@@ -61,7 +63,7 @@ function ProfileForm({ user }) {
     try {
       const data = await api('/api/auth/profile', { method: 'PUT', body: { name: name.trim(), phone: phone.trim() } });
       updateUser(data.user || { name: name.trim(), phone: phone.trim() });
-      setMsg({ tone: 'success', text: 'Profile saved.' });
+      setMsg({ tone: 'success', text: t('account.profile.saved') });
     } catch (err) {
       setMsg({ tone: 'error', text: errorMessage(err) });
     } finally {
@@ -73,8 +75,8 @@ function ProfileForm({ user }) {
     <form onSubmit={submit} className="space-y-5">
       <Alert tone={msg.tone || 'error'}>{msg.text}</Alert>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <Field label="Name" icon={UserRound} id="name" required maxLength={100} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
-        <Field label="Phone (optional)" icon={Phone} id="phone" type="tel" maxLength={20} autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 …" />
+        <Field label={t('account.profile.name')} icon={UserRound} id="name" required maxLength={100} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+        <Field label={t('account.profile.phone')} icon={Phone} id="phone" type="tel" maxLength={20} autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 …" />
       </div>
       <SaveButton loading={saving} />
     </form>
@@ -83,6 +85,7 @@ function ProfileForm({ user }) {
 
 function EmailForm({ user }) {
   const { updateUser } = useAuth();
+  const t = useT();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [saving, setSaving] = useState(false);
@@ -94,7 +97,7 @@ function EmailForm({ user }) {
     e.preventDefault();
     const value = email.trim().toLowerCase();
     if (!value || value === (user.email || '').toLowerCase()) {
-      setMsg({ tone: 'error', text: 'Enter a new email address.' });
+      setMsg({ tone: 'error', text: t('account.email.enterNew') });
       return;
     }
     setSaving(true);
@@ -111,10 +114,10 @@ function EmailForm({ user }) {
       setMsg({
         tone: 'success',
         text: !needsCode
-          ? 'Email changed.'
+          ? t('account.email.changed')
           : sent
-            ? `Email changed. We sent a 6-digit code to ${next.email || value} — enter it to verify the new address.`
-            : `Email changed to ${next.email || value}. We couldn't send the verification code just now — use "Verify your email" to send one.`,
+            ? t('account.email.changedSent', { email: next.email || value })
+            : t('account.email.changedNotSent', { email: next.email || value }),
       });
     } catch (err) {
       setMsg({ tone: 'error', text: errorMessage(err) });
@@ -127,35 +130,35 @@ function EmailForm({ user }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 bg-stone-50 border border-stone-100 rounded-2xl p-4">
         <div className="min-w-0">
-          <p className="text-[11px] font-bold text-stone-400 uppercase tracking-wider m-0">Current email</p>
+          <p className="text-[11px] font-bold text-stone-400 uppercase tracking-wider m-0">{t('account.email.current')}</p>
           <p className="font-bold text-stone-900 break-all m-0">{user.email}</p>
         </div>
         {unverified ? (
           <span className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-full text-xs font-bold">
-            <ShieldAlert size={13} /> Not verified
+            <ShieldAlert size={13} /> {t('account.email.notVerified')}
           </span>
         ) : user.email_verified === true ? (
           <span className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full text-xs font-bold">
-            <ShieldCheck size={13} /> Verified
+            <ShieldCheck size={13} /> {t('account.email.verified')}
           </span>
         ) : null}
       </div>
 
       {(unverified || pendingVerify) && (
         <Link href={`/verify-email?next=/account${pendingVerify ? '&sent=1' : ''}`} className="btn-orange w-full sm:w-auto">
-          <ShieldCheck size={16} /> {pendingVerify ? 'Enter verification code' : 'Verify your email'}
+          <ShieldCheck size={16} /> {pendingVerify ? t('account.email.enterCode') : t('account.email.verify')}
         </Link>
       )}
 
       <form onSubmit={submit} className="space-y-5 pt-2 border-t border-stone-100">
-        <h3 className="text-sm font-extrabold text-stone-900 pt-4">Change email</h3>
+        <h3 className="text-sm font-extrabold text-stone-900 pt-4">{t('account.email.change')}</h3>
         <Alert tone={msg.tone || 'error'}>{msg.text}</Alert>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <Field label="New email" icon={Mail} id="new-email" type="email" autoComplete="email" required maxLength={150} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
-          <PasswordField label="Current password" icon={Lock} id="email-password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Field label={t('account.email.newEmail')} icon={Mail} id="new-email" type="email" autoComplete="email" required maxLength={150} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+          <PasswordField label={t('account.currentPassword')} icon={Lock} id="email-password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
-        <p className="text-xs text-stone-500 m-0">You'll need to verify the new address with a code we email to it.</p>
-        <SaveButton loading={saving} disabled={!email.trim() || !password}>Change email</SaveButton>
+        <p className="text-xs text-stone-500 m-0">{t('account.email.hint')}</p>
+        <SaveButton loading={saving} disabled={!email.trim() || !password}>{t('account.email.change')}</SaveButton>
       </form>
     </div>
   );
@@ -163,6 +166,7 @@ function EmailForm({ user }) {
 
 function PasswordForm() {
   const { setToken } = useAuth();
+  const t = useT();
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [saving, setSaving] = useState(false);
@@ -182,7 +186,7 @@ function PasswordForm() {
       if (data.token) setToken(data.token);
       setCurrent('');
       setNext('');
-      setMsg({ tone: 'success', text: 'Password changed. You have been logged out on other devices.' });
+      setMsg({ tone: 'success', text: t('account.password.changed') });
     } catch (err) {
       setMsg({ tone: 'error', text: errorMessage(err) });
     } finally {
@@ -194,20 +198,22 @@ function PasswordForm() {
     <form onSubmit={submit} className="space-y-5">
       <Alert tone={msg.tone || 'error'}>{msg.text}</Alert>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <PasswordField label="Current password" icon={Lock} id="current-password" autoComplete="current-password" required value={current} onChange={(e) => setCurrent(e.target.value)} />
+        <PasswordField label={t('account.currentPassword')} icon={Lock} id="current-password" autoComplete="current-password" required value={current} onChange={(e) => setCurrent(e.target.value)} />
         <div>
-          <PasswordField label="New password" icon={Lock} id="new-password" autoComplete="new-password" required value={next} onChange={(e) => setNext(e.target.value)} />
+          <PasswordField label={t('account.newPassword')} icon={Lock} id="new-password" autoComplete="new-password" required value={next} onChange={(e) => setNext(e.target.value)} />
           <PasswordRules value={next} />
         </div>
       </div>
-      <SaveButton loading={saving} disabled={!current || !isStrongPassword(next)}>Change password</SaveButton>
+      <SaveButton loading={saving} disabled={!current || !isStrongPassword(next)}>{t('account.password.change')}</SaveButton>
     </form>
   );
 }
 
-const HISTORY_LABELS = { purchase: 'Purchase', payment: 'Purchase', grant: 'Granted by Street Zaika', extend: 'Extended by Street Zaika', revoke: 'Ended by Street Zaika' };
+// History kinds -> account.premium.kinds.<key>
+const HISTORY_KINDS = { purchase: 'purchase', payment: 'purchase', grant: 'grant', extend: 'extend', revoke: 'revoke' };
 
 function PremiumStatus() {
+  const { t, formatDate } = useI18n();
   const [state, setState] = useState({ loading: true, error: '', data: null });
 
   const load = () => {
@@ -223,7 +229,7 @@ function PremiumStatus() {
     return (
       <div className="space-y-3">
         <Alert>{state.error}</Alert>
-        <button type="button" onClick={load} className="btn-ghost">Try again</button>
+        <button type="button" onClick={load} className="btn-ghost">{t('common.tryAgain')}</button>
       </div>
     );
   }
@@ -235,30 +241,32 @@ function PremiumStatus() {
         <div className="min-w-0">
           <p className="font-extrabold text-stone-900 m-0 flex items-center gap-1.5">
             <Crown size={16} className={active ? 'text-amber-500' : 'text-stone-400'} />
-            {active ? 'Premium is active' : 'You are on the free plan'}
+            {active ? t('account.premium.active') : t('account.premium.free')}
           </p>
-          {active && until && <p className="text-sm text-stone-600 m-0 mt-0.5">Until {formatDate(until, { day: 'numeric', month: 'long', year: 'numeric' })}</p>}
-          {!active && until && <p className="text-sm text-stone-500 m-0 mt-0.5">Your last pass ended on {formatDate(until)}</p>}
+          {active && until && <p className="text-sm text-stone-600 m-0 mt-0.5">{t('account.premium.until', { date: formatDate(until, { day: 'numeric', month: 'long', year: 'numeric' }) })}</p>}
+          {!active && until && <p className="text-sm text-stone-500 m-0 mt-0.5">{t('account.premium.lastEnded', { date: formatDate(until) })}</p>}
         </div>
         <Link href="/premium" className="btn-orange" style={{ minHeight: 42 }}>
-          {active ? 'Extend Premium' : 'Get Premium'}
+          {active ? t('account.premium.extend') : t('account.premium.get')}
         </Link>
       </div>
 
       {history.length > 0 && (
         <div>
-          <h3 className="text-sm font-extrabold text-stone-900 mb-3">History</h3>
+          <h3 className="text-sm font-extrabold text-stone-900 mb-3">{t('account.premium.history')}</h3>
           <ul className="divide-y divide-stone-100 border border-stone-100 rounded-2xl overflow-hidden">
             {history.map((h, i) => (
               <li key={i} className="p-4 flex flex-wrap items-center justify-between gap-2 bg-white">
                 <div className="min-w-0">
                   <p className="font-bold text-stone-800 text-sm m-0">
-                    {HISTORY_LABELS[h.kind] || (h.kind ? h.kind.charAt(0).toUpperCase() + h.kind.slice(1) : 'Premium')}
-                    {h.days ? ` · ${h.days} days` : ''}
+                    {HISTORY_KINDS[h.kind]
+                      ? t(`account.premium.kinds.${HISTORY_KINDS[h.kind]}`)
+                      : h.kind ? h.kind.charAt(0).toUpperCase() + h.kind.slice(1) : t('common.premium')}
+                    {h.days ? t('account.premium.days', { count: Number(h.days) }) : ''}
                   </p>
                   <p className="text-xs text-stone-500 m-0">
                     {formatDate(h.created_at)}
-                    {h.ends_at ? ` · ends ${formatDate(h.ends_at)}` : ''}
+                    {h.ends_at ? t('account.premium.ends', { date: formatDate(h.ends_at) }) : ''}
                   </p>
                 </div>
                 {h.amount_paise != null && <span className="text-sm font-extrabold text-stone-900">{formatPaise(h.amount_paise)}</span>}
@@ -287,48 +295,49 @@ function LinkRow({ href, icon: Icon, label, hint }) {
 function AccountContent({ user }) {
   const config = useConfig();
   const { logout } = useAuth();
+  const t = useT();
 
   return (
     <div className="min-h-screen bg-[#fdfbf9] pt-24 sm:pt-28 pb-16">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-2">
           <div className="min-w-0">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-900 mb-1 leading-tight">Your account</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-900 mb-1 leading-tight">{t('account.title')}</h1>
             <p className="text-sm text-stone-500 font-medium m-0 break-all">{user.email}</p>
           </div>
           <button type="button" onClick={() => logout()} className="btn-ghost" style={{ minHeight: 42 }}>
-            <LogOut size={15} /> Log out
+            <LogOut size={15} /> {t('common.logOut')}
           </button>
         </div>
 
-        <Section icon={UserRound} title="Profile" description="Your name is shown on reviews you post.">
+        <Section icon={UserRound} title={t('account.sections.profile.title')} description={t('account.sections.profile.description')}>
           <ProfileForm user={user} />
         </Section>
 
-        <Section icon={Mail} title="Email" description="Used to log in and to send you verification and password codes.">
+        <Section icon={Mail} title={t('account.sections.email.title')} description={t('account.sections.email.description')}>
           <EmailForm user={user} />
         </Section>
 
-        <Section icon={Lock} title="Password" description="Changing it logs you out everywhere else.">
+        <Section icon={Lock} title={t('account.sections.password.title')} description={t('account.sections.password.description')}>
           <PasswordForm />
         </Section>
 
         {premiumEnabled(config) && (
-          <Section icon={Crown} title="Premium" description="Unlock every hidden gem and food trail.">
+          <Section icon={Crown} title={t('common.premium')} description={t('account.sections.premium.description')}>
             <PremiumStatus />
           </Section>
         )}
 
-        <Section icon={ClipboardList} title="Your activity">
+        <Section icon={ClipboardList} title={t('account.sections.activity.title')}>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <LinkRow href="/user/submissions" icon={ClipboardList} label="My Submissions" hint="Stalls you suggested" />
-            <LinkRow href="/account/favorites" icon={Heart} label="Saved stalls" hint="Your favourites" />
+            <LinkRow href="/user/submissions" icon={ClipboardList} label={t('account.links.submissions')} hint={t('account.links.submissionsHint')} />
+            <LinkRow href="/account/favorites" icon={Heart} label={t('account.links.saved')} hint={t('account.links.savedHint')} />
           </div>
         </Section>
 
-        <Section icon={Trash2} title="Delete account" description="Permanently delete your Street Zaika account and personal data." tone="danger">
+        <Section icon={Trash2} title={t('account.sections.delete.title')} description={t('account.sections.delete.description')} tone="danger">
           <Link href="/account/delete" className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-full border border-red-200 text-red-600 font-bold text-sm hover:bg-red-50 transition-colors w-full sm:w-auto">
-            <Trash2 size={15} /> Delete my account
+            <Trash2 size={15} /> {t('account.sections.delete.button')}
           </Link>
         </Section>
       </div>

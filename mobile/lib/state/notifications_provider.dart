@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../core/api_client.dart';
+import '../l10n/l10n.dart';
 import '../models/app_content.dart';
 import '../services/street_zaika_api.dart';
 import 'preferences_provider.dart';
@@ -31,7 +32,7 @@ class NotificationsProvider extends ChangeNotifier {
       _items = await _api.getNotifications(city: city);
       _error = null;
     } on ApiException catch (e) {
-      _error = e.isNotFound ? null : e.message;
+      _error = e.isNotFound ? null : describeError(currentL10n, e);
     } finally {
       _loading = false;
       notifyListeners();

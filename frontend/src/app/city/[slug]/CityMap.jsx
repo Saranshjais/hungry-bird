@@ -6,6 +6,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import '../../../lib/leafletIcon';
 import { directionsUrl, hasCoords, vendorCuisine } from '../../../lib/vendors';
+import { useT } from '../../../i18n/LanguageProvider';
 
 function ChangeView({ center }) {
   const map = useMap();
@@ -16,6 +17,7 @@ function ChangeView({ center }) {
 }
 
 export default function CityMap({ cityLat, cityLng, vendors }) {
+  const t = useT();
   if (!cityLat || !cityLng) return null;
 
   // Locked (premium) vendors carry no coordinates; anything else without a valid pin is skipped too.
@@ -46,7 +48,7 @@ export default function CityMap({ cityLat, cityLng, vendors }) {
                 className="bg-brand-500 font-bold text-[10px] px-3 py-1.5 rounded mt-2 inline-block shadow-sm"
                 style={{ color: '#fff' }}
               >
-                Get Directions
+                {t('city.getDirections')}
               </a>
             </div>
           </Popup>

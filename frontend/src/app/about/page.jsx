@@ -5,6 +5,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { Star, Heart, ArrowRight, Smile, ThumbsUp, Smartphone, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
+import { useT } from '../../i18n/LanguageProvider';
 
 // Approved platform reviews from /api/site-reviews (moderated in the admin panel).
 function useSiteReviews() {
@@ -18,6 +19,7 @@ function useSiteReviews() {
 }
 
 function TestimonialCard({ item, i, className = '' }) {
+  const t = useT();
   const isEven = i % 2 === 0;
   const rotationClass = isEven ? 'rotate-2' : '-rotate-[3deg]';
   return (
@@ -31,7 +33,7 @@ function TestimonialCard({ item, i, className = '' }) {
         <div className="min-w-0">
           <div className="font-black text-stone-900 text-xs uppercase tracking-widest break-words">{item.author_name}</div>
           {Number(item.rating_value) > 0 && (
-            <div className="flex items-center gap-0.5 mt-1" aria-label={`${Number(item.rating_value)} out of 5`}>
+            <div className="flex items-center gap-0.5 mt-1" aria-label={t('about.testimonials.ratingLabel', { rating: Number(item.rating_value) })}>
               {[1, 2, 3, 4, 5].map((s) => (
                 <Star key={s} size={11} className={Math.round(item.rating_value) >= s ? 'fill-brand-500 text-brand-500' : 'fill-stone-100 text-stone-200'} />
               ))}
@@ -50,6 +52,7 @@ export default function AboutPage() {
   const containerRef = useRef(null);
   const [activePic, setActivePic] = useState('markets');
   const testimonials = useSiteReviews();
+  const t = useT();
   
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -72,17 +75,17 @@ export default function AboutPage() {
           <motion.div style={{ y: y1, opacity }} className="max-w-xl">
             {/* clamp() shrinks the heading below ~400px so "Street Zaika!" stays readable on narrow phones */}
             <h1 className="text-[clamp(2.5rem,15vw,3.75rem)] md:text-7xl font-black text-stone-900 tracking-tight leading-[1.05] mb-6">
-              Hello, <br/>
+              {t('about.hero.hello')} <br/>
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-500 to-amber-500">
                 Street Zaika!
               </span>
             </h1>
             <p className="text-xl text-stone-600 font-medium leading-relaxed mb-8">
-              Street Zaika isn't just a food app. It's a feeling. That electric energy of a bustling market, the smell of roasted spices, the sizzle of a hot tawa, and easy conversation over a paper plate: that's what we're capturing, every single day.
+              {t('about.hero.intro')}
             </p>
             <div className="inline-flex items-center gap-3 px-5 py-3 rounded-2xl bg-white border border-stone-200 shadow-sm">
               <MapPin className="text-brand-500 flex-shrink-0" size={24} />
-              <span className="font-bold text-stone-800 tracking-tight">Bhaiya! Street Zaika Pe Ho Kya?</span>
+              <span className="font-bold text-stone-800 tracking-tight">{t('site.footer.slogan')}</span>
             </div>
           </motion.div>
 
@@ -94,7 +97,7 @@ export default function AboutPage() {
               transition={{ duration: 0.8, delay: 0.1 }}
               className="absolute top-0 left-0 w-64 h-80 rounded-[2rem] overflow-hidden shadow-2xl border-4 border-white z-20"
             >
-              <img src="https://images.unsplash.com/photo-1589301760014-d929f3979dbc?q=80&w=600&auto=format&fit=crop" className="w-full h-full object-cover" alt="Street Food" />
+              <img src="https://images.unsplash.com/photo-1589301760014-d929f3979dbc?q=80&w=600&auto=format&fit=crop" className="w-full h-full object-cover" alt={t('about.hero.altStreetFood')} />
             </motion.div>
 
             <motion.div 
@@ -103,7 +106,7 @@ export default function AboutPage() {
               transition={{ duration: 0.8, delay: 0.3 }}
               className="absolute top-20 right-0 w-[22rem] h-64 rounded-[2rem] overflow-hidden shadow-2xl border-4 border-white z-10"
             >
-              <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?q=80&w=600&auto=format&fit=crop" className="w-full h-full object-cover" alt="Chaat" />
+              <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?q=80&w=600&auto=format&fit=crop" className="w-full h-full object-cover" alt={t('about.hero.altChaat')} />
             </motion.div>
 
             <motion.div 
@@ -112,7 +115,7 @@ export default function AboutPage() {
               transition={{ duration: 0.8, delay: 0.5 }}
               className="absolute bottom-10 left-32 lg:left-12 xl:left-32 w-[26rem] h-60 rounded-[2rem] overflow-hidden shadow-2xl border-4 border-white z-30"
             >
-              <img src="https://images.unsplash.com/photo-1546833999-b9f581a1996d?q=80&w=800&auto=format&fit=crop" className="w-full h-full object-cover" alt="Sweets" />
+              <img src="https://images.unsplash.com/photo-1546833999-b9f581a1996d?q=80&w=800&auto=format&fit=crop" className="w-full h-full object-cover" alt={t('about.hero.altSweets')} />
             </motion.div>
           </div>
         </div>
@@ -123,18 +126,18 @@ export default function AboutPage() {
         
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center flex flex-col items-center">
           <div className="text-brand-500 text-2xl md:text-3xl mb-4 italic font-bold" style={{ fontFamily: 'cursive' }}>
-            Building Spaces Foodies Love
+            {t('about.creator.kicker')}
           </div>
           <h2 className="text-5xl md:text-7xl font-black text-stone-900 mb-10 leading-[1.1] tracking-tight">
-            The Guy Behind <br />the App.
+            {t.rich('about.creator.title', { br: () => <br /> })}
           </h2>
           
           <div className="space-y-8 text-stone-800 font-bold text-sm sm:text-base leading-loose max-w-2xl mx-auto px-4">
             <p>
-              Saransh Jaiswal has been building digital spaces people love for a while now. Based in Jaipur, Rajasthan, he's obsessed with creating platforms that feel good to use and connect people over shared passions.
+              {t('about.creator.p1')}
             </p>
             <p>
-              Street Zaika started with a simple idea: The street food scene deserved a platform with real craft behind it. A place where you can find authentic Aloo Tikki, legendary Dal Baati, and food worth traveling for—all wrapped in an app that makes the discovery feel a little better.
+              {t('about.creator.p2')}
             </p>
           </div>
         </div>
@@ -148,31 +151,41 @@ export default function AboutPage() {
             {/* Interactive Text */}
             <div className="max-w-xl">
               <h2 className="text-4xl md:text-5xl font-black text-white mb-8">
-                There's Room to Explore.
+                {t('about.explore.title')}
               </h2>
               <p className="text-xl text-stone-400 leading-relaxed font-medium mb-6">
-                We wanted an app great for discovering quick bites, or long food walks with friends, or intense weekend cravings. With three different vibes to choose from, navigating the <span 
-                  className={`highlight-pic-card ${activePic === 'markets' ? 'active' : ''}`}
-                  onMouseEnter={() => setActivePic('markets')}
-                  onClick={() => setActivePic('markets')}
-                >
-                  bustling markets
-                </span>, finding the best <span 
-                  className={`highlight-pic-card ${activePic === 'carts' ? 'active' : ''}`}
-                  onMouseEnter={() => setActivePic('carts')}
-                  onClick={() => setActivePic('carts')}
-                >
-                  late-night carts
-                </span>, or uncovering <span 
-                  className={`highlight-pic-card ${activePic === 'alleys' ? 'active' : ''}`}
-                  onMouseEnter={() => setActivePic('alleys')}
-                  onClick={() => setActivePic('alleys')}
-                >
-                  hidden alleys
-                </span>, you’re very likely to have everything you need.
+                {t.rich('about.explore.p1', {
+                  markets: (text) => (
+                    <span
+                      className={`highlight-pic-card ${activePic === 'markets' ? 'active' : ''}`}
+                      onMouseEnter={() => setActivePic('markets')}
+                      onClick={() => setActivePic('markets')}
+                    >
+                      {text}
+                    </span>
+                  ),
+                  carts: (text) => (
+                    <span
+                      className={`highlight-pic-card ${activePic === 'carts' ? 'active' : ''}`}
+                      onMouseEnter={() => setActivePic('carts')}
+                      onClick={() => setActivePic('carts')}
+                    >
+                      {text}
+                    </span>
+                  ),
+                  alleys: (text) => (
+                    <span
+                      className={`highlight-pic-card ${activePic === 'alleys' ? 'active' : ''}`}
+                      onMouseEnter={() => setActivePic('alleys')}
+                      onClick={() => setActivePic('alleys')}
+                    >
+                      {text}
+                    </span>
+                  ),
+                })}
               </p>
               <p className="text-xl text-stone-400 leading-relaxed font-medium">
-                The name? "Zaika" means flavour, and the best of it lives on the street: in early-morning poha, late-night chai and every cart in between. Once you've tasted the food, you get it.
+                {t('about.explore.p2')}
               </p>
             </div>
 
@@ -183,21 +196,21 @@ export default function AboutPage() {
                 data-pic-name="markets" 
                 className={activePic === 'markets' ? 'active' : ''}
                 src="https://images.unsplash.com/photo-1589301760014-d929f3979dbc?q=80&w=1000&auto=format&fit=crop" 
-                alt="Bustling Markets" 
+                alt={t('about.explore.altMarkets')} 
               />
               {/* Image 2: Carts */}
               <img 
                 data-pic-name="carts" 
                 className={activePic === 'carts' ? 'active' : ''}
                 src="https://images.unsplash.com/photo-1601050690597-df0568f70950?q=80&w=1000&auto=format&fit=crop" 
-                alt="Late-night Carts" 
+                alt={t('about.explore.altCarts')} 
               />
               {/* Image 3: Alleys */}
               <img 
                 data-pic-name="alleys" 
                 className={activePic === 'alleys' ? 'active' : ''}
                 src="https://images.unsplash.com/photo-1546833999-b9f581a1996d?q=80&w=1000&auto=format&fit=crop" 
-                alt="Hidden Alleys" 
+                alt={t('about.explore.altAlleys')} 
               />
             </div>
             
@@ -209,10 +222,10 @@ export default function AboutPage() {
       {testimonials.length > 0 && (
         <section className="py-24 bg-brand-50 overflow-hidden">
           <div className="text-center mb-16 px-4">
-            <div className="text-brand-600 font-bold uppercase tracking-widest text-sm mb-2">Kind Words from Wonderful People</div>
-            <h2 className="text-4xl md:text-5xl font-black text-stone-900">What People are Saying.</h2>
+            <div className="text-brand-600 font-bold uppercase tracking-widest text-sm mb-2">{t('about.testimonials.kicker')}</div>
+            <h2 className="text-4xl md:text-5xl font-black text-stone-900">{t('about.testimonials.title')}</h2>
             <Link href="/reviews" className="inline-flex items-center gap-1.5 mt-5 text-sm font-bold text-brand-600 hover:text-brand-700 py-2">
-              Read all reviews <ArrowRight size={14} />
+              {t('about.testimonials.readAll')} <ArrowRight size={14} />
             </Link>
           </div>
 
@@ -239,23 +252,25 @@ export default function AboutPage() {
           <div className="text-center lg:text-left">
             <img src="/logo.png" alt="Street Zaika" className="h-14 w-auto object-contain mx-auto lg:mx-0 mb-6 drop-shadow-lg" />
             <h2 className="text-4xl md:text-5xl font-black text-white leading-tight tracking-tight mb-5">
-              Ready to explore your <br className="hidden sm:block" />
-              <span className="text-brand-500">city&apos;s street food?</span>
+              {t.rich('about.cta.title', {
+                br: () => <br className="hidden sm:block" />,
+                hl: (text) => <span className="text-brand-500">{text}</span>,
+              })}
             </h2>
             <p className="text-lg mb-8 max-w-xl mx-auto lg:mx-0" style={{ color: '#a8a29e' }}>
-              Find stalls near you, save your favourites and share the hidden gems only locals know about.
+              {t('about.cta.text')}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
               <Link href="/download" className="btn-orange">
-                <Smartphone size={16} /> Get the app
+                <Smartphone size={16} /> {t('about.cta.getApp')}
               </Link>
               <Link href="/#cities" className="btn-ghost">
-                Explore cities <ArrowRight size={16} />
+                {t('about.cta.exploreCities')} <ArrowRight size={16} />
               </Link>
             </div>
           </div>
           <div className="relative max-w-xl w-full mx-auto">
-            <img src="/3-phones-1.png" alt="The Street Zaika app on three phones" className="w-full h-auto drop-shadow-2xl" loading="lazy" />
+            <img src="/3-phones-1.png" alt={t('about.cta.phonesAlt')} className="w-full h-auto drop-shadow-2xl" loading="lazy" />
           </div>
         </div>
       </section>

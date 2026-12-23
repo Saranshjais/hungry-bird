@@ -1,0 +1,40 @@
+// contact — English. See docs/TRANSLATIONS.md.
+export default {
+  meta: {
+    title: 'Contact Us | Street Zaika',
+    description: 'Get in touch with the Street Zaika team.',
+  },
+  kicker: "We'd love to hear from you!",
+  title: 'CONTACT US',
+  subtitle: "Have a question or feedback?<br></br>We're here for you.",
+  formTitle: 'Send us a message',
+  formSubtitle: 'Questions, feedback or a problem with a listing — tell us.',
+  details: {
+    title: 'Get in touch',
+    formOnly: 'The quickest way to reach us is the form — every message goes straight to our team.',
+    email: 'Email',
+    phone: 'Phone',
+    follow: 'Follow Us',
+    followText: 'New food spots and finds.',
+  },
+  form: {
+    name: 'Your Name',
+    namePlaceholder: 'Enter your full name',
+    email: 'Email Address',
+    emailPlaceholder: 'Enter your email',
+    subject: 'Subject',
+    selectSubject: 'Select a subject',
+    subjects: {
+      support: 'Support',
+      feedback: 'Feedback',
+    },
+    message: 'Message',
+    messagePlaceholder: 'How can we help you?',
+    sending: 'Sending...',
+    send: 'Send Message',
+    sent: 'Thanks! Our team will get back to you soon.',
+    network: 'We could not reach our server. Please try again in a moment or email us directly.',
+  },
+  supportEmailFallback: 'our contact page',
+  socialOn: 'Street Zaika on {network}',
+};

@@ -1,13 +1,18 @@
 import { Send } from 'lucide-react';
 import ContactForm from './ContactForm';
 import ContactDetails from './ContactDetails';
+import { getT } from '../../i18n/server';
 
-export const metadata = {
-  title: 'Contact Us | Street Zaika',
-  description: 'Get in touch with the Street Zaika team.',
-};
+export async function generateMetadata() {
+  const t = await getT();
+  return {
+    title: t('contact.meta.title'),
+    description: t('contact.meta.description'),
+  };
+}
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const t = await getT();
   return (
     <div className="min-h-screen bg-[#faf9f6] pt-28 pb-20 px-4 relative overflow-hidden">
       
@@ -15,19 +20,19 @@ export default function ContactPage() {
         
         {/* Header */}
         <div className="text-center mb-16 relative">
-          <p className="font-kalam text-brand-500 text-2xl mb-1 drop-shadow-sm">We'd love to hear from you!</p>
+          <p className="font-kalam text-brand-500 text-2xl mb-1 drop-shadow-sm">{t('contact.kicker')}</p>
           <div className="flex justify-center items-center gap-6 mb-4 relative inline-flex">
              {/* Decorative marks */}
              <div className="w-8 h-1.5 bg-brand-500 rounded-full rotate-[-25deg] hidden sm:block absolute -left-12 -top-2"></div>
              <div className="w-8 h-1.5 bg-brand-500 rounded-full rotate-[15deg] hidden sm:block absolute -left-10 top-4"></div>
              
-             <h1 className="text-4xl md:text-6xl font-black text-stone-900 tracking-tight drop-shadow-sm">CONTACT US</h1>
+             <h1 className="text-4xl md:text-6xl font-black text-stone-900 tracking-tight drop-shadow-sm">{t('contact.title')}</h1>
              
              <div className="w-8 h-1.5 bg-brand-500 rounded-full rotate-[25deg] hidden sm:block absolute -right-12 -top-2"></div>
              <div className="w-8 h-1.5 bg-brand-500 rounded-full rotate-[-15deg] hidden sm:block absolute -right-10 top-4"></div>
           </div>
           <p className="text-stone-500 max-w-lg mx-auto font-medium text-lg mt-2">
-            Have a question or feedback?<br/>We're here for you.
+            {t.rich('contact.subtitle', { br: () => <br /> })}
           </p>
           <div className="w-16 h-1 bg-gradient-to-r from-brand-400 to-amber-400 mx-auto mt-6 rounded-full"></div>
         </div>
@@ -42,8 +47,8 @@ export default function ContactPage() {
                 <Send size={22} className="-ml-0.5 mt-0.5" />
               </div>
               <div>
-                <h2 className="text-xl font-extrabold text-stone-900 mb-1">Send us a message</h2>
-                <p className="text-stone-500 text-sm font-medium">Questions, feedback or a problem with a listing — tell us.</p>
+                <h2 className="text-xl font-extrabold text-stone-900 mb-1">{t('contact.formTitle')}</h2>
+                <p className="text-stone-500 text-sm font-medium">{t('contact.formSubtitle')}</p>
               </div>
             </div>
 

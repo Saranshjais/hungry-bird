@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../core/api_client.dart';
 import '../core/theme.dart';
+import '../l10n/l10n.dart';
 import '../models/app_content.dart';
 import '../models/vendor.dart';
 import '../services/street_zaika_api.dart';
@@ -53,12 +54,12 @@ class BrowseFilters {
       );
 }
 
-const _sortLabels = {
-  VendorSort.rating: 'Top rated',
-  VendorSort.popular: 'Most reviewed',
-  VendorSort.newest: 'Newest',
-  VendorSort.distance: 'Nearest',
-};
+String _sortLabel(AppLocalizations l, VendorSort sort) => switch (sort) {
+      VendorSort.rating => l.browserSortTopRated,
+      VendorSort.popular => l.browserSortMostReviewed,
+      VendorSort.newest => l.browserSortNewest,
+      VendorSort.distance => l.browserSortNearest,
+    };
 
 /// Searchable, filterable, infinitely scrolling vendor list.
 class VendorBrowser extends StatefulWidget {
@@ -85,7 +86,7 @@ class _VendorBrowserState extends State<VendorBrowser> {
   int _total = 0;
   bool _loading = false;
   bool _loadingMore = false;
-  String? _error;
+  ApiException? _error;
   int _generation = 0;
   String? _citySlug;
   String? _unlockKey;
@@ -174,7 +175,7 @@ class _VendorBrowserState extends State<VendorBrowser> {
       if (_scroll.hasClients) _scroll.jumpTo(0);
     } on ApiException catch (e) {
       if (!mounted || gen != _generation) return;
-      setState(() => _error = e.message);
+      setState(() => _error = e);
     } finally {
       if (mounted && gen == _generation) setState(() => _loading = false);
     }
@@ -192,7 +193,7 @@ class _VendorBrowserState extends State<VendorBrowser> {
         _total = page.total;
       });
     } on ApiException catch (e) {
-      if (mounted) showSnack(context, e.message, error: true);
+      if (mounted) showSnack(context, describeError(context.l10n, e), error: true);
     } finally {
       if (mounted) setState(() => _loadingMore = false);
     }
@@ -229,7 +230,7 @@ class _VendorBrowserState extends State<VendorBrowser> {
       final pos = await location.locate();
       if (pos == null) {
         if (mounted) {
-          showSnack(context, location.message.isEmpty ? 'Location is needed to sort by distance.' : location.message, error: true);
+          showSnack(context, location.message.isEmpty ? context.l10n.browserLocationNeeded : location.message, error: true);
         }
         return;
       }
@@ -240,7 +241,8 @@ class _VendorBrowserState extends State<VendorBrowser> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cityName = context.select<CityProvider, String>((c) => c.selected?.name ?? 'your city');
+    final l = context.l10n;
+    final cityName = context.select<CityProvider, String?>((c) => c.selected?.name);
     final recent = context.watch<PreferencesProvider>().recentSearches;
     final showSuggestions = widget.showSearch && _searchFocus.hasFocus && _searchController.text.isEmpty;
 
@@ -263,12 +265,12 @@ class _VendorBrowserState extends State<VendorBrowser> {
                 },
                 onSubmitted: _submitQuery,
                 decoration: InputDecoration(
-                  hintText: 'Search stalls, dishes or areas',
+                  hintText: l.browserSearchHint,
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: _searchController.text.isEmpty
                       ? null
                       : IconButton(
-                          tooltip: 'Clear',
+                          tooltip: l.browserClear,
                           icon: const Icon(Icons.close_rounded),
                           onPressed: () {
                             _searchController.clear();
@@ -299,17 +301,23 @@ class _VendorBrowserState extends State<VendorBrowser> {
               children: [
                 Expanded(
                   child: Text(
-                    _loading ? 'Searching…' : '$_total ${_total == 1 ? 'stall' : 'stalls'} ${_filters.allCities ? 'across all cities' : 'in $cityName'}',
+                    _loading
+                        ? l.browserSearching
+                        : _filters.allCities
+                            ? l.browserCountAllCities(_total)
+                            : cityName == null
+                                ? l.browserCountInYourCity(_total)
+                                : l.browserCountInCity(_total, cityName),
                     style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ),
                 PopupMenuButton<VendorSort>(
-                  tooltip: 'Sort',
+                  tooltip: l.browserSort,
                   initialValue: _filters.sort,
                   onSelected: _setSort,
                   itemBuilder: (_) => [
-                    for (final entry in _sortLabels.entries)
-                      PopupMenuItem(value: entry.key, child: Text(entry.value)),
+                    for (final sort in VendorSort.values)
+                      PopupMenuItem(value: sort, child: Text(_sortLabel(l, sort))),
                   ],
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -318,7 +326,7 @@ class _VendorBrowserState extends State<VendorBrowser> {
                       children: [
                         const Icon(Icons.swap_vert_rounded, size: 18, color: AppColors.brand),
                         const SizedBox(width: 4),
-                        Text(_sortLabels[_filters.sort]!, style: const TextStyle(color: AppColors.brand, fontWeight: FontWeight.w800)),
+                        Text(_sortLabel(l, _filters.sort), style: const TextStyle(color: AppColors.brand, fontWeight: FontWeight.w800)),
                       ],
                     ),
                   ),
@@ -333,23 +341,24 @@ class _VendorBrowserState extends State<VendorBrowser> {
     );
   }
 
-  Widget _filterChips(String cityName) {
+  Widget _filterChips(String? cityName) {
+    final l = context.l10n;
     final categories = context.watch<AppConfigProvider>().categories;
     final chips = <Widget>[
       FilterChip(
-        label: Text(_filters.allCities ? 'All cities' : cityName),
+        label: Text(_filters.allCities ? l.browserAllCities : (cityName ?? l.browserYourCity)),
         avatar: Icon(Icons.location_city_rounded, size: 16, color: _filters.allCities ? Colors.white : AppColors.brand),
         selected: _filters.allCities,
         onSelected: (v) => _update(_filters.copyWith(allCities: v)),
       ),
       FilterChip(
-        label: const Text('Hidden gems'),
+        label: Text(l.browserHiddenGems),
         avatar: Icon(Icons.diamond_rounded, size: 16, color: _filters.hiddenGem ? Colors.white : AppColors.gem),
         selected: _filters.hiddenGem,
         onSelected: (v) => _update(_filters.copyWith(hiddenGem: v)),
       ),
       FilterChip(
-        label: const Text('Local legends'),
+        label: Text(l.browserLocalLegends),
         avatar: Icon(Icons.local_fire_department_rounded, size: 16, color: _filters.famous ? Colors.white : AppColors.brandDeep),
         selected: _filters.famous,
         onSelected: (v) => _update(_filters.copyWith(famous: v)),
@@ -385,19 +394,18 @@ class _VendorBrowserState extends State<VendorBrowser> {
         ),
       ];
     }
+    final l = context.l10n;
     if (_error != null && _items.isEmpty) {
-      return [SliverToBoxAdapter(child: ErrorState(message: _error!, onRetry: _reload))];
+      return [SliverToBoxAdapter(child: ErrorState(message: describeError(l, _error!), onRetry: _reload))];
     }
     if (_items.isEmpty) {
       return [
         SliverToBoxAdapter(
           child: EmptyState(
             icon: Icons.search_off_rounded,
-            title: 'No stalls found',
-            message: _filters.query.isNotEmpty
-                ? 'Nothing matches "${_filters.query}". Try another dish or area — or tell us about a stall we\'re missing.'
-                : 'Try removing a filter, or suggest a stall we\'re missing.',
-            actionLabel: 'Suggest a stall',
+            title: l.browserNoStallsTitle,
+            message: _filters.query.isNotEmpty ? l.browserNoMatch(_filters.query) : l.browserNoStallsMessage,
+            actionLabel: l.browserSuggestStall,
             onAction: () => context.push('/submit'),
           ),
         ),
@@ -435,6 +443,7 @@ class _Suggestions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final prefs = context.read<PreferencesProvider>();
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -444,9 +453,9 @@ class _Suggestions extends StatelessWidget {
           if (recent.isNotEmpty) ...[
             Row(
               children: [
-                Text('Recent searches', style: theme.textTheme.titleSmall),
+                Text(l.browserRecentSearches, style: theme.textTheme.titleSmall),
                 const Spacer(),
-                TextButton(onPressed: prefs.clearRecentSearches, child: const Text('Clear')),
+                TextButton(onPressed: prefs.clearRecentSearches, child: Text(l.browserClear)),
               ],
             ),
             Wrap(
@@ -465,7 +474,7 @@ class _Suggestions extends StatelessWidget {
             const SizedBox(height: 8),
           ],
           if (categories.isNotEmpty) ...[
-            Text('Browse by category', style: theme.textTheme.titleSmall),
+            Text(l.browserByCategory, style: theme.textTheme.titleSmall),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,

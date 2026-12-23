@@ -6,6 +6,7 @@ import '../../core/api_client.dart';
 import '../../state/auth_provider.dart';
 import '../../widgets/common.dart';
 import '../auth/auth_widgets.dart';
+import '../../l10n/l10n.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key, this.fromVerify = false});
@@ -65,16 +66,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           );
       if (!mounted) return;
       if (!needsVerification) {
-        showSnack(context, 'Profile updated');
+        showSnack(context, context.l10n.profileUpdated);
         context.pop();
       } else if (widget.fromVerify) {
         context.pop(true);
       } else {
-        showSnack(context, 'Profile updated. Now verify your new email.');
+        showSnack(context, context.l10n.profileUpdatedVerify);
         context.pushReplacement('/verify-email?sent=1');
       }
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = authErrorMessage(e));
+      if (mounted) setState(() => _error = authErrorMessage(context.l10n, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -83,8 +84,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit profile')),
+      appBar: AppBar(title: Text(l.settingsEditProfile)),
       body: SafeArea(
         child: Form(
           key: _form,
@@ -97,8 +99,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 controller: _name,
                 textCapitalization: TextCapitalization.words,
                 onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(labelText: 'Full name', prefixIcon: Icon(Icons.person_outline_rounded)),
-                validator: (v) => (v == null || v.trim().length < 2) ? 'Enter your name' : null,
+                decoration: InputDecoration(labelText: l.authFullNameLabel, prefixIcon: const Icon(Icons.person_outline_rounded)),
+                validator: (v) => (v == null || v.trim().length < 2) ? l.authEnterName : null,
               ),
               const SizedBox(height: 14),
               TextFormField(
@@ -106,21 +108,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 keyboardType: TextInputType.emailAddress,
                 autofocus: widget.fromVerify,
                 onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.alternate_email_rounded)),
+                decoration: InputDecoration(labelText: l.authEmailLabel, prefixIcon: const Icon(Icons.alternate_email_rounded)),
                 validator: validateEmail,
               ),
               if (_emailChanged) ...[
                 const SizedBox(height: 14),
                 PasswordField(
                   controller: _password,
-                  label: 'Current password',
+                  label: l.passwordCurrent,
                   autofillHints: const [AutofillHints.password],
-                  validator: (v) => (v == null || v.isEmpty) ? 'Enter your current password to change your email' : null,
+                  validator: (v) => (v == null || v.isEmpty) ? l.profileEnterPasswordForEmail : null,
                 ),
                 Padding(
                   padding: const EdgeInsets.only(top: 8, left: 4),
                   child: Text(
-                    'We\'ll send a 6-digit code to the new address to verify it.',
+                    l.profileEmailCodeNote,
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ),
@@ -129,10 +131,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               TextFormField(
                 controller: _phone,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(labelText: 'Phone (optional)', prefixIcon: Icon(Icons.phone_outlined)),
+                decoration: InputDecoration(labelText: l.profilePhoneLabel, prefixIcon: const Icon(Icons.phone_outlined)),
                 validator: (v) {
                   final digits = (v ?? '').replaceAll(RegExp(r'\D'), '');
-                  if (digits.isNotEmpty && (digits.length < 10 || digits.length > 13)) return 'Enter a valid phone number';
+                  if (digits.isNotEmpty && (digits.length < 10 || digits.length > 13)) return l.profileInvalidPhone;
                   return null;
                 },
               ),
@@ -142,14 +144,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 onPressed: _busy ? null : _save,
                 child: _busy
                     ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                    : const Text('Save changes'),
+                    : Text(l.profileSaveChanges),
               ),
               if (!widget.fromVerify) ...[
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
                   onPressed: () => context.push('/profile/password'),
                   icon: const Icon(Icons.lock_reset_rounded),
-                  label: const Text('Change password'),
+                  label: Text(l.settingsChangePassword),
                 ),
               ],
             ],

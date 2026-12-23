@@ -11,6 +11,7 @@ import { useAuth } from '../context/AuthContext';
 import { loginHref } from './RequireAuth';
 import { Alert } from './ui/forms';
 import ReportDialog from './ReportDialog';
+import { useT } from '../i18n/LanguageProvider';
 
 const MAX_VIDEO_MB = 50;
 const VIDEO_TYPES = ['video/mp4', 'video/webm'];
@@ -25,6 +26,7 @@ function formatViews(n) {
 export default function ReelsSection() {
   const { user } = useAuth();
   const router = useRouter();
+  const t = useT();
   const [copiedId, setCopiedId] = useState(null);
   const [reels, setReels] = useState([]);
   const [showUploadModal, setShowUploadModal] = useState(false);
@@ -52,25 +54,25 @@ export default function ReelsSection() {
     const formData = new FormData(e.target);
     const file = formData.get("video");
     if (!file || !file.name) {
-      setUploadMsg({ tone: 'error', text: 'Please choose a video file.' });
+      setUploadMsg({ tone: 'error', text: t('reels.chooseFile') });
       return;
     }
     if (file.type && !VIDEO_TYPES.includes(file.type)) {
-      setUploadMsg({ tone: 'error', text: 'Please upload an MP4 or WebM video.' });
+      setUploadMsg({ tone: 'error', text: t('reels.wrongType') });
       return;
     }
     if (file.size > MAX_VIDEO_MB * 1024 * 1024) {
-      setUploadMsg({ tone: 'error', text: `Videos can be up to ${MAX_VIDEO_MB} MB.` });
+      setUploadMsg({ tone: 'error', text: t('reels.tooLarge', { mb: MAX_VIDEO_MB }) });
       return;
     }
     setUploading(true);
     setUploadMsg({ tone: '', text: '' });
     try {
       await api('/api/submit-reel', { method: 'POST', body: formData, timeout: 120000 });
-      setUploadMsg({ tone: 'success', text: 'Thanks! Your video will appear here once our team has reviewed it.' });
+      setUploadMsg({ tone: 'success', text: t('reels.thanks') });
       e.target.reset();
     } catch (err) {
-      setUploadMsg({ tone: 'error', text: errorMessage(err, { default: 'Upload failed. Please try again.' }) });
+      setUploadMsg({ tone: 'error', text: errorMessage(err, { default: t('reels.uploadFailed') }) });
     } finally {
       setUploading(false);
     }
@@ -81,7 +83,7 @@ export default function ReelsSection() {
     const url = reel.videoUrl || window.location.href;
     if (navigator.share) {
       navigator.share({
-        title: reel.title || 'Check out this street food video!',
+        title: reel.title || t('reels.shareText'),
         url,
       }).catch(() => {});
     } else if (navigator.clipboard) {
@@ -103,18 +105,18 @@ export default function ReelsSection() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-stone-200 text-stone-600 text-xs font-semibold tracking-wide uppercase mb-4 shadow-sm">
-              <Play size={12} className="text-brand-500 fill-brand-500" /> Shorts & Reels
+              <Play size={12} className="text-brand-500 fill-brand-500" /> {t('reels.eyebrow')}
             </span>
             <h2 className="text-[36px] sm:text-[46px] font-extrabold text-stone-900 tracking-tight leading-tight">
-              Watch & <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-500 to-amber-500">Drool</span>
+              {t.rich('reels.title', { hl: (text) => <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-500 to-amber-500">{text}</span> })}
             </h2>
             <p className="text-stone-500 text-[15px] sm:text-[16px] max-w-md mt-3">
-              Get up close with India's most mouth-watering street food, filmed by the community.
+              {t('reels.subtitle')}
             </p>
           </div>
           <button type="button" onClick={openUpload} className="flex items-center gap-2 text-white bg-brand-500 hover:bg-brand-600 px-5 py-2.5 rounded-full transition-colors shadow-sm w-fit">
             <Upload size={16} />
-            <span className="text-sm font-semibold">Upload Video</span>
+            <span className="text-sm font-semibold">{t('reels.upload')}</span>
           </button>
         </div>
       </div>
@@ -149,7 +151,7 @@ export default function ReelsSection() {
                 <div className="flex items-center justify-between mb-3 w-full gap-2">
                   {Number(reel.views) > 0 ? (
                     <div className="px-3 py-1 rounded-full bg-black/50 backdrop-blur-sm border border-white/10 text-white/90 text-xs font-medium">
-                      {formatViews(reel.views)} views
+                      {t('reels.views', { views: formatViews(reel.views) })}
                     </div>
                   ) : <span />}
                   <div className="flex items-center gap-2">
@@ -157,8 +159,8 @@ export default function ReelsSection() {
                       type="button"
                       onClick={(e) => { e.stopPropagation(); setReportId(reel.id); }}
                       className="relative p-2 rounded-full bg-black/40 backdrop-blur-sm border border-white/10 text-white/90 hover:bg-white/30 transition-colors z-20 before:absolute before:-inset-1.5 before:content-['']"
-                      title="Report video"
-                      aria-label="Report video"
+                      title={t('reels.report')}
+                      aria-label={t('reels.report')}
                     >
                       <Flag size={14} />
                     </button>
@@ -166,8 +168,8 @@ export default function ReelsSection() {
                       type="button"
                       onClick={(e) => handleShare(e, reel)}
                       className="relative p-2 rounded-full bg-black/40 backdrop-blur-sm border border-white/10 text-white/90 hover:bg-white/30 transition-colors z-20 before:absolute before:-inset-1.5 before:content-['']"
-                      title="Share Video"
-                      aria-label="Share video"
+                      title={t('reels.shareTitle')}
+                      aria-label={t('reels.shareAria')}
                     >
                       {copiedId === reel.id ? <Check size={14} className="text-green-400" /> : <Share2 size={14} />}
                     </button>
@@ -217,25 +219,25 @@ export default function ReelsSection() {
               <button
                 type="button"
                 onClick={() => setShowUploadModal(false)}
-                aria-label="Close"
+                aria-label={t('common.close')}
                 className="absolute top-4 right-4 p-2 text-stone-400 hover:bg-stone-100 hover:text-stone-900 rounded-full transition-colors"
               >
                 <X size={20} />
               </button>
-              <h3 id="reel-upload-title" className="text-2xl font-bold text-stone-900 mb-6 pr-10">Upload Video Reel</h3>
+              <h3 id="reel-upload-title" className="text-2xl font-bold text-stone-900 mb-6 pr-10">{t('reels.modalTitle')}</h3>
 
               <form onSubmit={handleUpload} className="flex flex-col gap-4">
                 <Alert tone={uploadMsg.tone || 'error'}>{uploadMsg.text}</Alert>
                 <div>
-                  <label htmlFor="reel-author" className="block text-sm font-semibold text-stone-700 mb-1">Your Name / Handle</label>
-                  <input id="reel-author" required name="author_name" type="text" maxLength={100} defaultValue={user?.name || ''} className="w-full px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors" placeholder="e.g. Foodie123" />
+                  <label htmlFor="reel-author" className="block text-sm font-semibold text-stone-700 mb-1">{t('reels.nameLabel')}</label>
+                  <input id="reel-author" required name="author_name" type="text" maxLength={100} defaultValue={user?.name || ''} className="w-full px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors" placeholder={t('reels.namePlaceholder')} />
                 </div>
                 <div>
-                  <label htmlFor="reel-title" className="block text-sm font-semibold text-stone-700 mb-1">Video Title</label>
-                  <input id="reel-title" required name="title" type="text" maxLength={150} className="w-full px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors" placeholder="e.g. Best Vada Pav!" />
+                  <label htmlFor="reel-title" className="block text-sm font-semibold text-stone-700 mb-1">{t('reels.titleLabel')}</label>
+                  <input id="reel-title" required name="title" type="text" maxLength={150} className="w-full px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors" placeholder={t('reels.titlePlaceholder')} />
                 </div>
                 <div>
-                  <label htmlFor="reel-file" className="block text-sm font-semibold text-stone-700 mb-1">Video File (MP4/WebM, up to {MAX_VIDEO_MB} MB)</label>
+                  <label htmlFor="reel-file" className="block text-sm font-semibold text-stone-700 mb-1">{t('reels.fileLabel', { mb: MAX_VIDEO_MB })}</label>
                   <input id="reel-file" required name="video" type="file" accept="video/mp4,video/webm" className="w-full text-sm text-stone-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-600 hover:file:bg-brand-100 transition-colors" />
                 </div>
                 <button
@@ -243,7 +245,7 @@ export default function ReelsSection() {
                   disabled={uploading}
                   className="mt-4 w-full bg-brand-500 hover:bg-brand-600 text-white font-bold py-3.5 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {uploading ? "Uploading..." : "Submit for Review"}
+                  {uploading ? t('reels.uploading') : t('reels.submit')}
                 </button>
               </form>
             </motion.div>
@@ -251,7 +253,7 @@ export default function ReelsSection() {
         )}
       </AnimatePresence>
 
-      {reportId && <ReportDialog targetType="reel" targetId={reportId} title="Report this video" onClose={() => setReportId(null)} />}
+      {reportId && <ReportDialog targetType="reel" targetId={reportId} title={t('reels.reportTitle')} onClose={() => setReportId(null)} />}
     </section>
   );
 }

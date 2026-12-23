@@ -11,6 +11,7 @@ import '../core/config.dart';
 import '../core/formatters.dart';
 import '../core/links.dart';
 import '../core/theme.dart';
+import '../l10n/l10n.dart';
 import '../models/city.dart';
 import '../models/vendor.dart';
 import '../services/street_zaika_api.dart';
@@ -32,7 +33,7 @@ class _MapScreenState extends State<MapScreen> {
   bool _mapReady = false;
   List<Vendor> _vendors = const [];
   bool _loading = false;
-  String? _error;
+  ApiException? _error;
   bool _gemsOnly = false;
   Vendor? _selected;
   City? _city;
@@ -70,7 +71,7 @@ class _MapScreenState extends State<MapScreen> {
       // Only pins with real coordinates (locked Premium gems never carry any).
       setState(() => _vendors = page.vendors.where((v) => v.hasLocation && !v.locked).toList());
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -81,7 +82,7 @@ class _MapScreenState extends State<MapScreen> {
     final pos = await location.locate();
     if (!mounted) return;
     if (pos == null) {
-      showSnack(context, location.message.isEmpty ? 'Could not get your location' : location.message, error: true);
+      showSnack(context, location.message.isEmpty ? context.l10n.locationCouldNotGet : location.message, error: true);
       return;
     }
     _map.move(LatLng(pos.latitude, pos.longitude), 15);
@@ -90,8 +91,10 @@ class _MapScreenState extends State<MapScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final position = context.watch<LocationProvider>().position;
     final visible = _gemsOnly ? _vendors.where((v) => v.isHiddenGem).toList() : _vendors;
+    final error = _error == null ? null : describeError(l, _error!);
 
     return Scaffold(
       body: Stack(
@@ -183,9 +186,9 @@ class _MapScreenState extends State<MapScreen> {
                                     mainAxisSize: MainAxisSize.min,
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text(_city?.name ?? 'Map', style: theme.textTheme.titleSmall),
+                                      Text(_city?.name ?? l.mapTitle, style: theme.textTheme.titleSmall),
                                       Text(
-                                        _loading ? 'Loading stalls…' : '${visible.length} stalls on the map',
+                                        _loading ? l.mapLoadingStalls : l.mapStallCount(visible.length),
                                         style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                                       ),
                                     ],
@@ -211,13 +214,13 @@ class _MapScreenState extends State<MapScreen> {
                           }),
                           child: Padding(
                             padding: const EdgeInsets.all(14),
-                            child: Icon(Icons.diamond_rounded, color: _gemsOnly ? Colors.white : AppColors.gem, semanticLabel: 'Hidden gems only'),
+                            child: Icon(Icons.diamond_rounded, color: _gemsOnly ? Colors.white : AppColors.gem, semanticLabel: l.mapHiddenGemsOnly),
                           ),
                         ),
                       ),
                     ],
                   ),
-                  if (_error != null)
+                  if (error != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 12),
                       child: Material(
@@ -225,13 +228,13 @@ class _MapScreenState extends State<MapScreen> {
                         borderRadius: BorderRadius.circular(14),
                         child: LayoutBuilder(builder: (context, constraints) {
                           const style = TextStyle(color: AppColors.ink, fontSize: 13);
-                          final retry = TextButton(onPressed: _load, child: const Text('Retry'));
+                          final retry = TextButton(onPressed: _load, child: Text(l.commonRetry));
                           // Tile padding, icon and gaps take ~88pt, the button its label + 24pt.
-                          final room = constraints.maxWidth - 88 - textWidth(context, 'Retry', theme.textTheme.labelLarge ?? style) - 24;
-                          final inline = wordsFit(context, _error!, DefaultTextStyle.of(context).style.merge(style), room);
+                          final room = constraints.maxWidth - 88 - textWidth(context, l.commonRetry, theme.textTheme.labelLarge ?? style) - 24;
+                          final inline = wordsFit(context, error, DefaultTextStyle.of(context).style.merge(style), room);
                           return ListTile(
                             leading: const Icon(Icons.cloud_off_rounded, color: AppColors.danger),
-                            title: Text(_error!, style: style),
+                            title: Text(error, style: style),
                             subtitle: inline ? null : Align(alignment: AlignmentDirectional.centerStart, child: retry),
                             trailing: inline ? retry : null,
                           );
@@ -258,7 +261,7 @@ class _MapScreenState extends State<MapScreen> {
                   children: [
                     FloatingActionButton.small(
                       heroTag: 'map-city',
-                      tooltip: 'Back to city centre',
+                      tooltip: l.mapBackToCityCentre,
                       backgroundColor: theme.colorScheme.surface,
                       foregroundColor: theme.colorScheme.onSurface,
                       onPressed: () => _map.move(_cityCenter(_city), 13),
@@ -267,7 +270,7 @@ class _MapScreenState extends State<MapScreen> {
                     const SizedBox(height: 8),
                     FloatingActionButton(
                       heroTag: 'map-me',
-                      tooltip: 'My location',
+                      tooltip: l.mapMyLocation,
                       backgroundColor: AppColors.brand,
                       foregroundColor: Colors.white,
                       onPressed: _locateMe,
@@ -361,6 +364,7 @@ class _PreviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     String? distance;
     if (userLat != null && userLng != null && vendor.hasLocation) {
       final km = const Distance().as(LengthUnit.Meter, LatLng(userLat!, userLng!), LatLng(vendor.lat!, vendor.lng!)) / 1000;
@@ -388,7 +392,7 @@ class _PreviewCard extends StatelessWidget {
                       children: [
                         Text(vendor.displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall?.copyWith(fontSize: 16)),
                         Text(
-                          [vendor.subtitle, if (distance != null) '$distance away'].where((s) => s.isNotEmpty).join(' • '),
+                          [vendor.subtitle, if (distance != null) l.mapDistanceAway(distance)].where((s) => s.isNotEmpty).join(' • '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
@@ -411,9 +415,9 @@ class _PreviewCard extends StatelessWidget {
               const SizedBox(height: 10),
               ActionButtonRow(
                 secondaryIcon: Icons.directions_rounded,
-                secondaryLabel: 'Directions',
+                secondaryLabel: l.mapDirections,
                 onSecondary: () => Links.directions(context, vendor),
-                primaryLabel: 'View stall',
+                primaryLabel: l.mapViewStall,
                 onPrimary: () => context.push('/vendor/${vendor.id}'),
                 minHeight: 44,
               ),

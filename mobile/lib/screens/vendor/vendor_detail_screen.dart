@@ -11,6 +11,7 @@ import '../../core/config.dart';
 import '../../core/formatters.dart';
 import '../../core/links.dart';
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../models/review.dart';
 import '../../models/review_media.dart';
 import '../../models/vendor.dart';
@@ -43,7 +44,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
   List<Review> _reviews = [];
   List<Vendor> _nearby = [];
   bool _loading = true;
-  String? _error;
+  ApiException? _error;
   bool _collapsed = false;
   bool _showAllReviews = false;
   bool _expandAbout = false;
@@ -109,7 +110,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
       });
     } on ApiException catch (e) {
       if (mounted) {
-        setState(() => _error = e.isNotFound ? 'This stall is no longer listed on Street Zaika.' : e.message);
+        setState(() => _error = e);
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -171,11 +172,13 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
       showReviewMediaViewer(context, entries: entries, initialIndex: index);
 
   Future<void> _deleteReview(Review review) async {
+    final l = context.l10n;
     final ok = await confirmDialog(
       context,
-      title: 'Delete your review?',
-      message: 'Your rating, comment, photos and video will be removed for good.',
-      confirmLabel: 'Delete',
+      title: l.reviewDeleteTitle,
+      message: l.reviewDeleteMessage,
+      confirmLabel: l.commonDelete,
+      cancelLabel: l.commonCancel,
     );
     if (!ok || !mounted) return;
     try {
@@ -185,9 +188,9 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
         _setReviews(_reviews.where((r) => r.id != review.id).toList());
         _vendor = _vendor?.copyWith(rating: result.avgRating, totalRatings: result.totalRatings);
       });
-      showSnack(context, 'Your review was deleted');
+      showSnack(context, context.l10n.reviewDeleted);
     } on ApiException catch (e) {
-      if (mounted) showSnack(context, e.message, error: true);
+      if (mounted) showSnack(context, describeError(context.l10n, e), error: true);
     }
   }
 
@@ -216,7 +219,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
       _setReviews([result.review, ..._reviews.where((r) => r.id != result.review.id)]);
       _vendor = vendor.copyWith(rating: result.avgRating, totalRatings: result.totalRatings);
     });
-    showSnack(context, result.updated ? 'Your review was updated' : 'Thanks! Your review is live');
+    showSnack(context, result.updated ? context.l10n.reviewUpdated : context.l10n.reviewPosted);
   }
 
   void _scrollToReviews() {
@@ -226,13 +229,20 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final vendor = _vendor;
     if (vendor == null) {
+      final error = _error;
       return Scaffold(
         appBar: AppBar(),
         body: _loading
             ? const _DetailSkeleton()
-            : ErrorState(message: _error ?? 'Something went wrong.', onRetry: _load),
+            : ErrorState(
+                message: error == null
+                    ? l.vendorDetailLoadFailed
+                    : (error.isNotFound ? l.vendorDetailGone : describeError(l, error)),
+                onRetry: _load,
+              ),
       );
     }
     if (vendor.locked) return _LockedDetail(vendor: vendor, onRefresh: _load);
@@ -250,32 +260,32 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
               pinned: true,
               stretch: true,
               backgroundColor: theme.colorScheme.surface,
-              leading: _CircleAction(icon: Icons.arrow_back_rounded, tooltip: 'Back', onTap: () => Navigator.of(context).maybePop(), plain: _collapsed),
+              leading: _CircleAction(icon: Icons.arrow_back_rounded, tooltip: l.vendorDetailBack, onTap: () => Navigator.of(context).maybePop(), plain: _collapsed),
               title: AnimatedOpacity(
                 opacity: _collapsed ? 1 : 0,
                 duration: const Duration(milliseconds: 200),
                 child: Text(vendor.displayName, maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
               actions: [
-                _CircleAction(icon: Icons.ios_share_rounded, tooltip: 'Share', onTap: () => Links.shareVendor(context, vendor), plain: _collapsed),
+                _CircleAction(icon: Icons.ios_share_rounded, tooltip: l.vendorDetailShare, onTap: () => Links.shareVendor(context, vendor), plain: _collapsed),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: FavoriteButton(vendor: vendor, onImage: !_collapsed),
                 ),
                 PopupMenuButton<String>(
-                  tooltip: 'More',
+                  tooltip: l.vendorDetailMore,
                   icon: _CircleIcon(icon: Icons.more_vert_rounded, plain: _collapsed),
                   onSelected: (value) {
                     if (value == 'report') {
-                      showReportSheet(context, targetType: 'vendor', targetId: vendor.id, title: 'Report this listing');
+                      showReportSheet(context, targetType: 'vendor', targetId: vendor.id, title: l.vendorDetailReportListing);
                     } else if (value == 'copy') {
                       Clipboard.setData(ClipboardData(text: vendor.fullAddress));
-                      showSnack(context, 'Address copied');
+                      showSnack(context, l.vendorDetailAddressCopied);
                     }
                   },
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'copy', child: ListTile(leading: Icon(Icons.copy_rounded), title: Text('Copy address'))),
-                    PopupMenuItem(value: 'report', child: ListTile(leading: Icon(Icons.flag_outlined), title: Text('Report a problem'))),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(value: 'copy', child: ListTile(leading: const Icon(Icons.copy_rounded), title: Text(l.vendorDetailCopyAddress))),
+                    PopupMenuItem(value: 'report', child: ListTile(leading: const Icon(Icons.flag_outlined), title: Text(l.vendorDetailReportProblem))),
                   ],
                 ),
                 const SizedBox(width: 4),
@@ -313,7 +323,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
                   SliverToBoxAdapter(child: CustomerMediaStrip(entries: media, onOpen: (i) => _openMedia(media, i))),
                 SliverToBoxAdapter(child: _reviewsSection(vendor)),
                 if (_nearby.isNotEmpty) ...[
-                  const SliverToBoxAdapter(child: SectionHeader(title: 'More stalls nearby')),
+                  SliverToBoxAdapter(child: SectionHeader(title: l.vendorDetailMoreNearby)),
                   SliverToBoxAdapter(
                     child: SizedBox(
                       height: 252,
@@ -330,9 +340,9 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
                 SliverToBoxAdapter(
                   child: Center(
                     child: TextButton.icon(
-                      onPressed: () => showReportSheet(context, targetType: 'vendor', targetId: vendor.id, title: 'Report this listing'),
+                      onPressed: () => showReportSheet(context, targetType: 'vendor', targetId: vendor.id, title: l.vendorDetailReportListing),
                       icon: const Icon(Icons.flag_outlined, size: 18),
-                      label: const Text('Something wrong? Report this listing'),
+                      label: Text(l.vendorDetailReportListingCta),
                       style: TextButton.styleFrom(foregroundColor: theme.colorScheme.onSurfaceVariant),
                     ),
                   ),
@@ -348,11 +358,11 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
         child: ReadableWidth(
           child: ActionButtonRow(
             secondaryIcon: Icons.rate_review_outlined,
-            secondaryLabel: _myReview == null ? 'Review' : 'Edit review',
+            secondaryLabel: _myReview == null ? l.vendorDetailReview : l.reviewEdit,
             onSecondary: _writeReview,
             primaryIcon: Icons.directions_walk_rounded,
-            primaryLabel: 'Get directions',
-            primaryShortLabel: 'Directions',
+            primaryLabel: l.vendorDetailGetDirections,
+            primaryShortLabel: l.vendorDetailDirections,
             onPrimary: () => Links.directions(context, vendor),
             primaryFlex: 2,
             gap: 12,
@@ -365,6 +375,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
   Widget _header(Vendor vendor) {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
+    final l = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
       child: Column(
@@ -401,7 +412,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             StarRow(rating: vendor.rating!, size: 18),
-                            Text('${vendor.totalRatings} ${vendor.totalRatings == 1 ? 'rating' : 'ratings'}',
+                            Text(l.vendorDetailRatingCount(vendor.totalRatings),
                                 style: theme.textTheme.labelSmall?.copyWith(color: muted, fontWeight: FontWeight.w600)),
                           ],
                         ),
@@ -419,7 +430,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
                         const Icon(Icons.auto_awesome_rounded, color: AppColors.brand),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text('New on Street Zaika — be the first to review!',
+                          child: Text(l.vendorDetailNewBeFirst,
                               style: theme.textTheme.titleSmall?.copyWith(color: AppColors.brandDark)),
                         ),
                       ],
@@ -432,11 +443,12 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
   }
 
   Widget _quickActions(Vendor vendor) {
+    final l = context.l10n;
     final actions = <(IconData, String, VoidCallback)>[
-      (Icons.directions_rounded, 'Directions', () => Links.directions(context, vendor)),
-      if (vendor.phone != null) (Icons.call_rounded, 'Call', () => Links.call(context, vendor.phone!)),
-      (Icons.ios_share_rounded, 'Share', () => Links.shareVendor(context, vendor)),
-      (Icons.rate_review_rounded, 'Review', _writeReview),
+      (Icons.directions_rounded, l.vendorDetailDirections, () => Links.directions(context, vendor)),
+      if (vendor.phone != null) (Icons.call_rounded, l.vendorDetailCall, () => Links.call(context, vendor.phone!)),
+      (Icons.ios_share_rounded, l.vendorDetailShare, () => Links.shareVendor(context, vendor)),
+      (Icons.rate_review_rounded, l.vendorDetailReview, _writeReview),
     ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
@@ -474,20 +486,21 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
   }
 
   Widget _infoCard(Vendor vendor) {
+    final l = context.l10n;
     final rows = <Widget>[
       if (vendor.specialtyDish != null)
-        _InfoRow(icon: Icons.restaurant_menu_rounded, label: 'Must try', value: vendor.specialtyDish!, highlight: true),
+        _InfoRow(icon: Icons.restaurant_menu_rounded, label: l.vendorDetailMustTry, value: vendor.specialtyDish!, highlight: true),
       if (vendor.openingHours != null)
         _InfoRow(
           icon: Icons.schedule_rounded,
-          label: 'Hours',
-          value: vendor.closedDays != null ? '${vendor.openingHours}\nClosed: ${vendor.closedDays}' : vendor.openingHours!,
+          label: l.vendorDetailHours,
+          value: vendor.closedDays != null ? '${vendor.openingHours}\n${l.vendorDetailClosedOn(vendor.closedDays!)}' : vendor.openingHours!,
         ),
-      if (vendor.priceLabel.isNotEmpty) _InfoRow(icon: Icons.payments_outlined, label: 'Price', value: vendor.priceLabel),
+      if (vendor.priceLabel.isNotEmpty) _InfoRow(icon: Icons.payments_outlined, label: l.vendorDetailPrice, value: vendor.priceLabel),
       if (vendor.fullAddress.isNotEmpty)
-        _InfoRow(icon: Icons.place_outlined, label: 'Address', value: vendor.fullAddress, onTap: () => Links.directions(context, vendor)),
-      if (vendor.phone != null) _InfoRow(icon: Icons.call_outlined, label: 'Phone', value: vendor.phone!, onTap: () => Links.call(context, vendor.phone!)),
-      if (vendor.website != null) _InfoRow(icon: Icons.language_rounded, label: 'Website', value: vendor.website!, onTap: () => Links.open(context, vendor.website!)),
+        _InfoRow(icon: Icons.place_outlined, label: l.vendorDetailAddress, value: vendor.fullAddress, onTap: () => Links.directions(context, vendor)),
+      if (vendor.phone != null) _InfoRow(icon: Icons.call_outlined, label: l.vendorDetailPhone, value: vendor.phone!, onTap: () => Links.call(context, vendor.phone!)),
+      if (vendor.website != null) _InfoRow(icon: Icons.language_rounded, label: l.vendorDetailWebsite, value: vendor.website!, onTap: () => Links.open(context, vendor.website!)),
       if (vendor.instagram != null)
         _InfoRow(
           icon: Icons.camera_alt_outlined,
@@ -520,7 +533,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('About', style: theme.textTheme.titleLarge?.copyWith(fontSize: 19)),
+          Text(context.l10n.vendorDetailAbout, style: theme.textTheme.titleLarge?.copyWith(fontSize: 19)),
           const SizedBox(height: 8),
           AnimatedSize(
             duration: const Duration(milliseconds: 250),
@@ -536,7 +549,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
             TextButton(
               style: TextButton.styleFrom(padding: EdgeInsets.zero),
               onPressed: () => setState(() => _expandAbout = !_expandAbout),
-              child: Text(_expandAbout ? 'Show less' : 'Read more'),
+              child: Text(_expandAbout ? context.l10n.vendorDetailShowLess : context.l10n.vendorDetailReadMore),
             ),
         ],
       ),
@@ -552,7 +565,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
         children: [
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: 10),
-            child: Text('Location', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 19)),
+            child: Text(context.l10n.vendorDetailLocation, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 19)),
           ),
           ClipRRect(
             borderRadius: BorderRadius.circular(20),
@@ -587,7 +600,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
                       style: FilledButton.styleFrom(minimumSize: const Size(0, 40), backgroundColor: AppColors.ink),
                       onPressed: () => Links.directions(context, vendor),
                       icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                      label: const Text('Open in Maps'),
+                      label: Text(context.l10n.vendorDetailOpenInMaps),
                     ),
                   ),
                   const Positioned(
@@ -606,6 +619,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
 
   Widget _reviewsSection(Vendor vendor) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final shown = _showAllReviews ? _reviews : _reviews.take(3).toList();
     final counts = List<int>.filled(5, 0);
     for (final r in _reviews) {
@@ -627,12 +641,12 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
             children: [
               Padding(
                 padding: const EdgeInsets.only(left: 4),
-                child: Text('Reviews', style: theme.textTheme.titleLarge?.copyWith(fontSize: 19)),
+                child: Text(l.vendorDetailReviews, style: theme.textTheme.titleLarge?.copyWith(fontSize: 19)),
               ),
               TextButton.icon(
                 onPressed: _writeReview,
                 icon: const Icon(Icons.edit_rounded, size: 18),
-                label: Text(_myReview == null ? 'Write a review' : 'Edit yours'),
+                label: Text(_myReview == null ? l.vendorDetailWriteReview : l.vendorDetailEditYours),
               ),
             ],
           ),
@@ -645,7 +659,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'No reviews yet. Tried it? Tell everyone what to order!',
+                      l.vendorDetailNoReviews,
                       style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
@@ -702,14 +716,14 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
                     final entries = readyMedia([r]);
                     _openMedia(entries, entries.indexWhere((e) => e.media.id == m.id));
                   },
-                  onReport: () => showReportSheet(context, targetType: 'review', targetId: r.id, title: 'Report this review'),
+                  onReport: () => showReportSheet(context, targetType: 'review', targetId: r.id, title: l.reviewReportThis),
                 ),
               ),
             if (_reviews.length > 3)
               Center(
                 child: TextButton(
                   onPressed: () => setState(() => _showAllReviews = !_showAllReviews),
-                  child: Text(_showAllReviews ? 'Show fewer reviews' : 'Show all ${_reviews.length} reviews'),
+                  child: Text(_showAllReviews ? l.vendorDetailShowFewerReviews : l.vendorDetailShowAllReviews(_reviews.length)),
                 ),
               ),
           ],
@@ -730,9 +744,10 @@ class _LockedDetail extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
+    final l = context.l10n;
     final meta = [vendor.area, vendor.category, vendor.cityName].whereType<String>().toSet().join(' • ');
     return Scaffold(
-      appBar: AppBar(title: const Text('Premium hidden gem')),
+      appBar: AppBar(title: Text(l.vendorPremiumHiddenGem)),
       body: RefreshIndicator(
         onRefresh: onRefresh,
         child: ListView(
@@ -774,14 +789,14 @@ class _LockedDetail extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            const SurfaceCard(
-              padding: EdgeInsets.all(18),
+            SurfaceCard(
+              padding: const EdgeInsets.all(18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  LockedHeading(title: 'Name, address & directions are Premium'),
-                  SizedBox(height: 14),
-                  PaywallPanel(),
+                  LockedHeading(title: l.vendorDetailLockedHeading),
+                  const SizedBox(height: 14),
+                  const PaywallPanel(),
                 ],
               ),
             ),
@@ -810,6 +825,7 @@ class _ReviewTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Card(
       shape: review.isMine
           ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: AppColors.brand, width: 1.4))
@@ -835,7 +851,7 @@ class _ReviewTile extends StatelessWidget {
                               margin: const EdgeInsets.only(left: 6),
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                               decoration: BoxDecoration(color: AppColors.brand, borderRadius: BorderRadius.circular(6)),
-                              child: const Text('You', style: TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w800)),
+                              child: Text(l.vendorDetailYou, style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w800)),
                             ),
                         ],
                       ),
@@ -857,7 +873,7 @@ class _ReviewTile extends StatelessWidget {
                   ),
                 ),
                 PopupMenuButton<String>(
-                  tooltip: 'Review options',
+                  tooltip: l.reviewOptions,
                   icon: Icon(Icons.more_horiz_rounded, color: theme.colorScheme.onSurfaceVariant),
                   onSelected: (v) => switch (v) {
                     'edit' => onEdit(),
@@ -865,9 +881,9 @@ class _ReviewTile extends StatelessWidget {
                     _ => onReport(),
                   },
                   itemBuilder: (_) => [
-                    if (review.isMine) const PopupMenuItem(value: 'edit', child: Text('Edit review')),
-                    if (review.isMine) const PopupMenuItem(value: 'delete', child: Text('Delete review')),
-                    if (!review.isMine) const PopupMenuItem(value: 'report', child: Text('Report review')),
+                    if (review.isMine) PopupMenuItem(value: 'edit', child: Text(l.reviewEdit)),
+                    if (review.isMine) PopupMenuItem(value: 'delete', child: Text(l.reviewDelete)),
+                    if (!review.isMine) PopupMenuItem(value: 'report', child: Text(l.reviewReport)),
                   ],
                 ),
               ],

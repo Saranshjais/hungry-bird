@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/api_client.dart';
+import '../../l10n/l10n.dart';
 import '../../models/review_media.dart';
 import '../../services/review_media_picker.dart';
 import '../../services/street_zaika_api.dart';
@@ -105,10 +106,10 @@ class ReviewMediaQueue extends ChangeNotifier {
       }
     }
     if (extraPhotos > 0) {
-      refused.add('A review can have up to ${limits.maxPhotos} photos, so $extraPhotos ${extraPhotos == 1 ? 'was' : 'were'} not added.');
+      refused.add(currentL10n.mediaTooManyPhotos(extraPhotos, limits.maxPhotos));
     }
     if (extraVideos > 0) {
-      refused.add('A review can have up to ${limits.maxVideos} ${limits.maxVideos == 1 ? 'video' : 'videos'}.');
+      refused.add(currentL10n.mediaTooManyVideos(limits.maxVideos));
     }
     setProblems(refused);
   }
@@ -163,16 +164,16 @@ class ReviewMediaQueue extends ChangeNotifier {
         }
         // A 5xx without a code comes from the proxy in front of the server, not from the server.
         item._unconfirmed = e.isNetwork || (e.statusCode! >= 500 && e.code == null);
-        _fail(item, e.message, canRetry: !_permanent.contains(e.code));
+        _fail(item, describeError(currentL10n, e), canRetry: !_permanent.contains(e.code));
         if (_stopsAll(e)) {
           for (final rest in batch.skip(n + 1)) {
-            _fail(rest, e.message);
+            _fail(rest, describeError(currentL10n, e));
           }
           break;
         }
       } catch (_) {
         // The picked copy is gone (e.g. the system cleared the app's cache).
-        _fail(item, 'This file can\'t be read any more. Remove it and choose it again.', canRetry: false);
+        _fail(item, currentL10n.mediaFileGone, canRetry: false);
       }
       _notify();
     }

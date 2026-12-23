@@ -1,9 +1,13 @@
 import './globals.css';
-import { Plus_Jakarta_Sans, Kalam } from 'next/font/google';
+import { Plus_Jakarta_Sans, Kalam, Noto_Sans_Devanagari } from 'next/font/google';
 import SiteShell from '../components/SiteShell';
 import { AuthProvider } from '../context/AuthContext';
 import { ConfigProvider } from '../context/ConfigContext';
 import { SITE_URL } from '../lib/api';
+import { LanguageProvider } from '../i18n/LanguageProvider';
+import { OG_LOCALES } from '../i18n/config';
+import { getLocale } from '../i18n/server';
+import { createTranslator } from '../i18n/translate';
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -13,44 +17,56 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 const kalam = Kalam({
-  subsets: ['latin'],
+  subsets: ['latin', 'devanagari'],
   weight: ['400', '700'],
   variable: '--font-kalam',
   display: 'swap',
 });
 
-const TITLE = 'Street Zaika — Discover India\'s Best Street Food';
-const DESCRIPTION = 'Find hidden gems, legendary street stalls, and local favourites shared by India\'s food community.';
+// Hindi letters: Plus Jakarta Sans has none, so the browser takes them from here (see the font
+// stacks in globals.css and tailwind.config.js). Only downloaded when a page shows Devanagari.
+const devanagari = Noto_Sans_Devanagari({
+  subsets: ['devanagari'],
+  variable: '--font-devanagari',
+  display: 'swap',
+  preload: false,
+});
 
-export const metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: TITLE,
-  description: DESCRIPTION,
-  keywords: ['street food', 'indian food', 'hidden gems', 'chaat', 'food community', 'food trails'],
-  authors: [{ name: 'Street Zaika Team' }],
-  openGraph: {
-    title: TITLE,
-    description: DESCRIPTION,
-    url: SITE_URL,
-    siteName: 'Street Zaika',
-    images: [
-      {
-        url: '/app-mockup.png',
-        width: 1200,
-        height: 630,
-        alt: 'Street Zaika - Street Food Compass',
-      },
-    ],
-    locale: 'en_IN',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: TITLE,
-    description: DESCRIPTION,
-    images: ['/app-mockup.png'],
-  },
-};
+export async function generateMetadata() {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  const title = t('meta.title');
+  const description = t('meta.description');
+  return {
+    metadataBase: new URL(SITE_URL),
+    title,
+    description,
+    keywords: ['street food', 'indian food', 'hidden gems', 'chaat', 'food community', 'food trails'],
+    authors: [{ name: 'Street Zaika Team' }],
+    openGraph: {
+      title,
+      description,
+      url: SITE_URL,
+      siteName: 'Street Zaika',
+      images: [
+        {
+          url: '/app-mockup.png',
+          width: 1200,
+          height: 630,
+          alt: t('meta.ogAlt'),
+        },
+      ],
+      locale: OG_LOCALES[locale],
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: ['/app-mockup.png'],
+    },
+  };
+}
 
 export const viewport = {
   width: 'device-width',
@@ -58,15 +74,18 @@ export const viewport = {
   themeColor: '#f97316',
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const locale = await getLocale();
   return (
-    <html lang="en" className={`${jakarta.variable} ${kalam.variable}`}>
+    <html lang={locale} className={`${jakarta.variable} ${kalam.variable} ${devanagari.variable}`}>
       <body>
-        <AuthProvider>
-          <ConfigProvider>
-            <SiteShell>{children}</SiteShell>
-          </ConfigProvider>
-        </AuthProvider>
+        <LanguageProvider initialLocale={locale}>
+          <AuthProvider>
+            <ConfigProvider>
+              <SiteShell>{children}</SiteShell>
+            </ConfigProvider>
+          </AuthProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

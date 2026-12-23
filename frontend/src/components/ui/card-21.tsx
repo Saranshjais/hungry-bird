@@ -14,10 +14,12 @@ interface DestinationCardProps extends React.HTMLAttributes<HTMLDivElement> {
   stats: string;
   href: string;
   themeColor: string; // e.g., "150 50% 25%" for a deep green
+  ctaLabel?: string; // translated "Explore City"
+  ariaLabel?: string; // translated "Explore details for <city>"
 }
 
 const DestinationCard = React.forwardRef<HTMLDivElement, DestinationCardProps>(
-  ({ className, imageUrl, location, flag, stats, href, themeColor, ...props }, ref) => {
+  ({ className, imageUrl, location, flag, stats, href, themeColor, ctaLabel = "Explore City", ariaLabel, ...props }, ref) => {
     return (
       // The 'group' class enables hover effects on child elements
       <div
@@ -34,7 +36,7 @@ const DestinationCard = React.forwardRef<HTMLDivElement, DestinationCardProps>(
           className="relative block w-full h-full rounded-[1.25rem] overflow-hidden shadow-sm 
                      transition-all duration-500 ease-in-out 
                      group-hover:scale-[1.02] group-hover:shadow-[0_0_40px_-10px_hsl(var(--theme-color)/0.5)]"
-          aria-label={`Explore details for ${location}`}
+          aria-label={ariaLabel ?? `Explore details for ${location}`}
         >
           {/* Background Image with Parallax Zoom */}
           <div
@@ -68,7 +70,7 @@ const DestinationCard = React.forwardRef<HTMLDivElement, DestinationCardProps>(
                            rounded-xl px-5 py-3.5 
                            transition-all duration-300 shadow-sm
                            group-hover:bg-white/20 group-hover:border-white/40 group-hover:shadow-md">
-              <span className="text-white text-sm font-bold tracking-wide">Explore City</span>
+              <span className="text-white text-sm font-bold tracking-wide">{ctaLabel}</span>
               <ArrowRight className="text-white h-5 w-5 transform transition-transform duration-300 group-hover:translate-x-1.5" />
             </div>
           </div>

@@ -1,6 +1,8 @@
 // Display helpers for vendor objects. The API may return null for rating, price, address, hours,
 // description and image (CONTRACT §4) — these helpers return null instead of inventing a value.
 
+import { formatDate as formatLocalDate, tClient } from '../i18n/translate';
+
 export const VENDOR_PLACEHOLDER = '/vendor-placeholder.png';
 
 export const isLocked = (v) => !!(v && v.locked);
@@ -33,13 +35,14 @@ export function formatRating(v) {
 const money = (n) => `₹${Number.isInteger(n) ? n : Number(n).toFixed(0)}`;
 
 // "₹30 – ₹60", "From ₹30", "Up to ₹60", the ₹-level ("₹₹"), or null.
-export function vendorPrice(v) {
+// Components pass their `t` (useT / getT) so the words follow the visitor's language.
+export function vendorPrice(v, t = tClient) {
   if (!v) return null;
   const min = Number.isFinite(v.price_min) && v.price_min > 0 ? v.price_min : null;
   const max = Number.isFinite(v.price_max) && v.price_max > 0 ? v.price_max : null;
   if (min && max) return min === max ? money(min) : `${money(min)} – ${money(max)}`;
-  if (min) return `From ${money(min)}`;
-  if (max) return `Up to ${money(max)}`;
+  if (min) return t('vendor.price.from', { price: money(min) });
+  if (max) return t('vendor.price.upTo', { price: money(max) });
   return v.price_level || null;
 }
 
@@ -119,9 +122,7 @@ export function nearestCity(cities, lat, lng) {
   return best ? { city: best, km: bestD } : null;
 }
 
-export function formatDate(iso, opts = { year: 'numeric', month: 'short', day: 'numeric' }) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('en-IN', opts);
+// In the visitor's language. Server components pass `locale` (they can't see the browser's choice).
+export function formatDate(iso, opts = { year: 'numeric', month: 'short', day: 'numeric' }, locale = undefined) {
+  return formatLocalDate(iso, locale, opts);
 }

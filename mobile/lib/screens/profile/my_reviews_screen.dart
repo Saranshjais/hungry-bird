@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
 import '../../core/formatters.dart';
+import '../../l10n/l10n.dart';
 import '../../models/review.dart';
 import '../../services/street_zaika_api.dart';
 import '../../widgets/common.dart';
@@ -17,7 +18,7 @@ class MyReviewsScreen extends StatefulWidget {
 
 class _MyReviewsScreenState extends State<MyReviewsScreen> {
   List<MyReview>? _items;
-  String? _error;
+  ApiException? _error;
 
   @override
   void initState() {
@@ -31,29 +32,30 @@ class _MyReviewsScreenState extends State<MyReviewsScreen> {
       final items = await context.read<StreetZaikaApi>().myReviews();
       if (mounted) setState(() => _items = items);
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) setState(() => _error = e);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final items = _items;
     return Scaffold(
-      appBar: AppBar(title: const Text('My reviews')),
+      appBar: AppBar(title: Text(l.myReviewsTitle)),
       body: RefreshIndicator(
         onRefresh: _load,
         child: _error != null && items == null
-            ? ListView(children: [ErrorState(message: _error!, onRetry: _load)])
+            ? ListView(children: [ErrorState(message: describeError(l, _error!), onRetry: _load)])
             : items == null
                 ? const Center(child: CircularProgressIndicator())
                 : items.isEmpty
                     ? ListView(children: [
                         EmptyState(
                           icon: Icons.rate_review_outlined,
-                          title: 'No reviews yet',
-                          message: 'Tried a stall recently? Rate it to help fellow foodies.',
-                          actionLabel: 'Find a stall',
+                          title: l.myReviewsEmptyTitle,
+                          message: l.myReviewsEmptyMessage,
+                          actionLabel: l.myReviewsFindStall,
                           onAction: () => context.go('/explore'),
                         ),
                       ])

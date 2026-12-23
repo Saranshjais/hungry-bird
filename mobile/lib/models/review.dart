@@ -1,5 +1,6 @@
 import '../core/formatters.dart';
 import 'review_media.dart';
+import '../l10n/l10n.dart';
 
 class Review {
   const Review({
@@ -114,7 +115,7 @@ class MyReview {
       id: asInt(json['id']),
       vendorId: json['vendor_id'] == null ? null : asInt(json['vendor_id']),
       // `vendor` is null when the stall is no longer public.
-      vendorName: locked ? 'Premium hidden gem' : (name ?? 'A stall that\'s no longer listed'),
+      vendorName: locked ? currentL10n.vendorPremiumHiddenGem : (name ?? currentL10n.reviewVendorGone),
       vendorImageUrl: asString(json['vendor_image_url']) ?? (card is Map ? asString(card['image_url']) : null),
       cityName: asString(json['city_name']),
       rating: asDouble(json['rating_value']) ?? 0,

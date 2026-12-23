@@ -1,0 +1,26 @@
+// report — Hindi. See docs/TRANSLATIONS.md.
+export default {
+  defaultTitle: 'समस्या रिपोर्ट करें',
+  reasons: {
+    closed: 'हमेशा के लिए बंद हो गया',
+    wrongDetails: 'गलत लोकेशन या जानकारी',
+    duplicate: 'दोहरी लिस्टिंग',
+    inappropriate: 'आपत्तिजनक फ़ोटो या कंटेंट',
+    spamAds: 'स्पैम या विज्ञापन',
+    offensive: 'आपत्तिजनक या अपमानजनक',
+    notThisStall: 'इस स्टॉल के बारे में नहीं',
+    fake: 'नकली रिव्यू',
+    spam: 'स्पैम',
+    notStreetFood: 'स्ट्रीट फ़ूड के बारे में नहीं',
+    other: 'कुछ और',
+  },
+  chooseReason: 'कृपया कोई वजह चुनें।',
+  failed: 'आपकी रिपोर्ट नहीं भेजी जा सकी। कृपया फिर से कोशिश करें।',
+  thanks: 'बताने के लिए धन्यवाद',
+  willLook: 'हमारी टीम इसे देखेगी।',
+  whatsWrong: 'क्या गड़बड़ है?',
+  details: 'जानकारी (ज़रूरी नहीं)',
+  detailsPlaceholder: 'कुछ भी जो इसे जाँचने में हमारी मदद करे',
+  yourName: 'आपका नाम (ज़रूरी नहीं)',
+  send: 'रिपोर्ट भेजें',
+};

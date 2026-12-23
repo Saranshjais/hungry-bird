@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../core/links.dart';
 import '../core/theme.dart';
+import '../l10n/l10n.dart';
 import '../state/app_config_provider.dart';
 import '../widgets/common.dart';
 
@@ -13,9 +14,10 @@ class AboutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final socials = context.select<AppConfigProvider, List<(String, String)>>((c) => c.settings.socialLinks);
     return Scaffold(
-      appBar: AppBar(title: const Text('About')),
+      appBar: AppBar(title: Text(l.aboutTitle)),
       body: ListView(
         padding: readableInsets(context, EdgeInsets.fromLTRB(24, 24, 24, 24 + MediaQuery.paddingOf(context).bottom)),
         children: [
@@ -24,23 +26,19 @@ class AboutScreen extends StatelessWidget {
           FutureBuilder<PackageInfo>(
             future: PackageInfo.fromPlatform(),
             builder: (context, snap) => Text(
-              snap.hasData ? 'Version ${snap.data!.version} (${snap.data!.buildNumber})' : '',
+              snap.hasData ? l.aboutVersion(snap.data!.version, snap.data!.buildNumber) : '',
               textAlign: TextAlign.center,
               style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ),
           const SizedBox(height: 24),
           Text(
-            'Street Zaika is a street-food compass for India. We map the carts, tapris and decades-old shops that '
-            'locals swear by — and give the community a way to share the hidden gems that never make it onto big '
-            'delivery apps.',
+            l.aboutIntro,
             style: theme.textTheme.bodyLarge?.copyWith(height: 1.6),
           ),
           const SizedBox(height: 12),
           Text(
-            'Listings come from our own research and from community suggestions, which a moderator reviews before '
-            'they go live. Stalls marked Verified have been checked by the Street Zaika team, and every rating and '
-            'review comes from food lovers like you.',
+            l.aboutListings,
             style: theme.textTheme.bodyLarge?.copyWith(height: 1.6, color: theme.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 24),
@@ -50,7 +48,7 @@ class AboutScreen extends StatelessWidget {
               children: [
                 ListTile(
                   leading: const Icon(Icons.language_rounded, color: AppColors.brand),
-                  title: const Text('Visit our website'),
+                  title: Text(l.aboutWebsite),
                   trailing: const Icon(Icons.open_in_new_rounded, size: 18),
                   onTap: () => Links.open(context, Links.websiteUrl(context)),
                 ),
@@ -58,7 +56,7 @@ class AboutScreen extends StatelessWidget {
                   const Divider(indent: 56),
                   ListTile(
                     leading: const Icon(Icons.public_rounded, color: AppColors.brand),
-                    title: Text('Street Zaika on $label'),
+                    title: Text(l.aboutOnNetwork(label)),
                     trailing: const Icon(Icons.open_in_new_rounded, size: 18),
                     onTap: () => Links.open(context, url),
                   ),
@@ -66,14 +64,14 @@ class AboutScreen extends StatelessWidget {
                 const Divider(indent: 56),
                 ListTile(
                   leading: const Icon(Icons.map_outlined, color: AppColors.brand),
-                  title: const Text('Map data © OpenStreetMap contributors'),
+                  title: Text(l.aboutMapData),
                   trailing: const Icon(Icons.open_in_new_rounded, size: 18),
                   onTap: () => Links.open(context, 'https://www.openstreetmap.org/copyright'),
                 ),
                 const Divider(indent: 56),
                 ListTile(
                   leading: const Icon(Icons.code_rounded, color: AppColors.brand),
-                  title: const Text('Open-source licences'),
+                  title: Text(l.aboutLicences),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => showLicensePage(
                     context: context,
@@ -88,7 +86,7 @@ class AboutScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          Text('Made with ❤️ and a lot of chai in Jaipur',
+          Text(l.aboutMadeIn,
               textAlign: TextAlign.center, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         ],
       ),

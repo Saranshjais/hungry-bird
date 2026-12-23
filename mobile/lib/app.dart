@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'core/router.dart';
 import 'core/theme.dart';
+import 'l10n/l10n.dart';
 import 'services/street_zaika_api.dart';
 import 'services/local_store.dart';
 import 'services/location_service.dart';
@@ -62,16 +63,22 @@ class _StreetZaikaAppState extends State<StreetZaikaApp> {
         ),
         ChangeNotifierProvider(create: (ctx) => NotificationsProvider(api, ctx.read<PreferencesProvider>())),
       ],
-      child: Selector<PreferencesProvider, ThemeMode>(
-        selector: (_, p) => p.themeMode,
-        builder: (context, themeMode, _) => MaterialApp.router(
+      child: Selector<PreferencesProvider, (ThemeMode, Locale?)>(
+        selector: (_, p) => (p.themeMode, p.locale),
+        builder: (context, prefs, _) => MaterialApp.router(
           title: 'Street Zaika',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
-          themeMode: themeMode,
+          themeMode: prefs.$1,
+          // null follows the phone's language; anything we don't have falls back to English.
+          locale: prefs.$2,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: _router,
           builder: (context, child) {
+            // Models, providers and formatters read the current language from here.
+            bindL10n(AppLocalizations.of(context));
             // Keep layouts intact on very large accessibility font sizes.
             final media = MediaQuery.of(context);
             return AppMonitor(

@@ -7,6 +7,7 @@ import 'package:shimmer/shimmer.dart';
 
 import '../core/formatters.dart';
 import '../core/theme.dart';
+import '../l10n/l10n.dart';
 
 /// Space reserved under scrollables for the floating bottom navigation bar.
 const double kNavBarSpace = 110;
@@ -64,7 +65,7 @@ Future<bool> confirmDialog(
   required String title,
   required String message,
   required String confirmLabel,
-  String cancelLabel = 'Cancel',
+  String? cancelLabel,
 }) async {
   final ok = await showDialog<bool>(
     context: context,
@@ -72,7 +73,7 @@ Future<bool> confirmDialog(
       title: Text(title),
       content: Text(message),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(cancelLabel)),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(cancelLabel ?? ctx.l10n.commonCancel)),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
           onPressed: () => Navigator.pop(ctx, true),
@@ -182,7 +183,7 @@ class LockedImage extends StatelessWidget {
               child: Container(
                 padding: EdgeInsets.all(lockSize * 0.45),
                 decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.92), shape: BoxShape.circle),
-                child: Icon(Icons.lock_rounded, size: lockSize, color: AppColors.premium, semanticLabel: 'Premium'),
+                child: Icon(Icons.lock_rounded, size: lockSize, color: AppColors.premium, semanticLabel: context.l10n.cardPremium),
               ),
             ),
           ],
@@ -243,7 +244,7 @@ class RatingPill extends StatelessWidget {
           const SizedBox(width: 3),
           Flexible(
             child: Text(
-              hasRating ? (compact ? Fmt.rating(rating) : '${Fmt.rating(rating)} (${Fmt.count(count)})') : 'New',
+              hasRating ? (compact ? Fmt.rating(rating) : '${Fmt.rating(rating)} (${Fmt.count(count)})') : context.l10n.cardNew,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: compact ? 11.5 : 12.5, fontWeight: FontWeight.w800, color: fg),
@@ -265,11 +266,12 @@ class VendorBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final (label, icon, fg, bg) = switch (kind) {
-      BadgeKind.hiddenGem => ('Hidden Gem', Icons.diamond_rounded, AppColors.gem, AppColors.gemSoft),
-      BadgeKind.famous => ('Local Legend', Icons.local_fire_department_rounded, AppColors.brandDeep, AppColors.brandLight),
-      BadgeKind.verified => ('Verified', Icons.verified_rounded, AppColors.info, const Color(0xFFDBEAFE)),
-      BadgeKind.premium => ('Premium', Icons.workspace_premium_rounded, AppColors.premium, AppColors.premiumSoft),
+      BadgeKind.hiddenGem => (l.cardBadgeHiddenGem, Icons.diamond_rounded, AppColors.gem, AppColors.gemSoft),
+      BadgeKind.famous => (l.cardBadgeLocalLegend, Icons.local_fire_department_rounded, AppColors.brandDeep, AppColors.brandLight),
+      BadgeKind.verified => (l.cardBadgeVerified, Icons.verified_rounded, AppColors.info, const Color(0xFFDBEAFE)),
+      BadgeKind.premium => (l.cardPremium, Icons.workspace_premium_rounded, AppColors.premium, AppColors.premiumSoft),
     };
     return Container(
       padding: EdgeInsets.symmetric(horizontal: small ? 7 : 10, vertical: small ? 3 : 5),
@@ -326,10 +328,10 @@ class SectionHeader extends StatelessWidget {
           if (onSeeAll != null)
             TextButton(
               onPressed: onSeeAll,
-              child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                Text('See all'),
-                SizedBox(width: 2),
-                Icon(Icons.chevron_right_rounded, size: 18),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Text(context.l10n.commonSeeAll),
+                const SizedBox(width: 2),
+                const Icon(Icons.chevron_right_rounded, size: 18),
               ]),
             ),
         ],
@@ -400,9 +402,9 @@ class ErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) => EmptyState(
         icon: Icons.cloud_off_rounded,
-        title: 'Couldn\'t load this',
+        title: context.l10n.widgetCouldNotLoad,
         message: message,
-        actionLabel: 'Try again',
+        actionLabel: context.l10n.commonTryAgain,
         onAction: onRetry,
         compact: compact,
       );
@@ -428,7 +430,7 @@ class StarRatingInput extends StatelessWidget {
           final filled = i < value;
           return Semantics(
             button: true,
-            label: '${i + 1} star${i == 0 ? '' : 's'}',
+            label: context.l10n.widgetStars(i + 1),
             selected: filled,
             child: IconButton(
               visualDensity: VisualDensity.compact,

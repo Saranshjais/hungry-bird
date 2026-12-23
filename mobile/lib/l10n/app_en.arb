@@ -1,0 +1,1435 @@
+{
+  "@@locale": "en",
+  "authEmailLabel": "Email",
+  "authPasswordLabel": "Password",
+  "authFullNameLabel": "Full name",
+  "authEnterName": "Enter your name",
+  "authEnterEmail": "Enter your email",
+  "authInvalidEmail": "Enter a valid email address",
+  "authConfirmPassword": "Confirm password",
+  "authPasswordsDontMatch": "Passwords don't match",
+  "authCreateAccount": "Create account",
+  "authEnterCode": "Enter the 6-digit code from the email.",
+  "authCodeHelp": "Codes work for 10 minutes. Can't find the email? Check your spam folder.",
+  "authCodeLabel": "6-digit code",
+  "authPasteCode": "Paste code",
+  "authSending": "Sending…",
+  "authResendCode": "Resend code",
+  "authResendCodeIn": "Resend code in {time}",
+  "@authResendCodeIn": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "0:59"
+      }
+    }
+  },
+  "passwordShow": "Show password",
+  "passwordHide": "Hide password",
+  "passwordRuleLength": "At least 8 characters",
+  "passwordRuleLetter": "At least one letter",
+  "passwordRuleDigit": "At least one digit",
+  "passwordTooShort": "Use at least 8 characters",
+  "passwordNeedsLetterAndDigit": "Use at least one letter and one digit",
+  "passwordCurrent": "Current password",
+  "passwordEnterCurrent": "Enter your current password",
+  "passwordNew": "New password",
+  "passwordConfirmNew": "Confirm new password",
+  "passwordUpdate": "Update password",
+  "passwordChanged": "Password changed. Your other devices have been logged out.",
+  "passwordForgotCurrent": "Forgot your current password?",
+  "loginTitle": "Log in",
+  "loginSubtitle": "Welcome back! Log in to continue your food trail.",
+  "loginSubtitleReview": "Log in to post and manage your reviews.",
+  "loginSubtitleSaved": "Log in to keep your saved stalls on every device.",
+  "loginSubtitleSubmit": "Log in to track the stalls you suggest.",
+  "loginSubtitlePremium": "Log in to use Street Zaika Premium on this device.",
+  "loginEnterPassword": "Enter your password",
+  "loginPasswordUpdated": "Password updated. Log in with your new password.",
+  "loginWelcomeBack": "Welcome back, {name}!",
+  "@loginWelcomeBack": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Priya"
+      }
+    }
+  },
+  "loginWelcomeBackFoodie": "Welcome back, foodie!",
+  "loginNewHere": "New to Street Zaika?",
+  "registerTitle": "Create your account",
+  "registerSubtitle": "Save stalls, write reviews and track the gems you suggest.",
+  "registerWelcome": "Welcome to Street Zaika, {name}!",
+  "@registerWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Priya"
+      }
+    }
+  },
+  "registerLegal": "By continuing you agree to our {terms} and {privacy}.",
+  "@registerLegal": {
+    "description": "{terms} is registerTerms and {privacy} is registerPrivacy, shown as links.",
+    "placeholders": {
+      "terms": {
+        "type": "String",
+        "example": "Terms"
+      },
+      "privacy": {
+        "type": "String",
+        "example": "Privacy Policy"
+      }
+    }
+  },
+  "registerTerms": "Terms",
+  "registerPrivacy": "Privacy Policy",
+  "registerHaveAccount": "Already have an account?",
+  "forgotTitle": "Forgot your password?",
+  "forgotBody": "Enter the email on your account and we'll send you a 6-digit code to set a new password.",
+  "forgotSendCode": "Send code",
+  "forgotHaveCode": "I already have a code",
+  "resetTitle": "Set a new password",
+  "resetEnterCode": "Enter the 6-digit code we sent to {email} and choose a new password.",
+  "@resetEnterCode": {
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "priya@example.com"
+      }
+    }
+  },
+  "resetCodeResent": "If {email} has a Street Zaika account, a new code is on its way.",
+  "@resetCodeResent": {
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "priya@example.com"
+      }
+    }
+  },
+  "resetDoneTitle": "Password updated",
+  "resetDoneBody": "For your security we've logged your account out on every device. Log in again with your new password.",
+  "resetBackToLogin": "Back to log in",
+  "verifyTitle": "Verify your email",
+  "verifyEnterCode": "Enter the 6-digit code we sent to {email}.",
+  "@verifyEnterCode": {
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "priya@example.com"
+      }
+    }
+  },
+  "verifyNewCodeSent": "We sent a new code to {email}.",
+  "@verifyNewCodeSent": {
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "priya@example.com"
+      }
+    }
+  },
+  "verifyNewCodeSentNoEmail": "We sent a new code to your email.",
+  "verifyCodeSentToNewAddress": "We sent a code to your new address.",
+  "verifyVerified": "Email verified. Thanks!",
+  "verifyLoginTitle": "Log in to verify your email",
+  "verifyLoginMessage": "Verification codes are linked to your Street Zaika account.",
+  "verifyAlreadyTitle": "Your email is verified",
+  "verifyDone": "Done",
+  "verifyButton": "Verify email",
+  "verifyChangeEmail": "Wrong email? Change it",
+  "verifyLater": "I'll do this later",
+  "profileTitle": "Profile",
+  "profileYourActivity": "Your activity",
+  "profileSuggestStallHint": "Add a hidden gem to the map",
+  "profileSavedStalls": "Saved stalls",
+  "profilePreferences": "Preferences",
+  "profileCity": "City",
+  "profileSupport": "Support",
+  "profileShareApp": "Share Street Zaika",
+  "profileShareText": "Find the best street food & hidden gems near you on Street Zaika 🍢 {url}",
+  "@profileShareText": {
+    "placeholders": {
+      "url": {
+        "type": "String",
+        "example": "https://streetzaika.in"
+      }
+    }
+  },
+  "profileRateApp": "Rate the app",
+  "profileAbout": "About Street Zaika",
+  "profilePrivacy": "Privacy policy",
+  "profileTerms": "Terms of use",
+  "profileLogOutTitle": "Log out?",
+  "profileLogOutBody": "Your saved stalls stay in your account.",
+  "profileLoggedOut": "You're logged out",
+  "profileMemberSince": "Member since {date}",
+  "@profileMemberSince": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12 Mar 2025"
+      }
+    }
+  },
+  "profileStatSaved": "Saved",
+  "profileStatReviews": "Reviews",
+  "profileStatSuggestions": "Suggestions",
+  "profileJoinTitle": "Join the Street Zaika family",
+  "profileJoinBody": "Sync your saved stalls, post reviews under your name and follow the gems you suggest.",
+  "profileSignUp": "Sign up",
+  "profileEmailNotVerified": "Email not verified",
+  "profileVerifyEmailHint": "Verify {email} so you can always reset your password.",
+  "@profileVerifyEmailHint": {
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "priya@example.com"
+      }
+    }
+  },
+  "profileVerifyEmailHintPremium": "Verify {email} so you can always reset your password and buy Premium.",
+  "@profileVerifyEmailHintPremium": {
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "priya@example.com"
+      }
+    }
+  },
+  "profilePremiumActive": "Premium is active",
+  "profileGetPremium": "Get Premium",
+  "profilePremiumAllUnlocked": "Every hidden gem and food trail is unlocked",
+  "profilePremiumUntil": "Unlocked until {date}",
+  "@profilePremiumUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12 Mar 2025"
+      }
+    }
+  },
+  "profilePremiumPitch": "Unlock every hidden gem and food trail",
+  "profileEnterPasswordForEmail": "Enter your current password to change your email",
+  "profileEmailCodeNote": "We'll send a 6-digit code to the new address to verify it.",
+  "profilePhoneLabel": "Phone (optional)",
+  "profileInvalidPhone": "Enter a valid phone number",
+  "profileSaveChanges": "Save changes",
+  "profileUpdated": "Profile updated",
+  "profileUpdatedVerify": "Profile updated. Now verify your new email.",
+  "myReviewsTitle": "My reviews",
+  "myReviewsEmptyTitle": "No reviews yet",
+  "myReviewsEmptyMessage": "Tried a stall recently? Rate it to help fellow foodies.",
+  "myReviewsFindStall": "Find a stall",
+  "mySubmissionsTitle": "My suggestions",
+  "mySubmissionsEmptyTitle": "No suggestions yet",
+  "mySubmissionsEmptyMessage": "Know a stall that deserves to be on the map? Suggest it and we'll verify it.",
+  "mySubmissionsLive": "Live on the map",
+  "mySubmissionsRejected": "Not approved",
+  "mySubmissionsPending": "Under review",
+  "mySubmissionsSuggested": "Suggested {time}",
+  "@mySubmissionsSuggested": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "2 d ago"
+      }
+    }
+  },
+  "mySubmissionsTeamNote": "Note from our team: {note}",
+  "@mySubmissionsTeamNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "shellHome": "Home",
+  "shellExplore": "Explore",
+  "shellMap": "Map",
+  "shellSaved": "Saved",
+  "shellProfile": "Profile",
+  "shellPageNotFound": "Page not found",
+  "shellGoHome": "Go home",
+  "splashTagline": "Street food & hidden gems near you",
+  "splashSlow": "Warming up the kitchen…\nThe first load can take a few seconds.",
+  "splashCantReach": "Can't reach Street Zaika",
+  "splashCouldNotLoadCities": "Could not load cities.",
+  "statusMaintenanceTitle": "We'll be right back",
+  "statusCheckAgain": "Check again",
+  "statusUpdateTitle": "Time for an update",
+  "statusUpdateMessage": "This version of Street Zaika is no longer supported. Please update to continue.",
+  "statusUpdateFromStore": "Update from your app store",
+  "statusUpdateNow": "Update now",
+  "monitorUpdateTitle": "A new version is available",
+  "monitorUpdateBody": "Street Zaika {latest} has fixes and improvements. You're on {installed}.",
+  "@monitorUpdateBody": {
+    "placeholders": {
+      "latest": {
+        "type": "String",
+        "example": "1.4.0"
+      },
+      "installed": {
+        "type": "String",
+        "example": "1.3.2"
+      }
+    }
+  },
+  "monitorUpdateFromStore": "Update from the {store} when it suits you.",
+  "@monitorUpdateFromStore": {
+    "placeholders": {
+      "store": {
+        "type": "String",
+        "example": "Play Store"
+      }
+    }
+  },
+  "monitorLater": "Later",
+  "monitorUpdate": "Update",
+  "homeExploring": "Exploring",
+  "homeChooseCity": "Choose city",
+  "homeHeadline": "Hungry? Find your next",
+  "homeHeadlineHighlight": "favourite street bite.",
+  "homeSearchHint": "Search kachori, chai, lassi…",
+  "homeSearch": "Search",
+  "homeCraving": "What are you craving?",
+  "homeHiddenGemsTitle": "Hidden gems 💎",
+  "homeHiddenGemsSubtitle": "Loved by locals, missed by tourists",
+  "homeHiddenGemsListTitle": "Hidden gems",
+  "homeMostLovedIn": "Most loved in {city}",
+  "@homeMostLovedIn": {
+    "placeholders": {
+      "city": {
+        "type": "String",
+        "example": "Jaipur"
+      }
+    }
+  },
+  "homeMostLovedInYourCity": "Most loved in your city",
+  "homeMostLovedSubtitle": "The stalls everyone keeps reviewing",
+  "homeMostLovedListTitle": "Most loved",
+  "homeFoodTrails": "Food trails",
+  "homeFoodTrailsSubtitle": "Curated walks through the best bites",
+  "homeCommunity": "Fresh from the community",
+  "homeNoGemsTitle": "No hidden gems yet",
+  "homeNoGemsMessage": "Be the first to suggest one in this city!",
+  "homeNearYou": "Near you",
+  "homeNearYouSubtitle": "Within 5 km of where you are",
+  "homeNothingNearbyTitle": "Nothing mapped nearby yet",
+  "homeNothingNearbyMessage": "We haven't mapped stalls within 5 km of you. Know one? Suggest it!",
+  "homeLocationSettings": "Settings",
+  "homeLocationEnable": "Enable",
+  "homeNearbyPromptTitle": "What's cooking near you?",
+  "homeNearbyPromptMessage": "Turn on location to see the closest stalls.",
+  "homeNoStallsTitle": "No stalls here yet",
+  "homeNoStallsMessage": "We're still mapping this city. Suggest a stall to get it started!",
+  "homeTrailStops": "{count, plural, =1{1 stop} other{{count} stops}}",
+  "@homeTrailStops": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTrailStopsToDiscover": "{count, plural, =1{1 stop to discover} other{{count} stops to discover}}",
+  "@homeTrailStopsToDiscover": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTrailPremium": "Premium food trail",
+  "homeTrailStopsArePremium": "The stops are part of Street Zaika Premium.",
+  "homeTrailStopsHeading": "Stops",
+  "homeKnowAGem": "Know a hidden gem?",
+  "homeKnowAGemMessage": "Add your favourite stall to the map and help fellow foodies find it.",
+  "exploreTitle": "Explore",
+  "exploreSubtitle": "Every stall we've mapped in {city}",
+  "@exploreSubtitle": {
+    "placeholders": {
+      "city": {
+        "type": "String",
+        "example": "Jaipur"
+      }
+    }
+  },
+  "exploreSubtitleYourCity": "Every stall we've mapped in your city",
+  "browserStallsTitle": "Stalls",
+  "browserSortTopRated": "Top rated",
+  "browserSortMostReviewed": "Most reviewed",
+  "browserSortNewest": "Newest",
+  "browserSortNearest": "Nearest",
+  "browserLocationNeeded": "Location is needed to sort by distance.",
+  "browserSearchHint": "Search stalls, dishes or areas",
+  "browserClear": "Clear",
+  "browserSearching": "Searching…",
+  "browserCountAllCities": "{count, plural, =1{1 stall across all cities} other{{count} stalls across all cities}}",
+  "@browserCountAllCities": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "browserCountInCity": "{count, plural, =1{1 stall in {city}} other{{count} stalls in {city}}}",
+  "@browserCountInCity": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "city": {
+        "type": "String",
+        "example": "Jaipur"
+      }
+    }
+  },
+  "browserCountInYourCity": "{count, plural, =1{1 stall in your city} other{{count} stalls in your city}}",
+  "@browserCountInYourCity": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "browserSort": "Sort",
+  "browserAllCities": "All cities",
+  "browserYourCity": "your city",
+  "browserHiddenGems": "Hidden gems",
+  "browserLocalLegends": "Local legends",
+  "browserNoStallsTitle": "No stalls found",
+  "browserNoMatch": "Nothing matches \"{query}\". Try another dish or area — or tell us about a stall we're missing.",
+  "@browserNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "kachori"
+      }
+    }
+  },
+  "browserNoStallsMessage": "Try removing a filter, or suggest a stall we're missing.",
+  "browserSuggestStall": "Suggest a stall",
+  "browserRecentSearches": "Recent searches",
+  "browserByCategory": "Browse by category",
+  "mapTitle": "Map",
+  "mapLoadingStalls": "Loading stalls…",
+  "mapStallCount": "{count, plural, =1{1 stall on the map} other{{count} stalls on the map}}",
+  "@mapStallCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mapHiddenGemsOnly": "Hidden gems only",
+  "mapBackToCityCentre": "Back to city centre",
+  "mapMyLocation": "My location",
+  "mapDistanceAway": "{distance} away",
+  "@mapDistanceAway": {
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "1.2 km"
+      }
+    }
+  },
+  "mapDirections": "Directions",
+  "mapViewStall": "View stall",
+  "savedTitle": "Saved",
+  "savedSubtitleEmpty": "Your shortlist of stalls to try",
+  "savedCount": "{count, plural, =1{1 stall on your list} other{{count} stalls on your list}}",
+  "@savedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "savedLocalOnly": "Saved on this phone only. Log in to keep them safe across devices.",
+  "savedEmptyTitle": "Nothing saved yet",
+  "savedEmptyMessage": "Tap the heart on any stall to build your list of places to try.",
+  "savedExploreStalls": "Explore stalls",
+  "notificationsTitle": "Notifications",
+  "notificationsEmptyTitle": "You're all caught up",
+  "notificationsEmptyMessage": "News about new stalls, food trails and offers will show up here.",
+  "notificationsOpen": "Open",
+  "cityPickerTitle": "Choose your city",
+  "cityPickerSubtitle": "We're mapping street food city by city.",
+  "cityPickerStalls": "{count, plural, =1{1 stall} other{{count} stalls}}",
+  "@cityPickerStalls": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cityPickerComingSoon": "Coming soon",
+  "cardSaved": "Saved {name}",
+  "@cardSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Gopal Kachori"
+      }
+    }
+  },
+  "cardRemovedFromSaved": "Removed from saved",
+  "cardRemoveFromSaved": "Remove from saved",
+  "cardSave": "Save",
+  "cardUnlockWithPremium": "Unlock with Premium",
+  "cardPremium": "Premium",
+  "cardNew": "New",
+  "cardBadgeHiddenGem": "Hidden Gem",
+  "cardBadgeLocalLegend": "Local Legend",
+  "cardBadgeVerified": "Verified",
+  "widgetCouldNotLoad": "Couldn't load this",
+  "widgetStars": "{count, plural, =1{1 star} other{{count} stars}}",
+  "@widgetStars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonCancel": "Cancel",
+  "commonClose": "Close",
+  "commonOk": "OK",
+  "commonDelete": "Delete",
+  "commonSave": "Save",
+  "commonRetry": "Retry",
+  "commonTryAgain": "Try again",
+  "commonLogIn": "Log in",
+  "commonLogOut": "Log out",
+  "commonSeeAll": "See all",
+  "commonForgotPassword": "Forgot password?",
+  "commonYourPassword": "Your password",
+  "languagePhoneDefault": "Phone's language",
+  "languageChoose": "Choose language",
+  "languageLabel": "Language",
+  "errorNetwork": "Could not reach Street Zaika. Check your internet connection.",
+  "errorTimeout": "The server is taking too long to respond. Please try again.",
+  "errorNotFound": "We couldn't find what you were looking for.",
+  "errorServer": "Something went wrong on our side. Please try again shortly.",
+  "errorUnauthorized": "Please log in to continue.",
+  "errorUploadCancelled": "Upload cancelled.",
+  "errorFileTooLarge": "This file is too large.",
+  "errorWaitAMinute": "a minute",
+  "errorWaitSeconds": "{count, plural, =1{1 second} other{{count} seconds}}",
+  "@errorWaitSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorWaitMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@errorWaitMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorRateLimited": "Too many tries. Please wait {wait} and try again.",
+  "@errorRateLimited": {
+    "placeholders": {
+      "wait": {
+        "type": "String",
+        "example": "30 seconds"
+      }
+    }
+  },
+  "errorInvalidCode": "That code isn't right. Check the latest email from Street Zaika and try again.",
+  "errorInvalidCodeTriesLeft": "{count, plural, =1{That code isn't right. You have 1 try left before you need a new code.} other{That code isn't right. You have {count} tries left.}}",
+  "@errorInvalidCodeTriesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorCodeExpired": "That code has expired. Tap \"Resend code\" to get a new one.",
+  "errorTooManyAttempts": "Too many wrong tries for this code. Tap \"Resend code\" to get a new one.",
+  "errorWeakPassword": "Choose a stronger password: at least 8 characters with a letter and a digit.",
+  "errorEmailNotConfigured": "We can't send emails right now. Please try again later, or write to us from Help & support.",
+  "errorEmailSendFailed": "We couldn't send the email just now. Please try again in a moment.",
+  "errorEmailNotVerified": "Please verify your email address first.",
+  "errorEmailInUse": "An account already uses this email. Log in instead, or reset its password.",
+  "errorInvalidCredentials": "That email and password don't match. Check for typos or reset your password.",
+  "errorInvalidPassword": "Your current password isn't right.",
+  "errorAccountSuspended": "This account has been suspended. Please contact Street Zaika support.",
+  "errorAlreadyVerified": "Your email is already verified.",
+  "errorPaymentsNotConfigured": "Payments aren't available right now. Please try again later.",
+  "errorPaymentProviderError": "The payment service is having trouble. Please try again in a moment.",
+  "errorPremiumDisabled": "Premium isn't available right now.",
+  "errorPremiumRequired": "This is a Premium stall. Unlock Street Zaika Premium to rate it.",
+  "errorPaymentVerificationFailed": "We couldn't confirm this payment. If money was taken, contact support with your payment ID.",
+  "errorUnsupportedMedia": "This file type isn't supported. Use JPG, PNG, WebP, HEIC, MP4, MOV or WebM.",
+  "errorMediaLimit": "This review already has the maximum number of photos or videos.",
+  "errorVideoTooLong": "This video is too long.",
+  "errorMediaNotConfigured": "Photos and videos can't be added right now. Please try again later.",
+  "errorMediaUploadFailed": "We couldn't save this file. Please try again.",
+  "errorWaitBeforeResend": "We just sent a code. Please wait {wait} before asking for another one.",
+  "@errorWaitBeforeResend": {
+    "placeholders": {
+      "wait": {
+        "type": "String",
+        "example": "30 seconds"
+      }
+    }
+  },
+  "helpTitle": "Help & support",
+  "helpFaqTitle": "Frequently asked",
+  "helpFaqFindQ": "How do you find these stalls?",
+  "helpFaqFindA": "Our team maps stalls from public sources and field visits, and the community suggests hidden gems. Every suggestion is checked by a moderator before it goes live. Stalls with the Verified badge have been checked by the Street Zaika team.",
+  "helpFaqGemQ": "What makes a stall a \"Hidden Gem\"?",
+  "helpFaqGemA": "Hidden gems are much-loved local spots that rarely show up on big food apps — small carts, decades-old shops and neighbourhood favourites.",
+  "helpFaqPremiumQ": "What is Street Zaika Premium?",
+  "helpFaqPremiumA": "A pass that unlocks every Premium hidden gem — name, address and directions — and every food trail for a fixed number of days. You pay once with UPI; it never renews by itself, and buying again adds the days to your current pass. You need an account with a verified email.",
+  "helpFaqPremiumLabelQ": "What does the \"Premium\" label mean?",
+  "helpFaqPremiumLabelA": "Some hidden gems and food trails are part of Street Zaika Premium. They unlock automatically on accounts that have Premium — just log in.",
+  "helpFaqSuggestQ": "I suggested a stall. When will it appear?",
+  "helpFaqSuggestA": "Usually within a few days. You can follow the status under Profile → My suggestions.",
+  "helpFaqWrongQ": "Something about a stall is wrong.",
+  "helpFaqWrongA": "Open the stall, tap the ⋮ menu and choose \"Report a problem\". Our moderators will fix it.",
+  "helpFaqAccountQ": "Do I need an account?",
+  "helpFaqAccountGuestA": "No. You can browse, save stalls on your phone and even post reviews as a guest. An account keeps your saved list and reviews across devices.",
+  "helpFaqAccountA": "Not to browse or save stalls on your phone. To post a review you need a free account, which also keeps your saved list across devices.",
+  "helpFaqVerifyQ": "Why should I verify my email?",
+  "helpFaqVerifyA": "Verifying proves the address is yours, so we can send you a code if you ever forget your password. Tap the \"Email not verified\" banner on your profile to get a 6-digit code.",
+  "helpFaqVerifyPremiumA": "Verifying proves the address is yours, so we can send you a code if you ever forget your password — and it's needed to buy Premium. Tap the \"Email not verified\" banner on your profile to get a 6-digit code.",
+  "helpFaqForgotQ": "I forgot my password.",
+  "helpFaqForgotA": "On the Log in screen tap \"Forgot password?\" and enter your email. We'll send a 6-digit code to set a new password. For your security this logs your account out on all devices.",
+  "helpContactTitle": "Contact us",
+  "helpReplyTime": "We usually reply within a day.",
+  "helpYourName": "Your name",
+  "helpTopicLabel": "Topic",
+  "helpTopicGeneral": "General question",
+  "helpTopicAccount": "Account & login",
+  "helpTopicWrongInfo": "Wrong stall information",
+  "helpTopicPartnership": "Partnership",
+  "helpTopicBug": "Bug report",
+  "helpTopicOther": "Other",
+  "helpMessageLabel": "How can we help?",
+  "helpMessageTooShort": "Please write at least a sentence",
+  "helpSend": "Send message",
+  "helpMessageSent": "Message sent.",
+  "helpOrEmail": "Or email {email}",
+  "@helpOrEmail": {
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "support@streetzaika.in"
+      }
+    }
+  },
+  "helpOrCall": "Or call {phone}",
+  "@helpOrCall": {
+    "placeholders": {
+      "phone": {
+        "type": "String",
+        "example": "+91 98290 12345"
+      }
+    }
+  },
+  "aboutTitle": "About",
+  "aboutVersion": "Version {version} ({build})",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.4.0"
+      },
+      "build": {
+        "type": "String",
+        "example": "42"
+      }
+    }
+  },
+  "aboutIntro": "Street Zaika is a street-food compass for India. We map the carts, tapris and decades-old shops that locals swear by — and give the community a way to share the hidden gems that never make it onto big delivery apps.",
+  "aboutListings": "Listings come from our own research and from community suggestions, which a moderator reviews before they go live. Stalls marked Verified have been checked by the Street Zaika team, and every rating and review comes from food lovers like you.",
+  "aboutWebsite": "Visit our website",
+  "aboutOnNetwork": "Street Zaika on {network}",
+  "@aboutOnNetwork": {
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Instagram"
+      }
+    }
+  },
+  "aboutMapData": "Map data © OpenStreetMap contributors",
+  "aboutLicences": "Open-source licences",
+  "aboutMadeIn": "Made with ❤️ and a lot of chai in Jaipur",
+  "premiumTitle": "Street Zaika Premium",
+  "premiumHeroTagline": "Every hidden gem and food trail, unlocked.",
+  "premiumUnavailableTitle": "Premium isn't available right now",
+  "premiumUnavailableMessage": "Every stall and food trail on Street Zaika is open to everyone at the moment.",
+  "premiumWhatsUnlocked": "What's unlocked",
+  "premiumWhatYouGet": "What you get",
+  "premiumAddMoreDays": "Add more days",
+  "premiumChoosePass": "Choose a pass",
+  "premiumCantBuy": "Premium passes can't be bought right now. Please try again a little later.",
+  "premiumBuyAgainNote": "Buying again adds the days to your current pass.",
+  "premiumHistory": "History",
+  "premiumHistoryEnds": "ends {date}",
+  "@premiumHistoryEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "15 Nov 2026"
+      }
+    }
+  },
+  "premiumStatusLoggedOut": "Not logged in",
+  "premiumStatusLoggedOutSells": "Log in to see your Premium status. You'll be asked to log in before paying.",
+  "premiumStatusLoggedOutBody": "Log in to see your Premium status.",
+  "premiumStatusActive": "Premium is active",
+  "premiumStatusActiveBody": "Every hidden gem and food trail is unlocked.",
+  "premiumStatusActiveUntil": "Unlocked until {date}.",
+  "@premiumStatusActiveUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "15 Nov 2026"
+      }
+    }
+  },
+  "premiumStatusNone": "You don't have Premium yet",
+  "premiumStatusNoneBody": "Pick a pass below — it starts as soon as you pay.",
+  "premiumStatusInactive": "Premium isn't active on this account",
+  "premiumStatusInactiveBody": "Premium content unlocks automatically when your account has Premium.",
+  "premiumAlreadyActive": "Your account already has Premium — everything is unlocked.",
+  "premiumPassGone": "That pass is no longer available. Please pick another one.",
+  "premiumWelcomeTitle": "Welcome to Premium!",
+  "premiumWelcomeBody": "Every hidden gem and food trail is now unlocked.",
+  "premiumWelcomeBodyUntil": "Every hidden gem and food trail is unlocked until {date}.",
+  "@premiumWelcomeBodyUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "15 Nov 2026"
+      }
+    }
+  },
+  "premiumStartExploring": "Start exploring",
+  "premiumExtendsTo": "Extends Premium to {date}",
+  "@premiumExtendsTo": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "15 Dec 2026"
+      }
+    }
+  },
+  "premiumUntil": "Premium until {date}",
+  "@premiumUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "15 Nov 2026"
+      }
+    }
+  },
+  "premiumPassDefaultName": "Premium pass",
+  "premiumEventPurchased": "Pass purchased",
+  "premiumEventGranted": "Premium granted by Street Zaika",
+  "premiumEventExtended": "Premium extended by Street Zaika",
+  "premiumEventEnded": "Premium ended by Street Zaika",
+  "premiumEventUpdated": "Premium updated",
+  "paywallUnavailable": "This listing isn't available right now. Please check back later.",
+  "paywallUnlocking": "Your account has Premium — this unlocks in a moment.",
+  "paywallStoreless": "This is part of Street Zaika Premium. Premium hidden gems and food trails open automatically when your account has Premium.",
+  "paywallNotActive": "Premium isn't active on this account.",
+  "paywallUnlockTitle": "Unlock with Premium",
+  "paywallDefaultBenefit": "A Premium pass opens every hidden gem — name, address and directions — and every food trail.",
+  "paywallAboutPremium": "About Premium",
+  "paymentPay": "Pay {price}",
+  "@paymentPay": {
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "₹49"
+      }
+    }
+  },
+  "paymentPayWithUpi": "Pay {price} with UPI",
+  "@paymentPayWithUpi": {
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "₹49"
+      }
+    }
+  },
+  "paymentOneTimeNote": "One-time payment. Passes don't renew automatically.",
+  "paymentOneTimeUpiNote": "One-time UPI payment. Passes don't renew automatically.",
+  "paymentCancelledShort": "Payment cancelled.",
+  "paymentFailedShort": "The payment didn't go through. Please try again.",
+  "paymentUnavailable": "Payments aren't available right now. Please try again a little later.",
+  "paymentStartFailed": "We couldn't start the payment. Nothing was charged — please try again.",
+  "paymentConfirmingTitle": "Confirming your payment",
+  "paymentStillWaiting": "We're still waiting to hear back about your payment. If you paid, Premium switches on by itself within a few minutes.",
+  "paymentCancelled": "Payment cancelled. You haven't been charged.",
+  "paymentConnectionDropped": "The connection dropped during payment. If money left your account, Premium switches on by itself within a few minutes — otherwise please try again.",
+  "paymentFailed": "The payment didn't go through. No money was taken — please try again.",
+  "paymentNotConfirmed": "We couldn't confirm this payment. If money left your account, Premium switches on by itself within a few minutes, or write to us from Help & support.",
+  "paymentConfirming": "Payment received — we're confirming it. Premium switches on by itself within a few minutes.",
+  "settingsTitle": "Settings",
+  "settingsAppearance": "Appearance",
+  "settingsThemeSystem": "System",
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
+  "settingsNotifications": "Notifications",
+  "settingsPushNotifications": "Push notifications",
+  "settingsPushNotificationsHint": "Announcements about new stalls and food trails. The in-app inbox always shows them.",
+  "settingsSearch": "Search",
+  "settingsClearRecentSearches": "Clear recent searches",
+  "settingsRecentSearchesCleared": "Recent searches cleared",
+  "settingsAccount": "Account",
+  "settingsEditProfile": "Edit profile",
+  "settingsChangePassword": "Change password",
+  "settingsDeleteAccount": "Delete account",
+  "settingsDeleteAccountHint": "Permanently remove your account and saved stalls",
+  "settingsAccountDeleted": "Your account has been deleted",
+  "settingsDeleteDialogTitle": "Delete your account?",
+  "settingsDeleteDialogBody": "This permanently deletes your account and saved stalls. Your reviews stay up anonymously. This can't be undone.",
+  "settingsDeleteDialogConfirmHint": "Type DELETE to confirm",
+  "settingsDeleteWrongPassword": "That password isn't right. Your account was not deleted.",
+  "onboardingTitle1": "Find the stalls",
+  "onboardingHighlight1": "locals love",
+  "onboardingBody1": "Discover hidden street-food gems, legendary chaat corners and chai tapris the tourist apps miss.",
+  "onboardingTitle2": "Explore your city",
+  "onboardingHighlight2": "one bite at a time",
+  "onboardingBody2": "Browse by craving, see what's near you on the map and get walking directions in a tap.",
+  "onboardingTitle3": "Share your",
+  "onboardingHighlight3": "favourite spots",
+  "onboardingBody3": "Rate stalls, write reviews and suggest the hidden gems only you know about.",
+  "onboardingFindFoodNearMe": "Find food near me",
+  "onboardingNext": "Next",
+  "onboardingMaybeLater": "Maybe later",
+  "onboardingSkip": "Skip",
+  "timeJustNow": "just now",
+  "timeMinutesAgo": "{count} min ago",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursAgo": "{count} h ago",
+  "@timeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeDaysAgo": "{count} d ago",
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "priceFrom": "From {price}",
+  "@priceFrom": {
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "₹50"
+      }
+    }
+  },
+  "priceUpTo": "Up to {price}",
+  "@priceUpTo": {
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "₹150"
+      }
+    }
+  },
+  "daysCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locationServicesOff": "Location services are turned off. Enable them to see stalls near you.",
+  "locationDenied": "Location permission was denied.",
+  "locationBlocked": "Location is blocked for Street Zaika. Allow it from your phone settings.",
+  "locationUnavailable": "We could not get your location right now.",
+  "locationCouldNotGet": "Could not get your location",
+  "linkOpenFailed": "Could not open the link",
+  "mapsOpenFailed": "Could not open maps",
+  "callUnavailable": "Calling is not available on this device",
+  "noEmailApp": "No email app found. Write to {address}",
+  "@noEmailApp": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorPremiumHiddenGem": "Premium hidden gem",
+  "vendorUnnamed": "Unnamed stall",
+  "vendorNearLandmark": "Near {landmark}",
+  "@vendorNearLandmark": {
+    "placeholders": {
+      "landmark": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewVendorGone": "A stall that's no longer listed",
+  "submitTitle": "Suggest a stall",
+  "submitIntro": "Know a stall everyone should try? Tell us about it — our team verifies every suggestion before it goes live.",
+  "submitNameLabel": "Stall name *",
+  "submitNameHint": "e.g. Rawat Mishtan Bhandar",
+  "submitNameRequired": "Enter the stall's name",
+  "submitCityLabel": "City *",
+  "submitCityRequired": "Choose a city",
+  "submitCityMissing": "Choose the city the stall is in.",
+  "submitCategoryLabel": "Category",
+  "submitChoose": "Choose",
+  "submitCategoryOther": "Other",
+  "submitSpecialLabel": "What makes it special?",
+  "submitSpecialHint": "What to order, the story, best time to go…",
+  "submitPriceLabel": "Price per person",
+  "submitPriceUnder": "Under {price}",
+  "@submitPriceUnder": {
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "₹50"
+      }
+    }
+  },
+  "submitAddressLabel": "Address or landmark *",
+  "submitAddressHint": "e.g. Near Hawa Mahal gate, Johari Bazaar",
+  "submitAddressRequired": "Tell us where to find it",
+  "submitMapsLinkTitle": "Have a Google Maps link?",
+  "submitMapsLinkHint": "Paste the share link (optional)",
+  "submitRatingLabel": "Your rating (optional)",
+  "submitAboutYou": "About you (optional)",
+  "submitYourName": "Your name",
+  "submitEmailHint": "Email, so we can thank you",
+  "submitLoginToTrack": "Log in to track your suggestions",
+  "submitSend": "Submit suggestion",
+  "submitPinnedAt": "Pinned at {coordinates}",
+  "@submitPinnedAt": {
+    "placeholders": {
+      "coordinates": {
+        "type": "String",
+        "example": "26.92390, 75.82670"
+      }
+    }
+  },
+  "submitPinHint": "Pin the exact spot — stalls with a pin get approved faster.",
+  "submitImHere": "I'm here",
+  "submitAdjust": "Adjust",
+  "submitPickOnMap": "Pick on map",
+  "submitThanksTitle": "Thank you!",
+  "submitThanksBody": "Your suggestion is with our team. Once verified, it will appear on the map for everyone.",
+  "submitTrack": "Track my suggestions",
+  "submitAnother": "Suggest another stall",
+  "submitBackHome": "Back to home",
+  "locationPickerTitle": "Pin the stall",
+  "locationPickerHint": "Move the map so the pin sits exactly on the stall.",
+  "locationPickerMyLocation": "My location",
+  "locationPickerConfirm": "Confirm this spot",
+  "vendorDetailGone": "This stall is no longer listed on Street Zaika.",
+  "vendorDetailLoadFailed": "Something went wrong.",
+  "vendorDetailBack": "Back",
+  "vendorDetailShare": "Share",
+  "vendorDetailMore": "More",
+  "vendorDetailReportListing": "Report this listing",
+  "vendorDetailReportListingCta": "Something wrong? Report this listing",
+  "vendorDetailAddressCopied": "Address copied",
+  "vendorDetailCopyAddress": "Copy address",
+  "vendorDetailReportProblem": "Report a problem",
+  "vendorDetailMoreNearby": "More stalls nearby",
+  "vendorDetailReview": "Review",
+  "vendorDetailGetDirections": "Get directions",
+  "vendorDetailDirections": "Directions",
+  "vendorDetailCall": "Call",
+  "vendorDetailRatingCount": "{count, plural, =1{1 rating} other{{count} ratings}}",
+  "@vendorDetailRatingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vendorDetailNewBeFirst": "New on Street Zaika — be the first to review!",
+  "vendorDetailMustTry": "Must try",
+  "vendorDetailHours": "Hours",
+  "vendorDetailClosedOn": "Closed: {days}",
+  "@vendorDetailClosedOn": {
+    "placeholders": {
+      "days": {
+        "type": "String",
+        "example": "Monday"
+      }
+    }
+  },
+  "vendorDetailPrice": "Price",
+  "vendorDetailAddress": "Address",
+  "vendorDetailPhone": "Phone",
+  "vendorDetailWebsite": "Website",
+  "vendorDetailAbout": "About",
+  "vendorDetailShowLess": "Show less",
+  "vendorDetailReadMore": "Read more",
+  "vendorDetailLocation": "Location",
+  "vendorDetailOpenInMaps": "Open in Maps",
+  "vendorDetailReviews": "Reviews",
+  "vendorDetailWriteReview": "Write a review",
+  "vendorDetailEditYours": "Edit yours",
+  "vendorDetailNoReviews": "No reviews yet. Tried it? Tell everyone what to order!",
+  "vendorDetailShowFewerReviews": "Show fewer reviews",
+  "vendorDetailShowAllReviews": "Show all {count} reviews",
+  "@vendorDetailShowAllReviews": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vendorDetailLockedHeading": "Name, address & directions are Premium",
+  "vendorDetailYou": "You",
+  "vendorSheetModeratorsNote": "Our moderators review every report.",
+  "vendorSheetReasonSpam": "Spam or advertising",
+  "vendorSheetReasonOffensive": "Offensive or abusive",
+  "vendorSheetReasonFakeReview": "Fake review",
+  "vendorSheetReasonNotAboutStall": "Not about this stall",
+  "vendorSheetReasonClosed": "Permanently closed",
+  "vendorSheetReasonWrongLocation": "Wrong location on map",
+  "vendorSheetReasonWrongDetails": "Wrong details (hours, price, menu)",
+  "vendorSheetReasonDuplicate": "Duplicate listing",
+  "vendorSheetReasonInappropriate": "Inappropriate content",
+  "vendorSheetReasonOther": "Other",
+  "vendorSheetDetailsHint": "Anything else we should know? (optional)",
+  "vendorSheetSend": "Send report",
+  "vendorSheetReportThanks": "Thanks for letting us know. Our moderators will review it.",
+  "reviewOptions": "Review options",
+  "reviewEdit": "Edit review",
+  "reviewDelete": "Delete review",
+  "reviewReport": "Report review",
+  "reviewReportThis": "Report this review",
+  "reviewDeleteTitle": "Delete your review?",
+  "reviewDeleteMessage": "Your rating, comment, photos and video will be removed for good.",
+  "reviewDeleted": "Your review was deleted",
+  "reviewUpdated": "Your review was updated",
+  "reviewPosted": "Thanks! Your review is live",
+  "reviewRating1": "Not great",
+  "reviewRating2": "Okay",
+  "reviewRating3": "Good",
+  "reviewRating4": "Really good",
+  "reviewRating5": "Must try!",
+  "reviewTapStars": "Tap the stars to rate this stall.",
+  "reviewPremiumRequired": "This hidden gem is part of Street Zaika Premium.",
+  "reviewAlreadyRatedToday": "You've already rated this stall today. Try again tomorrow.",
+  "reviewAccountSuspended": "This account has been suspended, so it can't post reviews.",
+  "reviewStopUploadingTitle": "Stop uploading?",
+  "reviewStopUploadingMessage": "Your review is already posted. Files that haven't finished uploading won't be added.",
+  "reviewStop": "Stop",
+  "reviewKeepUploading": "Keep uploading",
+  "reviewRemovePhotoTitle": "Remove this photo?",
+  "reviewRemoveVideoTitle": "Remove this video?",
+  "reviewRemoveMediaMessage": "It will be deleted from your review right away.",
+  "reviewRemove": "Remove",
+  "reviewRateTitle": "Rate {name}",
+  "@reviewRateTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Sahu Chai"
+      }
+    }
+  },
+  "reviewUpdateTitle": "Update your review",
+  "reviewHowWasIt": "How was your experience?",
+  "reviewTextHint": "What should people order? How's the taste, hygiene, wait time?",
+  "reviewNameHint": "Your name (optional)",
+  "reviewLogInToTrack": "Log in to keep track of your reviews",
+  "reviewUploadingProgress": "Your review is posted. Uploading {current} of {total}…",
+  "@reviewUploadingProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewPostedFilesMissing": "Your review is posted, but some files aren't on it yet.",
+  "reviewPostedLogInAgain": "Your review is posted. To add your files, log in again and edit your review.",
+  "reviewUploadAgain": "Upload again",
+  "reviewFinishWithout": "Finish without them",
+  "reviewDone": "Done",
+  "reviewPost": "Post review",
+  "reviewSaveChanges": "Save changes",
+  "reviewLogInToAddMedia": "Log in to add photos or video",
+  "mediaAdd": "Add photos / video",
+  "mediaVideoCount": "{count, plural, =1{1 video} other{{count} videos}}",
+  "@mediaVideoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaCountSummary": "{photoCount} of {maxPhotos} photos • {videoCount} of {maxVideos, plural, =1{1 video} other{{maxVideos} videos}}",
+  "@mediaCountSummary": {
+    "placeholders": {
+      "photoCount": {
+        "type": "int"
+      },
+      "maxPhotos": {
+        "type": "int"
+      },
+      "videoCount": {
+        "type": "int"
+      },
+      "maxVideos": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaLimitsHint": "Up to {maxPhotos} photos ({photoSize} each) and {videos} ({videoSize}, {seconds} seconds).",
+  "@mediaLimitsHint": {
+    "placeholders": {
+      "maxPhotos": {
+        "type": "int"
+      },
+      "photoSize": {
+        "type": "String",
+        "example": "10 MB"
+      },
+      "videos": {
+        "type": "String",
+        "example": "1 video"
+      },
+      "videoSize": {
+        "type": "String",
+        "example": "50 MB"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaRemovePhoto": "Remove photo {number}",
+  "@mediaRemovePhoto": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaRemoveVideo": "Remove video {number}",
+  "@mediaRemoveVideo": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaPhotoOnYourReview": "Photo {number} on your review",
+  "@mediaPhotoOnYourReview": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaVideoOnYourReview": "Video {number} on your review",
+  "@mediaVideoOnYourReview": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaPhotoError": "Photo {number}: {error}",
+  "@mediaPhotoError": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaVideoError": "Video {number}: {error}",
+  "@mediaVideoError": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaChoosePhotos": "Choose photos",
+  "mediaChooseVideo": "Choose a video",
+  "mediaTakePhoto": "Take a photo",
+  "mediaRecordVideo": "Record a video",
+  "mediaNoMorePhotos": "No more photos can be added",
+  "mediaNoMoreVideos": "No more videos can be added",
+  "mediaUpToMore": "Up to {count} more",
+  "@mediaUpToMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaUpToSeconds": "Up to {seconds} seconds",
+  "@mediaUpToSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaStateReady": "ready to upload",
+  "mediaStateUploading": "uploading, {percent} percent",
+  "@mediaStateUploading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaStateNotUploaded": "not uploaded",
+  "mediaPendingPhoto": "Photo {number}, {state}",
+  "@mediaPendingPhoto": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "state": {
+        "type": "String",
+        "example": "ready to upload"
+      }
+    }
+  },
+  "mediaPendingVideo": "Video {number}, {state}",
+  "@mediaPendingVideo": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "state": {
+        "type": "String",
+        "example": "ready to upload"
+      }
+    }
+  },
+  "mediaFinishing": "Finishing",
+  "mediaNotUploaded": "Not uploaded",
+  "mediaTooManyPhotos": "{count, plural, =1{A review can have up to {max} photos, so 1 was not added.} other{A review can have up to {max} photos, so {count} were not added.}}",
+  "@mediaTooManyPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaTooManyVideos": "{max, plural, =1{A review can have up to 1 video.} other{A review can have up to {max} videos.}}",
+  "@mediaTooManyVideos": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaFileGone": "This file can't be read any more. Remove it and choose it again.",
+  "mediaViewerPosition": "{index} of {total}",
+  "@mediaViewerPosition": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaPhotoBy": "Photo by {name}",
+  "@mediaPhotoBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaVideoBy": "Video by {name}",
+  "@mediaVideoBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaPhotoNumberBy": "Photo {number} by {name}",
+  "@mediaPhotoNumberBy": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaVideoNumberBy": "Video {number} by {name}",
+  "@mediaVideoNumberBy": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaPhotoByPosition": "Photo by {name}, {index} of {total}",
+  "@mediaPhotoByPosition": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaVideoByPosition": "Video by {name}, {index} of {total}",
+  "@mediaVideoByPosition": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaRatingStars": "{rating} out of 5 stars",
+  "@mediaRatingStars": {
+    "placeholders": {
+      "rating": {
+        "type": "String",
+        "example": "4.5"
+      }
+    }
+  },
+  "mediaPhotoLoadFailed": "This photo couldn't be loaded.",
+  "mediaVideoPlayFailed": "This video couldn't be played.",
+  "mediaPause": "Pause",
+  "mediaPlay": "Play",
+  "mediaProcessing": "Processing",
+  "mediaCouldNotProcess": "Couldn't process",
+  "mediaThumbProcessing": "{label}, processing",
+  "@mediaThumbProcessing": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaThumbFailed": "{label}, could not be processed",
+  "@mediaThumbFailed": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaCustomerTitle": "Customer photos & videos",
+  "mediaThisFile": "This file",
+  "mediaCameraDenied": "Allow camera access for Street Zaika in your phone's settings to use the camera.",
+  "mediaPhotosDenied": "Allow photo access for Street Zaika in your phone's settings to choose files.",
+  "mediaNoCamera": "No camera is available on this device.",
+  "mediaCameraFailed": "The camera couldn't be opened. Please try again.",
+  "mediaPhotosFailed": "Your photos couldn't be opened. Please try again.",
+  "mediaUnreadable": "That file couldn't be read. Please choose another one.",
+  "mediaUnsupportedType": "{name} isn't a supported type. Choose a JPG, PNG, WebP or HEIC photo, or an MP4, MOV or WebM video.",
+  "@mediaUnsupportedType": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "IMG_2041.gif"
+      }
+    }
+  },
+  "mediaPhotoTooLarge": "{name} is {size}. Photos can be up to {max}.",
+  "@mediaPhotoTooLarge": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "IMG_2041.jpg"
+      },
+      "size": {
+        "type": "String",
+        "example": "12.3 MB"
+      },
+      "max": {
+        "type": "String",
+        "example": "10 MB"
+      }
+    }
+  },
+  "mediaVideoTooLarge": "{name} is {size}. Videos can be up to {max}.",
+  "@mediaVideoTooLarge": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "VID_2041.mp4"
+      },
+      "size": {
+        "type": "String",
+        "example": "62.0 MB"
+      },
+      "max": {
+        "type": "String",
+        "example": "50 MB"
+      }
+    }
+  },
+  "mediaVideoTooLong": "{name} is {seconds} seconds long. Videos can be up to {max} seconds.",
+  "@mediaVideoTooLong": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "VID_2041.mp4"
+      },
+      "seconds": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  }
+}

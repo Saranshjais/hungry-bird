@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion } from 'motion/react';
 import { AlertCircle, CheckCircle2, Circle, Eye, EyeOff, Info, Loader2 } from 'lucide-react';
 import { PASSWORD_RULES } from '../../lib/api';
+import { useT } from '../../i18n/LanguageProvider';
 
 // Page shell shared by login / register / verify / forgot / reset (same look as the original login page).
 export function AuthLayout({ title, subtitle, children, below }) {
@@ -81,6 +82,7 @@ export function Field({ label, icon: Icon, hint, id, className = '', inputClassN
 }
 
 export function PasswordField({ label, icon: Icon, id, className = '', ...props }) {
+  const t = useT();
   const [show, setShow] = useState(false);
   const fieldId = id || props.name;
   return (
@@ -101,7 +103,7 @@ export function PasswordField({ label, icon: Icon, id, className = '', ...props 
           type="button"
           onClick={() => setShow((s) => !s)}
           className="absolute inset-y-0 right-0 w-11 flex items-center justify-center text-stone-400 hover:text-stone-700"
-          aria-label={show ? 'Hide password' : 'Show password'}
+          aria-label={show ? t('forms.hidePassword') : t('forms.showPassword')}
         >
           {show ? <EyeOff size={18} /> : <Eye size={18} />}
         </button>
@@ -111,8 +113,9 @@ export function PasswordField({ label, icon: Icon, id, className = '', ...props 
 }
 
 export function PasswordRules({ value }) {
+  const t = useT();
   return (
-    <ul className="mt-2 grid grid-cols-1 gap-1" aria-label="Password requirements">
+    <ul className="mt-2 grid grid-cols-1 gap-1" aria-label={t('forms.passwordRequirements')}>
       {PASSWORD_RULES.map((r) => {
         const ok = r.test(value || '');
         return (
@@ -127,11 +130,12 @@ export function PasswordRules({ value }) {
 }
 
 // Single field for a 6-digit code: works with paste, SMS/email autofill and every screen width.
-export function CodeInput({ value, onChange, id = 'code', autoFocus = false, disabled = false, label = '6-digit code' }) {
+export function CodeInput({ value, onChange, id = 'code', autoFocus = false, disabled = false, label }) {
+  const t = useT();
   return (
     <div>
       <label htmlFor={id} className="block text-sm font-bold text-stone-700 mb-2">
-        {label}
+        {label ?? t('forms.codeLabel')}
       </label>
       <input
         id={id}
@@ -166,9 +170,10 @@ export function SubmitButton({ loading, children, disabled, className = '', ...p
   );
 }
 
-export function PageSpinner({ label = 'Loading' }) {
+export function PageSpinner({ label }) {
+  const t = useT();
   return (
-    <div className="min-h-screen flex items-center justify-center bg-stone-50" role="status" aria-label={label}>
+    <div className="min-h-screen flex items-center justify-center bg-stone-50" role="status" aria-label={label ?? t('forms.loading')}>
       <div className="w-10 h-10 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
     </div>
   );

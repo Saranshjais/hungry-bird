@@ -23,6 +23,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'responsive/fixtures.dart';
 import 'responsive/harness.dart';
+import 'package:street_zaika_app/l10n/l10n.dart';
 
 Future<LocalStore> _boot(
   WidgetTester tester, {
@@ -205,7 +206,7 @@ void main() {
     await tester.ensureVisible(find.widgetWithText(FilledButton, 'Update password'));
     await tester.tap(find.widgetWithText(FilledButton, 'Update password'));
     await settle(tester);
-    expect(find.text(authErrorMessage(ApiException('x', code: ApiErrorCode.tooManyAttempts))), findsOneWidget);
+    expect(find.text(authErrorMessage(lookupAppLocalizations(const Locale('en')), ApiException('x', code: ApiErrorCode.tooManyAttempts))), findsOneWidget);
   });
 
   testWidgets('trail stops linked to a stall open that stall', (tester) async {

@@ -8,6 +8,7 @@ import '../../services/street_zaika_api.dart';
 import '../../state/auth_provider.dart';
 import '../../widgets/common.dart';
 import 'auth_widgets.dart';
+import '../../l10n/l10n.dart';
 
 /// Step 2 of "Forgot password?": the emailed code plus a new password.
 ///
@@ -62,11 +63,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       await context.read<StreetZaikaApi>().forgotPassword(widget.email);
       if (!mounted) return;
       _cooldown.start(ResendCooldown.defaultSeconds);
-      setState(() => _info = 'If ${widget.email} has a Street Zaika account, a new code is on its way.');
+      setState(() => _info = context.l10n.resetCodeResent(widget.email));
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.code == ApiErrorCode.rateLimited) _cooldown.start(e.retryAfter ?? ResendCooldown.defaultSeconds);
-      setState(() => _error = authErrorMessage(e, sending: true));
+      setState(() => _error = authErrorMessage(context.l10n, e, sending: true));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -75,7 +76,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   Future<void> _submit() async {
     final codeOk = _code.text.trim().length == 6;
     final formOk = _form.currentState!.validate();
-    if (!codeOk) setState(() => _error = 'Enter the 6-digit code from the email.');
+    if (!codeOk) setState(() => _error = context.l10n.authEnterCode);
     if (!codeOk || !formOk) return;
     FocusScope.of(context).unfocus();
     setState(() {
@@ -95,7 +96,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       if (auth.isLoggedIn && auth.user?.email.toLowerCase() == widget.email.toLowerCase()) await auth.logout();
       if (mounted) setState(() => _done = true);
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = authErrorMessage(e));
+      if (mounted) setState(() => _error = authErrorMessage(context.l10n, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -113,6 +114,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final muted = theme.colorScheme.onSurfaceVariant;
     final padding = readableInsets(context, const EdgeInsets.fromLTRB(24, 0, 24, 24), maxWidth: 480);
 
@@ -135,14 +137,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                Text('Password updated', style: theme.textTheme.headlineMedium),
+                Text(l.resetDoneTitle, style: theme.textTheme.headlineMedium),
                 const SizedBox(height: 6),
                 Text(
-                  'For your security we\'ve logged your account out on every device. Log in again with your new password.',
+                  l.resetDoneBody,
                   style: theme.textTheme.bodyLarge?.copyWith(color: muted),
                 ),
                 const SizedBox(height: 28),
-                FilledButton(onPressed: _backToLogin, child: const Text('Back to log in')),
+                FilledButton(onPressed: _backToLogin, child: Text(l.resetBackToLogin)),
               ],
             ),
           ),
@@ -163,14 +165,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 children: [
                   const AuthIconBadge(icon: Icons.password_rounded),
                   const SizedBox(height: 20),
-                  Text('Set a new password', style: theme.textTheme.headlineMedium),
+                  Text(l.resetTitle, style: theme.textTheme.headlineMedium),
                   const SizedBox(height: 6),
                   Text.rich(
-                    TextSpan(children: [
-                      const TextSpan(text: 'Enter the 6-digit code we sent to '),
-                      TextSpan(text: widget.email, style: TextStyle(fontWeight: FontWeight.w800, color: theme.colorScheme.onSurface)),
-                      const TextSpan(text: ' and choose a new password.'),
-                    ]),
+                    TextSpan(
+                      children: slotSpans(l.resetEnterCode(kSlot1), [
+                        TextSpan(text: widget.email, style: TextStyle(fontWeight: FontWeight.w800, color: theme.colorScheme.onSurface)),
+                      ]),
+                    ),
                     style: theme.textTheme.bodyLarge?.copyWith(color: muted),
                   ),
                   const SizedBox(height: 24),
@@ -178,7 +180,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   const SizedBox(height: 14),
                   PasswordField(
                     controller: _password,
-                    label: 'New password',
+                    label: l.passwordNew,
                     autofillHints: const [AutofillHints.newPassword],
                     textInputAction: TextInputAction.next,
                     validator: validateNewPassword,
@@ -187,10 +189,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   const SizedBox(height: 14),
                   PasswordField(
                     controller: _confirm,
-                    label: 'Confirm new password',
+                    label: l.passwordConfirmNew,
                     textInputAction: TextInputAction.done,
                     onSubmitted: (_) => _submit(),
-                    validator: (v) => v != _password.text ? 'Passwords don\'t match' : null,
+                    validator: (v) => v != _password.text ? l.authPasswordsDontMatch : null,
                   ),
                   if (_error != null) FormErrorBanner(message: _error!),
                   if (_info != null && _error == null) FormInfoBanner(message: _info!),
@@ -199,12 +201,12 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     onPressed: _busy ? null : _submit,
                     child: _busy
                         ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                        : const Text('Update password'),
+                        : Text(l.passwordUpdate),
                   ),
                   const SizedBox(height: 8),
                   ResendCodeButton(cooldown: _cooldown, sending: _sending, onPressed: _resend),
                   Text(
-                    'Codes work for 10 minutes. Can\'t find the email? Check your spam folder.',
+                    l.authCodeHelp,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall?.copyWith(color: muted),
                   ),

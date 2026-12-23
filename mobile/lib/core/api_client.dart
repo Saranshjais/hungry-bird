@@ -79,8 +79,11 @@ enum ApiErrorCode {
 }
 
 class ApiException implements Exception {
-  ApiException(this.message, {this.statusCode, this.code, this.retryAfter, this.attemptsLeft, this.isCancelled = false});
+  ApiException(this.message,
+      {this.statusCode, this.code, this.retryAfter, this.attemptsLeft, this.isCancelled = false, this.isTimeout = false});
 
+  /// The server's own sentence (English). Show `describeError(context.l10n, e)` instead, which
+  /// translates every known case and only falls back to this text.
   final String message;
 
   /// HTTP status, or null when the request never reached the server.
@@ -97,6 +100,9 @@ class ApiException implements Exception {
 
   /// An upload stopped by the app itself (see [ApiClient.upload]), not a failure to report.
   final bool isCancelled;
+
+  /// The server didn't answer in time (as opposed to being unreachable).
+  final bool isTimeout;
 
   bool get isUnauthorized => statusCode == 401;
   bool get isForbidden => statusCode == 403;
@@ -227,7 +233,7 @@ class ApiClient {
       final streamed = await _client.send(request).timeout(timeout);
       response = await http.Response.fromStream(streamed);
     } on TimeoutException {
-      throw ApiException('The server is taking too long to respond. Please try again.');
+      throw ApiException('The server is taking too long to respond. Please try again.', isTimeout: true);
     } on http.ClientException {
       throw ApiException('Could not reach Street Zaika. Check your internet connection.');
     } catch (_) {

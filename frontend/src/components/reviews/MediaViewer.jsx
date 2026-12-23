@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Flag, ImageOff, Loader2, X } from 'lucide-react';
 import StarRow from './StarRow';
+import { useT } from '../../i18n/LanguageProvider';
 
 const SWIPE_PX = 50;
 const VIDEO_CONTROLS_PX = 72; // swipes starting on the video's own control bar belong to the seek slider
@@ -14,10 +15,11 @@ const roundBtn = 'w-11 h-11 flex items-center justify-center rounded-full bg-bla
 
 function Photo({ media, alt }) {
   const [state, setState] = useState('loading');
+  const t = useT();
   if (state === 'error') {
     return (
       <div className="flex flex-col items-center gap-2 text-stone-300 text-sm font-semibold">
-        <ImageOff size={32} /> This photo couldn&apos;t be loaded.
+        <ImageOff size={32} /> {t('reviewUi.viewer.photoFailed')}
       </div>
     );
   }
@@ -40,12 +42,13 @@ function Photo({ media, alt }) {
 function Clip({ media, label, paused }) {
   const ref = useRef(null);
   const [failed, setFailed] = useState(false);
+  const t = useT();
   useEffect(() => {
     const video = ref.current;
     return () => video?.pause();
   }, []);
   useEffect(() => { if (paused) ref.current?.pause(); }, [paused]);
-  if (failed) return <p className="text-stone-300 text-sm font-semibold">This video couldn&apos;t be played.</p>;
+  if (failed) return <p className="text-stone-300 text-sm font-semibold">{t('reviewUi.viewer.videoFailed')}</p>;
   return (
     <video
       ref={ref}
@@ -67,9 +70,10 @@ export default function MediaViewer({ items, startIndex = 0, paused = false, onR
   const closeRef = useRef(null);
   const reportRef = useRef(null);
   const touch = useRef(null);
+  const t = useT();
   const count = items.length;
   const { media, review } = items[index];
-  const author = review.author_name || 'Anonymous';
+  const author = review.author_name || t('reviewUi.anonymous');
   const isVideo = media.type === 'video';
   const go = useCallback((step) => setIndex((i) => (i + step + count) % count), [count]);
 
@@ -130,7 +134,7 @@ export default function MediaViewer({ items, startIndex = 0, paused = false, onR
     if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx > 0 ? -1 : 1);
   };
 
-  const label = `${isVideo ? 'Video' : 'Photo'} by ${author}`;
+  const label = isVideo ? t('reviewUi.viewer.videoBy', { author }) : t('reviewUi.viewer.photoBy', { author });
   const canReport = !review.is_mine && typeof review.id === 'number';
 
   return (
@@ -138,7 +142,7 @@ export default function MediaViewer({ items, startIndex = 0, paused = false, onR
       ref={rootRef}
       role="dialog"
       aria-modal="true"
-      aria-label="Customer photos and videos"
+      aria-label={t('reviewUi.viewer.title')}
       inert={paused}
       className="fixed inset-0 z-[65] flex flex-col bg-stone-950 text-white overscroll-contain"
     >
@@ -146,7 +150,7 @@ export default function MediaViewer({ items, startIndex = 0, paused = false, onR
         <span aria-live="polite" className="pl-2 text-sm font-bold text-stone-300 tabular-nums">
           {index + 1} / {count}<span className="sr-only">, {label}</span>
         </span>
-        <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className={roundBtn}><X size={20} /></button>
+        <button ref={closeRef} type="button" onClick={onClose} aria-label={t('common.close')} className={roundBtn}><X size={20} /></button>
       </div>
 
       <div
@@ -163,8 +167,8 @@ export default function MediaViewer({ items, startIndex = 0, paused = false, onR
         </div>
         {count > 1 && (
           <>
-            <button type="button" onClick={() => go(-1)} aria-label="Previous" className={`${roundBtn} absolute left-2 top-1/2 -translate-y-1/2`}><ChevronLeft size={22} /></button>
-            <button type="button" onClick={() => go(1)} aria-label="Next" className={`${roundBtn} absolute right-2 top-1/2 -translate-y-1/2`}><ChevronRight size={22} /></button>
+            <button type="button" onClick={() => go(-1)} aria-label={t('reviewUi.viewer.previous')} className={`${roundBtn} absolute left-2 top-1/2 -translate-y-1/2`}><ChevronLeft size={22} /></button>
+            <button type="button" onClick={() => go(1)} aria-label={t('reviewUi.viewer.next')} className={`${roundBtn} absolute right-2 top-1/2 -translate-y-1/2`}><ChevronRight size={22} /></button>
           </>
         )}
       </div>
@@ -173,7 +177,7 @@ export default function MediaViewer({ items, startIndex = 0, paused = false, onR
         <div className="min-w-0">
           <p className="text-sm font-bold text-white truncate">{author}</p>
           <StarRow value={review.rating_value} size={13} onDark />
-          <span className="sr-only">{Math.round(review.rating_value)} out of 5 stars</span>
+          <span className="sr-only">{t('reviewUi.viewer.stars', { rating: Math.round(review.rating_value) })}</span>
         </div>
         {canReport && (
           <button
@@ -182,7 +186,7 @@ export default function MediaViewer({ items, startIndex = 0, paused = false, onR
             onClick={() => onReport(review)}
             className="flex-shrink-0 min-h-[40px] px-3 -mr-3 inline-flex items-center gap-1.5 text-xs font-bold text-stone-300 hover:text-white"
           >
-            <Flag size={13} /> Report
+            <Flag size={13} /> {t('reviewUi.report')}
           </button>
         )}
       </div>

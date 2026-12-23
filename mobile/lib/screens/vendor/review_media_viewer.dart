@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../core/formatters.dart';
+import '../../l10n/l10n.dart';
 import '../../models/review_media.dart';
 import '../../widgets/common.dart';
 import 'review_media_widgets.dart';
@@ -62,7 +63,7 @@ class _ReviewMediaViewerState extends State<ReviewMediaViewer> {
       context,
       targetType: 'review',
       targetId: widget.entries[_index].review.id,
-      title: 'Report this review',
+      title: context.l10n.reviewReportThis,
     );
     if (mounted) setState(() => _covered = false);
   }
@@ -70,6 +71,7 @@ class _ReviewMediaViewerState extends State<ReviewMediaViewer> {
   @override
   Widget build(BuildContext context) {
     final review = widget.entries[_index].review;
+    final l = context.l10n;
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
@@ -78,17 +80,17 @@ class _ReviewMediaViewerState extends State<ReviewMediaViewer> {
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          tooltip: 'Close',
+          tooltip: l.commonClose,
           icon: const Icon(Icons.close_rounded),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text(
-          '${_index + 1} of ${widget.entries.length}',
+          l.mediaViewerPosition(_index + 1, widget.entries.length),
           style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
         ),
         actions: [
           if (!review.isMine)
-            IconButton(tooltip: 'Report review', icon: const Icon(Icons.flag_outlined), onPressed: _report),
+            IconButton(tooltip: l.reviewReport, icon: const Icon(Icons.flag_outlined), onPressed: _report),
         ],
       ),
       body: Column(
@@ -109,7 +111,7 @@ class _ReviewMediaViewerState extends State<ReviewMediaViewer> {
                 }),
                 itemBuilder: (_, i) {
                   final (:review, :media) = widget.entries[i];
-                  final label = '${media.isVideo ? 'Video' : 'Photo'} by ${review.authorName}';
+                  final label = media.isVideo ? l.mediaVideoBy(review.authorName) : l.mediaPhotoBy(review.authorName);
                   return media.isVideo
                       ? _VideoPage(
                           key: ValueKey(media.id),
@@ -151,7 +153,7 @@ class _ReviewMediaViewerState extends State<ReviewMediaViewer> {
                           ),
                           const SizedBox(height: 2),
                           Semantics(
-                            label: '${Fmt.rating(review.rating)} out of 5 stars',
+                            label: l.mediaRatingStars(Fmt.rating(review.rating)),
                             child: StarRow(rating: review.rating, size: 15),
                           ),
                         ],
@@ -224,7 +226,7 @@ class _PhotoPageState extends State<_PhotoPage> {
               fit: BoxFit.contain,
               fadeInDuration: const Duration(milliseconds: 150),
               placeholder: (_, __) => const Center(child: CircularProgressIndicator()),
-              errorWidget: (_, __, ___) => const _Unavailable(message: 'This photo couldn\'t be loaded.'),
+              errorWidget: (context, __, ___) => _Unavailable(message: context.l10n.mediaPhotoLoadFailed),
             ),
           ),
         ),
@@ -320,7 +322,7 @@ class _VideoPageState extends State<_VideoPage> with WidgetsBindingObserver {
       valueListenable: controller,
       builder: (context, value, _) {
         if (_failed || value.hasError) {
-          return _Unavailable(message: 'This video couldn\'t be played.', onRetry: () => _open(play: true));
+          return _Unavailable(message: context.l10n.mediaVideoPlayFailed, onRetry: () => _open(play: true));
         }
         if (!value.isInitialized) return const Center(child: CircularProgressIndicator());
         final length = value.duration.inMilliseconds.toDouble();
@@ -356,7 +358,7 @@ class _VideoPageState extends State<_VideoPage> with WidgetsBindingObserver {
               child: Row(
                 children: [
                   IconButton(
-                    tooltip: value.isPlaying ? 'Pause' : 'Play',
+                    tooltip: value.isPlaying ? context.l10n.mediaPause : context.l10n.mediaPlay,
                     color: Colors.white,
                     icon: Icon(value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded),
                     onPressed: _toggle,
@@ -410,7 +412,7 @@ class _Unavailable extends StatelessWidget {
             Text(message, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
             if (onRetry != null) ...[
               const SizedBox(height: 12),
-              TextButton(onPressed: onRetry, child: const Text('Try again')),
+              TextButton(onPressed: onRetry, child: Text(context.l10n.commonTryAgain)),
             ],
           ],
         ),

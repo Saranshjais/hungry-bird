@@ -9,6 +9,7 @@ import 'package:video_player/video_player.dart';
 import '../../core/api_client.dart';
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../models/review.dart';
 import '../../models/review_media.dart';
 import '../../models/vendor.dart';
@@ -86,7 +87,8 @@ class _ReviewSheetState extends State<_ReviewSheet> {
   /// Set once the review is on the server; only its files are left to do.
   RateResult? _saved;
 
-  static const _labels = ['', 'Not great', 'Okay', 'Good', 'Really good', 'Must try!'];
+  static List<String> _labels(AppLocalizations l) =>
+      ['', l.reviewRating1, l.reviewRating2, l.reviewRating3, l.reviewRating4, l.reviewRating5];
 
   /// What was typed before leaving for the camera or picker (Android may close the app meanwhile).
   static const _kDraft = 'review_media_draft';
@@ -123,7 +125,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
   Future<void> _submit() async {
     if (_busy) return;
     if (_rating == 0) {
-      setState(() => _error = 'Tap the stars to rate this stall.');
+      setState(() => _error = context.l10n.reviewTapStars);
       return;
     }
     setState(() {
@@ -145,11 +147,12 @@ class _ReviewSheetState extends State<_ReviewSheet> {
         context.push('/login?reason=review');
         return;
       }
+      final l = context.l10n;
       setState(() => _error = switch (e.code) {
-            ApiErrorCode.premiumRequired => 'This hidden gem is part of Street Zaika Premium.',
-            ApiErrorCode.rateLimited => 'You\'ve already rated this stall today. Try again tomorrow.',
-            ApiErrorCode.accountSuspended => 'This account has been suspended, so it can\'t post reviews.',
-            _ => e.message,
+            ApiErrorCode.premiumRequired => l.reviewPremiumRequired,
+            ApiErrorCode.rateLimited => l.reviewAlreadyRatedToday,
+            ApiErrorCode.accountSuspended => l.reviewAccountSuspended,
+            _ => describeError(l, e),
           });
       return;
     } finally {
@@ -183,12 +186,13 @@ class _ReviewSheetState extends State<_ReviewSheet> {
     if (_saving || _confirming) return;
     if (_media.isUploading) {
       _confirming = true;
+      final l = context.l10n;
       final stop = await confirmDialog(
         context,
-        title: 'Stop uploading?',
-        message: 'Your review is already posted. Files that haven\'t finished uploading won\'t be added.',
-        confirmLabel: 'Stop',
-        cancelLabel: 'Keep uploading',
+        title: l.reviewStopUploadingTitle,
+        message: l.reviewStopUploadingMessage,
+        confirmLabel: l.reviewStop,
+        cancelLabel: l.reviewKeepUploading,
       );
       _confirming = false;
       if (!stop || !mounted) return;
@@ -254,19 +258,20 @@ class _ReviewSheetState extends State<_ReviewSheet> {
   Future<void> _removeExisting(ReviewMedia media) async {
     final review = _saved?.review ?? widget.existing;
     if (review == null || _busy) return;
-    final what = media.isVideo ? 'video' : 'photo';
+    final l = context.l10n;
     final ok = await confirmDialog(
       context,
-      title: 'Remove this $what?',
-      message: 'It will be deleted from your review right away.',
-      confirmLabel: 'Remove',
+      title: media.isVideo ? l.reviewRemoveVideoTitle : l.reviewRemovePhotoTitle,
+      message: l.reviewRemoveMediaMessage,
+      confirmLabel: l.reviewRemove,
+      cancelLabel: l.commonCancel,
     );
     if (!ok || !mounted || _busy) return;
     try {
       await _media.removeExisting(review.id, media);
       widget.onMediaChanged?.call(_media.existing);
     } on ApiException catch (e) {
-      if (mounted) _media.setProblems([e.message]);
+      if (mounted) _media.setProblems([describeError(context.l10n, e)]);
     }
   }
 
@@ -280,6 +285,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final loggedIn = context.watch<AuthProvider>().isLoggedIn;
     final limits = context.watch<AppConfigProvider>().settings.reviewMedia;
     _media.limits = limits;
@@ -297,11 +303,11 @@ class _ReviewSheetState extends State<_ReviewSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(widget.existing == null ? 'Rate ${widget.vendor.displayName}' : 'Update your review',
+                    Text(widget.existing == null ? l.reviewRateTitle(widget.vendor.displayName) : l.reviewUpdateTitle,
                         style: theme.textTheme.titleLarge, textAlign: TextAlign.center),
                     const SizedBox(height: 4),
                     Text(
-                      'How was your experience?',
+                      l.reviewHowWasIt,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
@@ -316,7 +322,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
                     // with large text instead of clipping the label.
                     ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 22),
-                      child: Text(_labels[_rating],
+                      child: Text(_labels(l)[_rating],
                           textAlign: TextAlign.center,
                           style: const TextStyle(color: AppColors.brand, fontWeight: FontWeight.w800)),
                     ),
@@ -327,8 +333,8 @@ class _ReviewSheetState extends State<_ReviewSheet> {
                       maxLines: 4,
                       maxLength: 500,
                       textCapitalization: TextCapitalization.sentences,
-                      decoration: const InputDecoration(
-                        hintText: 'What should people order? How\'s the taste, hygiene, wait time?',
+                      decoration: InputDecoration(
+                        hintText: l.reviewTextHint,
                       ),
                     ),
                     if (limits.enabled || _media.existing.isNotEmpty || _media.pending.isNotEmpty) ...[
@@ -342,12 +348,12 @@ class _ReviewSheetState extends State<_ReviewSheet> {
                         controller: _name,
                         maxLength: 60,
                         textCapitalization: TextCapitalization.words,
-                        decoration: const InputDecoration(
-                            hintText: 'Your name (optional)', prefixIcon: Icon(Icons.person_outline_rounded)),
+                        decoration: InputDecoration(
+                            hintText: l.reviewNameHint, prefixIcon: const Icon(Icons.person_outline_rounded)),
                       ),
                       TextButton(
                         onPressed: _busy ? null : _logIn,
-                        child: const Text('Log in to keep track of your reviews'),
+                        child: Text(l.reviewLogInToTrack),
                       ),
                     ],
                     if (_error != null)
@@ -382,33 +388,32 @@ class _ReviewSheetState extends State<_ReviewSheet> {
 
   List<Widget> _actions(ThemeData theme, {required bool loggedIn}) {
     final strong = theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700);
+    final l = context.l10n;
     if (_media.isUploading) {
       return [
         Text(
-          'Your review is posted. Uploading ${_media.current} of ${_media.total}…',
+          l.reviewUploadingProgress(_media.current, _media.total),
           textAlign: TextAlign.center,
           style: strong,
         ),
         const SizedBox(height: 4),
-        TextButton(onPressed: _requestClose, child: const Text('Stop')),
+        TextButton(onPressed: _requestClose, child: Text(l.reviewStop)),
       ];
     }
     if (_saved != null) {
       return [
         Text(
-          loggedIn
-              ? 'Your review is posted, but some files aren\'t on it yet.'
-              : 'Your review is posted. To add your files, log in again and edit your review.',
+          loggedIn ? l.reviewPostedFilesMissing : l.reviewPostedLogInAgain,
           textAlign: TextAlign.center,
           style: strong,
         ),
         const SizedBox(height: 12),
         if (loggedIn && _media.canUpload) ...[
-          FilledButton(onPressed: _busy ? null : _upload, child: const Text('Upload again')),
+          FilledButton(onPressed: _busy ? null : _upload, child: Text(l.reviewUploadAgain)),
           const SizedBox(height: 4),
-          TextButton(onPressed: _busy ? null : _close, child: const Text('Finish without them')),
+          TextButton(onPressed: _busy ? null : _close, child: Text(l.reviewFinishWithout)),
         ] else
-          FilledButton(onPressed: _busy ? null : _close, child: const Text('Done')),
+          FilledButton(onPressed: _busy ? null : _close, child: Text(l.reviewDone)),
       ];
     }
     return [
@@ -417,26 +422,27 @@ class _ReviewSheetState extends State<_ReviewSheet> {
         child: _saving
             ? const SizedBox(
                 width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-            : Text(widget.existing == null ? 'Post review' : 'Save changes'),
+            : Text(widget.existing == null ? l.reviewPost : l.reviewSaveChanges),
       ),
     ];
   }
 
   Widget _mediaSection(ThemeData theme, {required ReviewMediaConfig limits, required bool loggedIn}) {
+    final l = context.l10n;
     if (!loggedIn) {
       // After a session ran out mid-upload the message below the form explains what to do.
       if (_saved != null) return const SizedBox.shrink();
       return OutlinedButton.icon(
         onPressed: _busy ? null : _logIn,
         icon: const Icon(Icons.add_a_photo_outlined, size: 20),
-        label: const Text('Log in to add photos or video', textAlign: TextAlign.center),
+        label: Text(l.reviewLogInToAddMedia, textAlign: TextAlign.center),
       );
     }
     final existing = _media.existing;
     final pending = _media.pending;
     final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     const danger = TextStyle(color: AppColors.danger, fontSize: 13, fontWeight: FontWeight.w600);
-    final videos = '${limits.maxVideos} ${limits.maxVideos == 1 ? 'video' : 'videos'}';
+    final videos = l.mediaVideoCount(limits.maxVideos);
     final canAdd = limits.enabled && !_media.isUploading && (_media.photosLeft > 0 || _media.videosLeft > 0);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -447,15 +453,18 @@ class _ReviewSheetState extends State<_ReviewSheet> {
               for (final (i, media) in existing.indexed)
                 _RemovableTile(
                   key: ValueKey(media.id),
-                  removeLabel: 'Remove ${media.isVideo ? 'video' : 'photo'} ${i + 1}',
+                  removeLabel: media.isVideo ? l.mediaRemoveVideo(i + 1) : l.mediaRemovePhoto(i + 1),
                   onRemove: _busy ? null : () => _removeExisting(media),
                   child: ReviewMediaThumb(
-                      media: media, label: '${media.isVideo ? 'Video' : 'Photo'} ${i + 1} on your review'),
+                      media: media,
+                      label: media.isVideo ? l.mediaVideoOnYourReview(i + 1) : l.mediaPhotoOnYourReview(i + 1)),
                 ),
               for (final (i, item) in pending.indexed)
                 _RemovableTile(
                   key: ObjectKey(item),
-                  removeLabel: 'Remove ${item.isVideo ? 'video' : 'photo'} ${existing.length + i + 1}',
+                  removeLabel: item.isVideo
+                      ? l.mediaRemoveVideo(existing.length + i + 1)
+                      : l.mediaRemovePhoto(existing.length + i + 1),
                   onRemove: _busy ? null : () => _removePending(item),
                   child: _PendingTile(item: item, number: existing.length + i + 1),
                 ),
@@ -463,7 +472,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
           ),
           const SizedBox(height: 6),
           if (limits.enabled)
-            Text('${_media.photoCount} of ${limits.maxPhotos} photos • ${_media.videoCount} of $videos', style: muted),
+            Text(l.mediaCountSummary(_media.photoCount, limits.maxPhotos, _media.videoCount, limits.maxVideos), style: muted),
           const SizedBox(height: 8),
         ],
         for (final (i, item) in pending.indexed)
@@ -473,10 +482,15 @@ class _ReviewSheetState extends State<_ReviewSheet> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text('${item.isVideo ? 'Video' : 'Photo'} ${existing.length + i + 1}: ${item.error}', style: danger),
+                    child: Text(
+                      item.isVideo
+                          ? l.mediaVideoError(existing.length + i + 1, item.error ?? '')
+                          : l.mediaPhotoError(existing.length + i + 1, item.error ?? ''),
+                      style: danger,
+                    ),
                   ),
                   if (item.canRetry && _saved != null)
-                    TextButton(onPressed: _busy ? null : () => _upload(only: item), child: const Text('Retry')),
+                    TextButton(onPressed: _busy ? null : () => _upload(only: item), child: Text(l.commonRetry)),
                 ],
               ),
             ),
@@ -488,13 +502,13 @@ class _ReviewSheetState extends State<_ReviewSheet> {
             icon: _picking
                 ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2.2))
                 : const Icon(Icons.add_a_photo_outlined, size: 20),
-            label: const Text('Add photos / video', textAlign: TextAlign.center),
+            label: Text(l.mediaAdd, textAlign: TextAlign.center),
           ),
           if (existing.isEmpty && pending.isEmpty) ...[
             const SizedBox(height: 6),
             Text(
-              'Up to ${limits.maxPhotos} photos (${Fmt.megabytes(limits.maxPhotoBytes)} each) and $videos '
-              '(${Fmt.megabytes(limits.maxVideoBytes)}, ${limits.maxVideoSeconds} seconds).',
+              l.mediaLimitsHint(limits.maxPhotos, Fmt.megabytes(limits.maxPhotoBytes), videos,
+                  Fmt.megabytes(limits.maxVideoBytes), limits.maxVideoSeconds),
               textAlign: TextAlign.center,
               style: muted,
             ),
@@ -563,19 +577,20 @@ class _MediaSourceSheet extends StatelessWidget {
           onTap: () => Navigator.of(context).pop(source),
         );
 
-    final photos = photosLeft == 0 ? 'No more photos can be added' : 'Up to $photosLeft more';
-    final video = videosLeft == 0 ? 'No more videos can be added' : 'Up to $maxVideoSeconds seconds';
+    final l = context.l10n;
+    final photos = photosLeft == 0 ? l.mediaNoMorePhotos : l.mediaUpToMore(photosLeft);
+    final video = videosLeft == 0 ? l.mediaNoMoreVideos : l.mediaUpToSeconds(maxVideoSeconds);
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            option(MediaSource.photos, Icons.photo_library_outlined, 'Choose photos', photos, enabled: photosLeft > 0),
-            option(MediaSource.video, Icons.video_library_outlined, 'Choose a video', video, enabled: videosLeft > 0),
+            option(MediaSource.photos, Icons.photo_library_outlined, l.mediaChoosePhotos, photos, enabled: photosLeft > 0),
+            option(MediaSource.video, Icons.video_library_outlined, l.mediaChooseVideo, video, enabled: videosLeft > 0),
             if (hasCamera) ...[
-              option(MediaSource.takePhoto, Icons.photo_camera_outlined, 'Take a photo', photos, enabled: photosLeft > 0),
-              option(MediaSource.recordVideo, Icons.videocam_outlined, 'Record a video', video, enabled: videosLeft > 0),
+              option(MediaSource.takePhoto, Icons.photo_camera_outlined, l.mediaTakePhoto, photos, enabled: photosLeft > 0),
+              option(MediaSource.recordVideo, Icons.videocam_outlined, l.mediaRecordVideo, video, enabled: videosLeft > 0),
             ],
           ],
         ),
@@ -637,14 +652,15 @@ class _PendingTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final failed = item.state == PendingState.failed;
     final percent = (item.progress * 100).round();
+    final l = context.l10n;
     final state = switch (item.state) {
-      PendingState.waiting => 'ready to upload',
-      PendingState.uploading => 'uploading, $percent percent',
-      PendingState.failed => 'not uploaded',
+      PendingState.waiting => l.mediaStateReady,
+      PendingState.uploading => l.mediaStateUploading(percent),
+      PendingState.failed => l.mediaStateNotUploaded,
     };
     return Semantics(
       image: true,
-      label: '${item.isVideo ? 'Video' : 'Photo'} $number, $state',
+      label: item.isVideo ? l.mediaPendingVideo(number, state) : l.mediaPendingPhoto(number, state),
       excludeSemantics: true,
       child: Container(
         clipBehavior: Clip.antiAlias,
@@ -669,7 +685,7 @@ class _PendingTile extends StatelessWidget {
             if (item.state == PendingState.uploading)
               MediaTileStatus(
                 dark: true,
-                label: item.progress < 1 ? '$percent%' : 'Finishing',
+                label: item.progress < 1 ? '$percent%' : l.mediaFinishing,
                 indicator: SizedBox.square(
                   dimension: 26,
                   child: CircularProgressIndicator(
@@ -680,10 +696,10 @@ class _PendingTile extends StatelessWidget {
                 ),
               )
             else if (failed)
-              const MediaTileStatus(
+              MediaTileStatus(
                 dark: true,
-                label: 'Not uploaded',
-                indicator: Icon(Icons.error_outline_rounded, size: 24, color: Color(0xFFFCA5A5)),
+                label: l.mediaNotUploaded,
+                indicator: const Icon(Icons.error_outline_rounded, size: 24, color: Color(0xFFFCA5A5)),
               )
             else if (item.isVideo)
               VideoBadge(duration: item.duration),

@@ -1,4 +1,5 @@
 import '../core/formatters.dart';
+import '../l10n/l10n.dart';
 import 'user.dart';
 
 /// A fixed-duration Premium pass ("Monthly pass — 30 days"). Paying extends `premium_until`.
@@ -37,12 +38,12 @@ class PremiumPlan {
   String extensionLabel(DateTime? currentUntil, {DateTime? now}) {
     final active = currentUntil != null && currentUntil.isAfter((now ?? DateTime.now()).toUtc());
     final end = Fmt.date(extendsUntil(currentUntil, now: now));
-    return active ? 'Extends Premium to $end' : 'Premium until $end';
+    return active ? currentL10n.premiumExtendsTo(end) : currentL10n.premiumUntil(end);
   }
 
   factory PremiumPlan.fromJson(Map<String, dynamic> json) => PremiumPlan(
         id: asInt(json['id']),
-        name: asString(json['name']) ?? 'Premium pass',
+        name: asString(json['name']) ?? currentL10n.premiumPassDefaultName,
         description: asString(json['description']),
         pricePaise: asInt(json['price_paise']),
         priceDisplay: asString(json['price_display']),
@@ -97,11 +98,11 @@ class PremiumEvent {
 
   /// "Pass purchased", "Premium granted by Street Zaika", …
   String get title => switch (kind) {
-        'purchase' || 'payment' => 'Pass purchased',
-        'grant' => 'Premium granted by Street Zaika',
-        'extend' => 'Premium extended by Street Zaika',
-        'revoke' => 'Premium ended by Street Zaika',
-        _ => 'Premium updated',
+        'purchase' || 'payment' => currentL10n.premiumEventPurchased,
+        'grant' => currentL10n.premiumEventGranted,
+        'extend' => currentL10n.premiumEventExtended,
+        'revoke' => currentL10n.premiumEventEnded,
+        _ => currentL10n.premiumEventUpdated,
       };
 
   factory PremiumEvent.fromJson(Map<String, dynamic> json) => PremiumEvent(

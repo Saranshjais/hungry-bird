@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'dart:ui' show Locale;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -14,6 +16,7 @@ import 'package:street_zaika_app/models/trail.dart';
 import 'package:street_zaika_app/models/user.dart';
 import 'package:street_zaika_app/models/vendor.dart';
 import 'package:street_zaika_app/screens/auth/auth_widgets.dart';
+import 'package:street_zaika_app/l10n/l10n.dart';
 
 void main() {
   group('Vendor.fromJson', () {
@@ -423,11 +426,12 @@ void main() {
     });
 
     test('INVALID_CODE carries attempts_left into the message', () async {
+      final english = lookupAppLocalizations(const Locale('en'));
       final e = await fail(400, {'error': 'nope', 'code': 'INVALID_CODE', 'attempts_left': 3});
       expect(e.attemptsLeft, 3);
-      expect(authErrorMessage(e), contains('3 tries left'));
+      expect(authErrorMessage(english, e), contains('3 tries left'));
       final rate = await fail(429, {'error': 'wait', 'code': 'RATE_LIMITED', 'resend_after': 42});
-      expect(authErrorMessage(rate, sending: true), contains('42 seconds'));
+      expect(authErrorMessage(english, rate, sending: true), contains('42 seconds'));
     });
 
     test('a 401 on a request that sent the token ends the session once', () async {

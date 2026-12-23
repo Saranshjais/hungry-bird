@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../core/formatters.dart';
 import '../core/router.dart';
 import '../core/theme.dart';
+import '../l10n/l10n.dart';
 import '../services/location_service.dart';
 import '../state/app_config_provider.dart';
 import '../state/auth_provider.dart';
@@ -66,7 +67,7 @@ class _SplashScreenState extends State<SplashScreen> {
     if (!mounted) return;
 
     if (cities.cities.isEmpty) {
-      setState(() => _error = cities.error ?? 'Could not load cities.');
+      setState(() => _error = cities.error ?? context.l10n.splashCouldNotLoadCities);
       return;
     }
 
@@ -112,6 +113,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Scaffold(
       body: SafeArea(
         child: LayoutBuilder(
@@ -127,7 +129,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     Image.asset('assets/images/logo.png', width: 230),
                     const SizedBox(height: 12),
                     Text(
-                      'Street food & hidden gems near you',
+                      l.splashTagline,
                       style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600),
@@ -144,7 +146,7 @@ class _SplashScreenState extends State<SplashScreen> {
                         child: Padding(
                           padding: const EdgeInsets.only(top: 20),
                           child: Text(
-                            'Warming up the kitchen…\nThe first load can take a few seconds.',
+                            l.splashSlow,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant,
@@ -156,7 +158,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       const Icon(Icons.wifi_off_rounded,
                           size: 40, color: AppColors.brand),
                       const SizedBox(height: 12),
-                      Text('Can\'t reach Street Zaika',
+                      Text(l.splashCantReach,
                           style: theme.textTheme.titleMedium),
                       const SizedBox(height: 6),
                       Text(
@@ -169,7 +171,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       FilledButton.icon(
                         onPressed: _bootstrap,
                         icon: const Icon(Icons.refresh_rounded),
-                        label: const Text('Try again'),
+                        label: Text(l.commonTryAgain),
                       ),
                     ],
                   ],

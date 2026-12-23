@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/config.dart';
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../models/city.dart';
 import '../../models/user.dart';
 import '../../services/street_zaika_api.dart';
@@ -19,7 +20,14 @@ import '../../widgets/common.dart';
 import '../auth/auth_widgets.dart';
 import 'location_picker_screen.dart';
 
+/// Price bands as sent to the server (kept in English for the moderators).
 const _priceOptions = ['Under ₹50', '₹50 – ₹100', '₹100 – ₹200', '₹200+'];
+
+/// A price band as shown on screen.
+String _priceLabel(AppLocalizations l, String option) => option == _priceOptions.first ? l.submitPriceUnder('₹50') : option;
+
+/// The "Other" category, sent to the server as is.
+const _otherCategory = 'Other';
 
 class SubmitStallScreen extends StatefulWidget {
   const SubmitStallScreen({super.key});
@@ -71,7 +79,7 @@ class _SubmitStallScreenState extends State<SubmitStallScreen> {
       if (pos != null) _point = LatLng(pos.latitude, pos.longitude);
     });
     if (pos == null) {
-      showSnack(context, location.message.isEmpty ? 'Could not get your location' : location.message, error: true);
+      showSnack(context, location.message.isEmpty ? context.l10n.locationCouldNotGet : location.message, error: true);
     }
   }
 
@@ -87,7 +95,7 @@ class _SubmitStallScreenState extends State<SubmitStallScreen> {
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
     if (_city == null) {
-      setState(() => _error = 'Choose the city the stall is in.');
+      setState(() => _error = context.l10n.submitCityMissing);
       return;
     }
     FocusScope.of(context).unfocus();
@@ -114,7 +122,7 @@ class _SubmitStallScreenState extends State<SubmitStallScreen> {
           ));
       if (mounted) setState(() => _done = true);
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) setState(() => _error = describeError(context.l10n, e));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -139,12 +147,13 @@ class _SubmitStallScreenState extends State<SubmitStallScreen> {
     if (_done) return _SuccessView(onAnother: _reset);
 
     final theme = Theme.of(context);
+    final l = context.l10n;
     final cities = context.watch<CityProvider>().cities;
     final categories = context.watch<AppConfigProvider>().categories;
     final loggedIn = context.watch<AuthProvider>().isLoggedIn;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Suggest a stall')),
+      appBar: AppBar(title: Text(l.submitTitle)),
       body: Form(
         key: _form,
         child: ListView(
@@ -153,33 +162,33 @@ class _SubmitStallScreenState extends State<SubmitStallScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(color: AppColors.brandSoft, borderRadius: BorderRadius.circular(16)),
-              child: const Row(
+              child: Row(
                 children: [
-                  Text('💎', style: TextStyle(fontSize: 26)),
-                  SizedBox(width: 12),
+                  const Text('💎', style: TextStyle(fontSize: 26)),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Know a stall everyone should try? Tell us about it — our team verifies every suggestion before it goes live.',
-                      style: TextStyle(color: AppColors.inkSoft, fontWeight: FontWeight.w600, height: 1.4),
+                      l.submitIntro,
+                      style: const TextStyle(color: AppColors.inkSoft, fontWeight: FontWeight.w600, height: 1.4),
                     ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 20),
-            _label('Stall name *'),
+            _label(l.submitNameLabel),
             TextFormField(
               controller: _name,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(hintText: 'e.g. Rawat Mishtan Bhandar'),
-              validator: (v) => (v == null || v.trim().length < 2) ? 'Enter the stall\'s name' : null,
+              decoration: InputDecoration(hintText: l.submitNameHint),
+              validator: (v) => (v == null || v.trim().length < 2) ? l.submitNameRequired : null,
             ),
             const SizedBox(height: 16),
             LayoutBuilder(builder: (context, constraints) {
               final city = Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _label('City *'),
+                  _label(l.submitCityLabel),
                   DropdownButtonFormField<int>(
                     initialValue: _city?.id,
                     isExpanded: true,
@@ -188,22 +197,22 @@ class _SubmitStallScreenState extends State<SubmitStallScreen> {
                         DropdownMenuItem(value: c.id, child: Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
                     ],
                     onChanged: (id) => setState(() => _city = cities.firstWhere((c) => c.id == id)),
-                    validator: (v) => v == null ? 'Choose a city' : null,
+                    validator: (v) => v == null ? l.submitCityRequired : null,
                   ),
                 ],
               );
               final category = Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _label('Category'),
+                  _label(l.submitCategoryLabel),
                   DropdownButtonFormField<String>(
                     initialValue: _category,
                     isExpanded: true,
-                    hint: const Text('Choose', maxLines: 1, overflow: TextOverflow.ellipsis),
+                    hint: Text(l.submitChoose, maxLines: 1, overflow: TextOverflow.ellipsis),
                     items: [
                       for (final c in categories)
                         DropdownMenuItem(value: c.slug, child: Text('${c.icon ?? ''} ${c.name}'.trim(), maxLines: 1, overflow: TextOverflow.ellipsis)),
-                      const DropdownMenuItem(value: 'Other', child: Text('Other')),
+                      DropdownMenuItem(value: _otherCategory, child: Text(l.submitCategoryOther)),
                     ],
                     onChanged: (v) => setState(() => _category = v),
                   ),
@@ -212,7 +221,7 @@ class _SubmitStallScreenState extends State<SubmitStallScreen> {
               // Side by side unless half the width can't show "Choose" next to the arrow
               // (cover screens, large text); then stacked.
               final half = (constraints.maxWidth - 12) / 2;
-              final hintWidth = textWidth(context, 'Choose', theme.textTheme.bodyLarge ?? const TextStyle());
+              final hintWidth = textWidth(context, l.submitChoose, theme.textTheme.bodyLarge ?? const TextStyle());
               if (half - 16 * 2 - 24 >= hintWidth) {
                 return Row(
                   children: [Expanded(child: city), const SizedBox(width: 12), Expanded(child: category)],
@@ -221,35 +230,35 @@ class _SubmitStallScreenState extends State<SubmitStallScreen> {
               return Column(children: [city, const SizedBox(height: 16), category]);
             }),
             const SizedBox(height: 16),
-            _label('What makes it special?'),
+            _label(l.submitSpecialLabel),
             TextFormField(
               controller: _description,
               maxLines: 3,
               maxLength: 600,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(hintText: 'What to order, the story, best time to go…'),
+              decoration: InputDecoration(hintText: l.submitSpecialHint),
             ),
             const SizedBox(height: 8),
-            _label('Price per person'),
+            _label(l.submitPriceLabel),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 for (final p in _priceOptions)
                   ChoiceChip(
-                    label: Text(p),
+                    label: Text(_priceLabel(l, p)),
                     selected: _price == p,
                     onSelected: (v) => setState(() => _price = v ? p : null),
                   ),
               ],
             ),
             const SizedBox(height: 20),
-            _label('Address or landmark *'),
+            _label(l.submitAddressLabel),
             TextFormField(
               controller: _address,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(hintText: 'e.g. Near Hawa Mahal gate, Johari Bazaar'),
-              validator: (v) => (v == null || v.trim().length < 4) ? 'Tell us where to find it' : null,
+              decoration: InputDecoration(hintText: l.submitAddressHint),
+              validator: (v) => (v == null || v.trim().length < 4) ? l.submitAddressRequired : null,
             ),
             const SizedBox(height: 12),
             _locationCard(theme),
@@ -258,37 +267,37 @@ class _SubmitStallScreenState extends State<SubmitStallScreen> {
               tilePadding: EdgeInsets.zero,
               shape: const Border(),
               collapsedShape: const Border(),
-              title: Text('Have a Google Maps link?', style: theme.textTheme.titleSmall),
+              title: Text(l.submitMapsLinkTitle, style: theme.textTheme.titleSmall),
               children: [
                 TextFormField(
                   controller: _mapsLink,
                   keyboardType: TextInputType.url,
-                  decoration: const InputDecoration(hintText: 'Paste the share link (optional)', prefixIcon: Icon(Icons.link_rounded)),
+                  decoration: InputDecoration(hintText: l.submitMapsLinkHint, prefixIcon: const Icon(Icons.link_rounded)),
                 ),
                 const SizedBox(height: 8),
               ],
             ),
             const SizedBox(height: 8),
-            _label('Your rating (optional)'),
+            _label(l.submitRatingLabel),
             StarRatingInput(value: _rating, onChanged: (v) => setState(() => _rating = v), size: 34),
             if (!loggedIn) ...[
               const SizedBox(height: 16),
-              _label('About you (optional)'),
+              _label(l.submitAboutYou),
               TextFormField(
                 controller: _submitter,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(hintText: 'Your name', prefixIcon: Icon(Icons.person_outline_rounded)),
+                decoration: InputDecoration(hintText: l.submitYourName, prefixIcon: const Icon(Icons.person_outline_rounded)),
               ),
               const SizedBox(height: 10),
               TextFormField(
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(hintText: 'Email, so we can thank you', prefixIcon: Icon(Icons.alternate_email_rounded)),
+                decoration: InputDecoration(hintText: l.submitEmailHint, prefixIcon: const Icon(Icons.alternate_email_rounded)),
                 validator: (v) => (v == null || v.trim().isEmpty) ? null : validateEmail(v),
               ),
               TextButton(
                 onPressed: () => context.push('/login?reason=submit'),
-                child: const Text('Log in to track your suggestions'),
+                child: Text(l.submitLoginToTrack),
               ),
             ],
             if (_error != null) FormErrorBanner(message: _error!),
@@ -298,7 +307,7 @@ class _SubmitStallScreenState extends State<SubmitStallScreen> {
               icon: _sending
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
                   : const Icon(Icons.send_rounded),
-              label: const Text('Submit suggestion'),
+              label: Text(l.submitSend),
             ),
           ],
         ),
@@ -312,6 +321,7 @@ class _SubmitStallScreenState extends State<SubmitStallScreen> {
       );
 
   Widget _locationCard(ThemeData theme) {
+    final l = context.l10n;
     final hasPoint = _point != null;
     return Container(
       padding: const EdgeInsets.all(14),
@@ -329,8 +339,8 @@ class _SubmitStallScreenState extends State<SubmitStallScreen> {
               Expanded(
                 child: Text(
                   hasPoint
-                      ? 'Pinned at ${_point!.latitude.toStringAsFixed(5)}, ${_point!.longitude.toStringAsFixed(5)}'
-                      : 'Pin the exact spot — stalls with a pin get approved faster.',
+                      ? l.submitPinnedAt('${_point!.latitude.toStringAsFixed(5)}, ${_point!.longitude.toStringAsFixed(5)}')
+                      : l.submitPinHint,
                   style: TextStyle(fontWeight: FontWeight.w700, color: hasPoint ? const Color(0xFF166534) : null),
                 ),
               ),
@@ -345,17 +355,19 @@ class _SubmitStallScreenState extends State<SubmitStallScreen> {
               icon: _locating
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.my_location_rounded, size: 18),
-              label: const Text('I\'m here'),
+              label: Text(l.submitImHere),
             );
             final pick = OutlinedButton.icon(
               style: style,
               onPressed: _pickOnMap,
               icon: const Icon(Icons.map_outlined, size: 18),
-              label: Text(hasPoint ? 'Adjust' : 'Pick on map'),
+              label: Text(hasPoint ? l.submitAdjust : l.submitPickOnMap),
             );
-            // Two columns while "Pick on map" fits on one line, else one button per row.
+            // Two columns while the longer label ("Pick on map", "I'm here") fits on one line,
+            // else one button per row.
             const buttonText = TextStyle(fontFamily: AppTheme.fontFamily, fontWeight: FontWeight.w700, fontSize: 15);
-            if ((constraints.maxWidth - 10) / 2 >= textWidth(context, 'Pick on map', buttonText) + 70) {
+            final widest = math.max(textWidth(context, l.submitPickOnMap, buttonText), textWidth(context, l.submitImHere, buttonText));
+            if ((constraints.maxWidth - 10) / 2 >= widest + 70) {
               return Row(children: [Expanded(child: here), const SizedBox(width: 10), Expanded(child: pick)]);
             }
             return Column(
@@ -377,6 +389,7 @@ class _SuccessView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final loggedIn = context.watch<AuthProvider>().isLoggedIn;
     return Scaffold(
       appBar: AppBar(automaticallyImplyLeading: false),
@@ -403,10 +416,10 @@ class _SuccessView extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 28),
-                      Text('Thank you!', textAlign: TextAlign.center, style: theme.textTheme.headlineMedium),
+                      Text(l.submitThanksTitle, textAlign: TextAlign.center, style: theme.textTheme.headlineMedium),
                       const SizedBox(height: 10),
                       Text(
-                        'Your suggestion is with our team. Once verified, it will appear on the map for everyone.',
+                        l.submitThanksBody,
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant, height: 1.5),
                       ),
@@ -414,11 +427,11 @@ class _SuccessView extends StatelessWidget {
                       if (loggedIn)
                         FilledButton(
                           onPressed: () => context.pushReplacement('/profile/submissions'),
-                          child: const Text('Track my suggestions'),
+                          child: Text(l.submitTrack),
                         ),
                       const SizedBox(height: 10),
-                      OutlinedButton(onPressed: onAnother, child: const Text('Suggest another stall')),
-                      TextButton(onPressed: () => context.go('/home'), child: const Text('Back to home')),
+                      OutlinedButton(onPressed: onAnother, child: Text(l.submitAnother)),
+                      TextButton(onPressed: () => context.go('/home'), child: Text(l.submitBackHome)),
                     ],
                   ),
                 ),

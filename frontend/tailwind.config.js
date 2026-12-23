@@ -30,8 +30,8 @@ export default {
         }
       },
       fontFamily: {
-        jakarta: ['var(--font-jakarta)', 'system-ui', 'sans-serif'],
-        kalam: ['var(--font-kalam)', 'cursive'],
+        jakarta: ['var(--font-jakarta)', 'var(--font-devanagari)', 'system-ui', 'sans-serif'],
+        kalam: ['var(--font-kalam)', 'var(--font-devanagari)', 'cursive'],
       }
     },
   },

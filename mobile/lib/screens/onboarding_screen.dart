@@ -3,9 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
+import '../l10n/l10n.dart';
 import '../services/location_service.dart';
 import '../state/preferences_provider.dart';
 import '../widgets/common.dart';
+import '../widgets/language_picker.dart';
 
 class _Page {
   const _Page(this.image, this.title, this.highlight, this.body);
@@ -16,26 +18,11 @@ class _Page {
   final String body;
 }
 
-const _pages = [
-  _Page(
-    'assets/images/onboarding_1.jpg',
-    'Find the stalls',
-    'locals love',
-    'Discover hidden street-food gems, legendary chaat corners and chai tapris the tourist apps miss.',
-  ),
-  _Page(
-    'assets/images/onboarding_2.jpg',
-    'Explore your city',
-    'one bite at a time',
-    'Browse by craving, see what\'s near you on the map and get walking directions in a tap.',
-  ),
-  _Page(
-    'assets/images/onboarding_3.jpg',
-    'Share your',
-    'favourite spots',
-    'Rate stalls, write reviews and suggest the hidden gems only you know about.',
-  ),
-];
+List<_Page> _pages(AppLocalizations l) => [
+      _Page('assets/images/onboarding_1.jpg', l.onboardingTitle1, l.onboardingHighlight1, l.onboardingBody1),
+      _Page('assets/images/onboarding_2.jpg', l.onboardingTitle2, l.onboardingHighlight2, l.onboardingBody2),
+      _Page('assets/images/onboarding_3.jpg', l.onboardingTitle3, l.onboardingHighlight3, l.onboardingBody3),
+    ];
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -45,6 +32,9 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
+  static final _overImage =
+      TextButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: 0.9), foregroundColor: AppColors.ink);
+
   final _controller = PageController();
   int _index = 0;
 
@@ -65,7 +55,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isLast = _index == _pages.length - 1;
+    final l = context.l10n;
+    final pages = _pages(l);
+    final isLast = _index == pages.length - 1;
     final height = MediaQuery.sizeOf(context).height;
 
     // The controls sit below the pages (not over them), and each page scrolls, so on short
@@ -78,10 +70,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               Expanded(
                 child: PageView.builder(
                   controller: _controller,
-                  itemCount: _pages.length,
+                  itemCount: pages.length,
                   onPageChanged: (i) => setState(() => _index = i),
                   itemBuilder: (context, i) {
-                    final page = _pages[i];
+                    final page = pages[i];
                     return SingleChildScrollView(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -145,7 +137,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         children: [
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-                            children: List.generate(_pages.length, (i) {
+                            children: List.generate(pages.length, (i) {
                               final active = i == _index;
                               return AnimatedContainer(
                                 duration: const Duration(milliseconds: 250),
@@ -166,11 +158,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               onPressed: isLast
                                   ? () => _finish(askLocation: true)
                                   : () => _controller.nextPage(duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic),
-                              child: Text(isLast ? 'Find food near me' : 'Next'),
+                              child: Text(isLast ? l.onboardingFindFoodNearMe : l.onboardingNext),
                             ),
                           ),
                           if (isLast)
-                            TextButton(onPressed: _finish, child: const Text('Maybe later')),
+                            TextButton(onPressed: _finish, child: Text(l.onboardingMaybeLater)),
                         ],
                       ),
                     ),
@@ -180,15 +172,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ],
           ),
           SafeArea(
-            child: Align(
-              alignment: Alignment.topRight,
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: TextButton(
-                  style: TextButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: 0.9), foregroundColor: AppColors.ink),
-                  onPressed: _finish,
-                  child: const Text('Skip'),
-                ),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  LanguageButton(style: _overImage),
+                  const Spacer(),
+                  TextButton(style: _overImage, onPressed: _finish, child: Text(l.onboardingSkip)),
+                ],
               ),
             ),
           ),

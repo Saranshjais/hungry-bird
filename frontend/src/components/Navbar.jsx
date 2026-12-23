@@ -10,6 +10,8 @@ import { useConfig } from '../context/ConfigContext';
 import { useCities } from '../lib/hooks';
 import { nearestCity } from '../lib/vendors';
 import SiteStrips from './SiteStrips';
+import LanguageSwitcher from './LanguageSwitcher';
+import { useT } from '../i18n/LanguageProvider';
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -31,6 +33,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
+  const t = useT();
 
   const searchInputRef = useRef(null);
   const profileRef = useRef(null);
@@ -104,7 +107,7 @@ export default function Navbar() {
   const handleDetectLocation = () => {
     setLocateError('');
     if (!navigator.geolocation) {
-      setLocateError('Location is not supported by this browser.');
+      setLocateError(t('site.nav.locationUnsupported'));
       return;
     }
     setDetecting(true);
@@ -114,7 +117,7 @@ export default function Navbar() {
         const hit = nearestCity(cities, latitude, longitude);
         setDetecting(false);
         if (!hit) {
-          setLocateError('No city found near you yet.');
+          setLocateError(t('site.nav.noCityNear'));
           return;
         }
         setShowCities(false);
@@ -122,7 +125,7 @@ export default function Navbar() {
         router.push(`/city/${hit.city.slug}`);
       },
       () => {
-        setLocateError('Could not detect your location. Please allow location access.');
+        setLocateError(t('site.nav.locationFailed'));
         setDetecting(false);
       },
       { timeout: 10000 }
@@ -133,10 +136,10 @@ export default function Navbar() {
   const initial = (user?.name || user?.email || '?').charAt(0).toUpperCase();
 
   const accountLinks = [
-    { href: '/account', label: 'Account', Icon: UserRound },
-    { href: '/user/submissions', label: 'My Submissions', Icon: ClipboardList },
-    { href: '/account/favorites', label: 'Saved stalls', Icon: Heart },
-    ...(premiumOn ? [{ href: '/premium', label: user?.is_premium ? 'Premium (active)' : 'Premium', Icon: Crown }] : []),
+    { href: '/account', label: t('site.nav.account'), Icon: UserRound },
+    { href: '/user/submissions', label: t('site.nav.mySubmissions'), Icon: ClipboardList },
+    { href: '/account/favorites', label: t('site.nav.savedStalls'), Icon: Heart },
+    ...(premiumOn ? [{ href: '/premium', label: user?.is_premium ? t('site.nav.premiumActive') : t('common.premium'), Icon: Crown }] : []),
   ];
 
   const navLink = `py-2.5 text-[13px] font-bold transition-colors ${isDarkText ? 'text-stone-600 hover:text-brand-500' : 'text-white/80 hover:text-white'}`;
@@ -159,14 +162,14 @@ export default function Navbar() {
           <div className="flex items-center gap-6 lg:gap-10 min-w-0">
             {/* Logo */}
             <Link href="/" className="flex items-center outline-none z-10 group flex-shrink-0">
-              <img src="/logo.png" alt="Street Zaika Logo" className="h-9 sm:h-11 w-auto object-contain drop-shadow-md transition-transform group-hover:scale-105" />
+              <img src="/logo.png" alt={t('site.logoAlt')} className="h-9 sm:h-11 w-auto object-contain drop-shadow-md transition-transform group-hover:scale-105" />
             </Link>
 
             {/* Desktop Navigation Links */}
             <div className="hidden md:flex items-center gap-6 z-10">
               {/* Home Link */}
               <Link href="/" className={navLink}>
-                Home
+                {t('site.nav.home')}
               </Link>
 
               {/* Cities Dropdown: hover on desktop, tap / click on touch screens and keyboards */}
@@ -180,7 +183,7 @@ export default function Navbar() {
                   aria-haspopup="true"
                   aria-expanded={showCities}
                 >
-                  Cities <ChevronDown size={14} />
+                  {t('site.nav.cities')} <ChevronDown size={14} />
                 </button>
 
                 {showCities && (
@@ -196,7 +199,7 @@ export default function Navbar() {
                         className="w-full text-left px-4 py-2.5 text-sm font-bold text-brand-500 hover:bg-brand-50 transition-colors border-b border-stone-100 mb-1 flex items-center gap-2"
                       >
                         <MapPin size={14} />
-                        {detecting ? 'Detecting...' : 'Detect Location'}
+                        {detecting ? t('site.nav.detecting') : t('site.nav.detectLocation')}
                       </button>
                       {locateError && <p className="px-4 py-1.5 text-xs text-red-500">{locateError}</p>}
                       {cities.length > 0 ? (
@@ -210,7 +213,7 @@ export default function Navbar() {
                           </Link>
                         ))
                       ) : (
-                        <div className="px-4 py-2 text-sm text-stone-400">{citiesLoading ? 'Loading...' : 'No cities yet'}</div>
+                        <div className="px-4 py-2 text-sm text-stone-400">{citiesLoading ? t('common.loading') : t('site.nav.noCities')}</div>
                       )}
                     </div>
                   </div>
@@ -218,23 +221,24 @@ export default function Navbar() {
               </div>
 
               <Link href="/about" className={navLink}>
-                About Us
+                {t('site.nav.about')}
               </Link>
               <Link href="/contact" className={navLink}>
-                Contact
+                {t('site.nav.contact')}
               </Link>
               <Link href="/download" className={`py-2.5 text-[13px] font-bold transition-colors ${isDarkText ? 'text-brand-500 hover:text-brand-600' : 'text-brand-300 hover:text-brand-200'} flex items-center gap-1`}>
-                <Smartphone size={14} /> Get App
+                <Smartphone size={14} /> {t('site.nav.getApp')}
               </Link>
             </div>
           </div>
 
           {/* Right Side: Search, Auth & Actions */}
           <div className="hidden md:flex items-center gap-3 lg:gap-4 z-10">
+              <LanguageSwitcher tone={isDarkText ? 'dark' : 'light'} />
               <button
                 type="button"
                 onClick={() => setShowSearch(s => !s)}
-                aria-label={showSearch ? 'Close search' : 'Search'}
+                aria-label={showSearch ? t('site.nav.closeSearch') : t('site.nav.openSearch')}
                 aria-expanded={showSearch}
                 className={`w-9 h-9 flex items-center justify-center rounded-full transition-colors ${isDarkText ? 'text-stone-600 hover:bg-stone-100 hover:text-brand-500' : 'text-white/80 hover:bg-white/10 hover:text-white'}`}
               >
@@ -257,7 +261,7 @@ export default function Navbar() {
                     <span className={`text-xs font-bold max-w-[7rem] truncate ${isDarkText ? 'text-stone-700' : 'text-white'}`}>
                       {firstName}
                     </span>
-                    {premiumOn && user.is_premium && <Crown size={13} className="text-amber-500" aria-label="Premium" />}
+                    {premiumOn && user.is_premium && <Crown size={13} className="text-amber-500" aria-label={t('common.premium')} />}
                   </button>
 
                   {showProfile && (
@@ -283,14 +287,14 @@ export default function Navbar() {
                         onClick={() => { logout(); setShowProfile(false); }}
                         className="w-full text-left flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors border-t border-stone-100 mt-1"
                       >
-                        <LogOut size={15} /> Log out
+                        <LogOut size={15} /> {t('common.logOut')}
                       </button>
                     </div>
                   )}
                 </div>
               ) : (
                 <Link href="/login" className={navLink}>
-                  Sign In
+                  {t('site.nav.signIn')}
                 </Link>
               )}
 
@@ -300,7 +304,7 @@ export default function Navbar() {
                 style={{ minHeight: '36px', padding: '0 1rem', fontSize: '0.8125rem' }}
               >
                 <MapPin size={13} />
-                Add Stall
+                {t('site.nav.addStall')}
               </Link>
             </div>
 
@@ -308,7 +312,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setMobileOpen(o => !o)}
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-label={mobileOpen ? t('site.nav.closeMenu') : t('site.nav.openMenu')}
             aria-expanded={mobileOpen}
             className={`md:hidden w-11 h-11 flex-shrink-0 flex items-center justify-center rounded-xl border transition-all ${isDarkText || showSearch || mobileOpen ? 'border-stone-200 text-stone-600 hover:text-stone-900 hover:bg-stone-50' : 'border-white/20 text-white hover:bg-white/10'}`}
           >
@@ -326,13 +330,13 @@ export default function Navbar() {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search stalls, dishes, areas..."
-                aria-label="Search"
+                placeholder={t('site.nav.searchPlaceholder')}
+                aria-label={t('common.search')}
                 className="w-full bg-stone-100 text-stone-900 text-sm border-none rounded-full py-2.5 pl-10 pr-4 focus:ring-2 focus:ring-brand-500 outline-none"
               />
             </div>
             <button type="submit" className="btn-orange" style={{ minHeight: 40, padding: '0 1.25rem' }}>
-              Search
+              {t('common.search')}
             </button>
           </form>
         )}
@@ -348,8 +352,8 @@ export default function Navbar() {
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search food, vendors..."
-              aria-label="Search"
+              placeholder={t('site.nav.searchPlaceholderShort')}
+              aria-label={t('common.search')}
               className="w-full bg-stone-100 text-stone-900 text-base border-none rounded-xl py-2.5 pl-10 pr-4 focus:ring-2 focus:ring-brand-500 outline-none"
             />
           </form>
@@ -361,14 +365,14 @@ export default function Navbar() {
                 <div className="min-w-0">
                   <p className="font-bold text-stone-900 truncate flex items-center gap-1.5">
                     {user.name}
-                    {premiumOn && user.is_premium && <Crown size={14} className="text-amber-500 flex-shrink-0" aria-label="Premium" />}
+                    {premiumOn && user.is_premium && <Crown size={14} className="text-amber-500 flex-shrink-0" aria-label={t('common.premium')} />}
                   </p>
                   <p className="text-xs text-stone-500 truncate">{user.email}</p>
                 </div>
                 <button
                   onClick={() => { logout(); setMobileOpen(false); }}
                   className="w-10 h-10 flex-shrink-0 flex items-center justify-center bg-red-100 text-red-600 rounded-xl"
-                  aria-label="Log out"
+                  aria-label={t('common.logOut')}
                 >
                   <LogOut size={16} />
                 </button>
@@ -392,9 +396,11 @@ export default function Navbar() {
               className="w-full text-center py-2.5 rounded-xl bg-stone-900 text-white font-bold hover:bg-stone-800 transition-colors"
               onClick={() => setMobileOpen(false)}
             >
-              Sign In / Register
+              {t('site.nav.signInRegister')}
             </Link>
           )}
+
+          <LanguageSwitcher variant="pills" className="px-1" />
 
           {/* Mobile Links */}
           <div className="grid grid-cols-2 gap-2 mt-2">
@@ -403,48 +409,48 @@ export default function Navbar() {
               className="w-full text-center py-2.5 rounded-xl border border-stone-200 text-stone-700 font-bold hover:bg-stone-50 transition-colors"
               onClick={() => setMobileOpen(false)}
             >
-              Home
+              {t('site.nav.home')}
             </Link>
             <Link
               href="/about"
               className="w-full text-center py-2.5 rounded-xl border border-stone-200 text-stone-700 font-bold hover:bg-stone-50 transition-colors"
               onClick={() => setMobileOpen(false)}
             >
-              About Us
+              {t('site.nav.about')}
             </Link>
             <Link
               href="/contact"
               className="w-full text-center py-2.5 rounded-xl border border-stone-200 text-stone-700 font-bold hover:bg-stone-50 transition-colors"
               onClick={() => setMobileOpen(false)}
             >
-              Contact
+              {t('site.nav.contact')}
             </Link>
             <Link
               href="/reviews"
               className="w-full text-center py-2.5 rounded-xl border border-stone-200 text-stone-700 font-bold hover:bg-stone-50 transition-colors"
               onClick={() => setMobileOpen(false)}
             >
-              Reviews
+              {t('site.nav.reviews')}
             </Link>
             <Link
               href="/download"
               className="col-span-2 w-full text-center py-2.5 rounded-xl bg-brand-50 border border-brand-100 text-brand-600 font-bold hover:bg-brand-100 transition-colors flex items-center justify-center gap-2"
               onClick={() => setMobileOpen(false)}
             >
-              <Smartphone size={16} /> Get the App
+              <Smartphone size={16} /> {t('site.nav.getTheApp')}
             </Link>
           </div>
 
           <div className="mt-2">
             <h4 className="text-xs font-bold text-stone-400 uppercase tracking-wider mb-3 px-2 flex justify-between items-center">
-              Cities
+              {t('site.nav.citiesHeading')}
               <button
                 onClick={handleDetectLocation}
                 disabled={detecting}
                 className="text-brand-500 hover:text-brand-600 flex items-center gap-1 normal-case py-2 -my-2"
               >
                 <MapPin size={12} />
-                {detecting ? 'Detecting...' : 'Detect'}
+                {detecting ? t('site.nav.detecting') : t('site.nav.detect')}
               </button>
             </h4>
             {locateError && <p className="px-2 pb-2 text-xs text-red-500">{locateError}</p>}
@@ -467,7 +473,7 @@ export default function Navbar() {
             className="btn-primary w-full justify-center mt-4"
             onClick={() => setMobileOpen(false)}
           >
-            <MapPin size={14} /> Add a Hidden Stall
+            <MapPin size={14} /> {t('site.nav.addHiddenStall')}
           </Link>
         </div>
       )}

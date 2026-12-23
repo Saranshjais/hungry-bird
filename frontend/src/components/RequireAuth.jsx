@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation';
 import { WifiOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { PageSpinner } from './ui/forms';
+import { useT } from '../i18n/LanguageProvider';
 
 export function loginHref(next) {
   return `/login?next=${encodeURIComponent(next || '/')}`;
@@ -22,6 +23,7 @@ export function currentPath() {
 export default function RequireAuth({ children }) {
   const { user, token, loading, authError, refreshUser } = useAuth();
   const router = useRouter();
+  const t = useT();
 
   useEffect(() => {
     if (!loading && !token && !user) router.replace(loginHref(currentPath()));
@@ -33,10 +35,10 @@ export default function RequireAuth({ children }) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-stone-50 px-4 pt-24 text-center">
         <WifiOff size={36} className="text-stone-400" />
-        <h1 className="text-2xl font-extrabold text-stone-900 leading-tight">We can't reach Street Zaika right now</h1>
-        <p className="text-stone-500 text-sm max-w-sm">Your session is safe. Check your connection and try again.</p>
+        <h1 className="text-2xl font-extrabold text-stone-900 leading-tight">{t('auth.offline.title')}</h1>
+        <p className="text-stone-500 text-sm max-w-sm">{t('auth.offline.text')}</p>
         <button type="button" onClick={refreshUser} className="btn-primary">
-          Try again
+          {t('common.tryAgain')}
         </button>
       </div>
     );

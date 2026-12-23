@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../core/api_client.dart';
+import '../l10n/l10n.dart';
 import '../models/vendor.dart';
 import '../services/street_zaika_api.dart';
 import '../services/local_store.dart';
@@ -98,7 +99,7 @@ class FavoritesProvider extends ChangeNotifier {
         ..addEntries(list.reversed.map((v) => MapEntry(v.id, v)));
       _error = null;
     } on ApiException catch (e) {
-      _error = e.message;
+      _error = describeError(currentL10n, e);
     } finally {
       _loading = false;
       notifyListeners();

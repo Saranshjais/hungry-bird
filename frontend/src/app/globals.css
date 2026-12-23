@@ -36,7 +36,7 @@
   }
 
   body {
-    font-family: var(--font-jakarta, "Plus Jakarta Sans", system-ui, sans-serif);
+    font-family: var(--font-jakarta), var(--font-devanagari), "Plus Jakarta Sans", system-ui, sans-serif;
     font-size: 15px;
     line-height: 1.6;
     background-color: #fdfbf9;
@@ -54,21 +54,21 @@
   }
 
   h1 {
-    font-family: var(--font-jakarta, system-ui, sans-serif);
+    font-family: var(--font-jakarta), var(--font-devanagari), system-ui, sans-serif;
     font-weight: 800;
     letter-spacing: -0.04em;
     line-height: 0.93;
     color: #1c1917;
   }
   h2 {
-    font-family: var(--font-jakarta, system-ui, sans-serif);
+    font-family: var(--font-jakarta), var(--font-devanagari), system-ui, sans-serif;
     font-weight: 700;
     letter-spacing: -0.03em;
     line-height: 1.1;
     color: #1c1917;
   }
   h3 {
-    font-family: var(--font-jakarta, system-ui, sans-serif);
+    font-family: var(--font-jakarta), var(--font-devanagari), system-ui, sans-serif;
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.25;
@@ -126,7 +126,7 @@
     padding: 0 1.75rem;
     background: #1c1917;
     color: #fafaf9;
-    font-family: var(--font-jakarta, system-ui, sans-serif);
+    font-family: var(--font-jakarta), var(--font-devanagari), system-ui, sans-serif;
     font-weight: 700;
     font-size: 0.875rem;
     letter-spacing: 0.01em;
@@ -156,7 +156,7 @@
     padding: 0 1.75rem;
     background: #f97316;
     color: #ffffff;
-    font-family: var(--font-jakarta, system-ui, sans-serif);
+    font-family: var(--font-jakarta), var(--font-devanagari), system-ui, sans-serif;
     font-weight: 700;
     font-size: 0.875rem;
     letter-spacing: 0.01em;
@@ -183,7 +183,7 @@
     padding: 0 1.75rem;
     background: #ffffff;
     color: #1c1917;
-    font-family: var(--font-jakarta, system-ui, sans-serif);
+    font-family: var(--font-jakarta), var(--font-devanagari), system-ui, sans-serif;
     font-weight: 600;
     font-size: 0.875rem;
     letter-spacing: 0.01em;
@@ -230,7 +230,7 @@
     border: 1.5px solid #e7e5e4;
     border-radius: 0.875rem;
     font-size: 0.9rem;
-    font-family: var(--font-jakarta, system-ui, sans-serif);
+    font-family: var(--font-jakarta), var(--font-devanagari), system-ui, sans-serif;
     font-weight: 400;
     color: #1c1917;
     outline: none;

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../models/review.dart';
 import '../../models/trail.dart';
 import '../../models/vendor.dart';
@@ -22,7 +23,7 @@ import 'home_widgets.dart';
 /// Async state for one home section.
 class _Load<T> {
   T? data;
-  String? error;
+  ApiException? error;
   bool loading = false;
 }
 
@@ -91,7 +92,7 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() => slot.data = result);
     } on ApiException catch (e) {
       if (!mounted) return;
-      setState(() => slot.error = e.message);
+      setState(() => slot.error = e);
     } finally {
       if (mounted) setState(() => slot.loading = false);
     }
@@ -139,7 +140,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final config = context.watch<AppConfigProvider>();
-    final cityName = context.select<CityProvider, String>((c) => c.selected?.name ?? 'your city');
+    final l = context.l10n;
+    final cityName = context.select<CityProvider, String?>((c) => c.selected?.name);
     final announcement = config.settings.announcement;
 
     return Scaffold(
@@ -153,28 +155,28 @@ class _HomeScreenState extends State<HomeScreen> {
             if (announcement.isNotEmpty) SliverToBoxAdapter(child: AnnouncementStrip(text: announcement)),
             SliverToBoxAdapter(child: BannerCarousel(banners: config.banners)),
             if (config.categories.isNotEmpty) ...[
-              const SliverToBoxAdapter(child: SectionHeader(title: 'What are you craving?')),
+              SliverToBoxAdapter(child: SectionHeader(title: l.homeCraving)),
               SliverToBoxAdapter(child: CategoryStrip(categories: config.categories)),
             ],
             SliverToBoxAdapter(
               child: SectionHeader(
-                title: 'Hidden gems 💎',
-                subtitle: 'Loved by locals, missed by tourists',
-                onSeeAll: () => context.push(Uri(path: '/vendors', queryParameters: {'hidden': '1', 'title': 'Hidden gems'}).toString()),
+                title: l.homeHiddenGemsTitle,
+                subtitle: l.homeHiddenGemsSubtitle,
+                onSeeAll: () => context.push(Uri(path: '/vendors', queryParameters: {'hidden': '1', 'title': l.homeHiddenGemsListTitle}).toString()),
               ),
             ),
             SliverToBoxAdapter(child: _carousel(_gems, onRetry: _loadCitySections)),
             SliverToBoxAdapter(child: _nearbySection()),
             SliverToBoxAdapter(
               child: SectionHeader(
-                title: 'Most loved in $cityName',
-                subtitle: 'The stalls everyone keeps reviewing',
-                onSeeAll: () => context.push(Uri(path: '/vendors', queryParameters: {'sort': 'popular', 'title': 'Most loved'}).toString()),
+                title: cityName == null ? l.homeMostLovedInYourCity : l.homeMostLovedIn(cityName),
+                subtitle: l.homeMostLovedSubtitle,
+                onSeeAll: () => context.push(Uri(path: '/vendors', queryParameters: {'sort': 'popular', 'title': l.homeMostLovedListTitle}).toString()),
               ),
             ),
             _topList(),
             if ((_trails.data ?? const []).isNotEmpty) ...[
-              const SliverToBoxAdapter(child: SectionHeader(title: 'Food trails', subtitle: 'Curated walks through the best bites')),
+              SliverToBoxAdapter(child: SectionHeader(title: l.homeFoodTrails, subtitle: l.homeFoodTrailsSubtitle)),
               SliverToBoxAdapter(
                 child: SizedBox(
                   height: 190,
@@ -189,7 +191,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
             if ((_community.data ?? const []).isNotEmpty) ...[
-              const SliverToBoxAdapter(child: SectionHeader(title: 'Fresh from the community')),
+              SliverToBoxAdapter(child: SectionHeader(title: l.homeCommunity)),
               SliverToBoxAdapter(
                 child: SizedBox(
                   height: 178,
@@ -212,15 +214,16 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _carousel(_Load<List<Vendor>> slot, {required VoidCallback onRetry}) {
+    final l = context.l10n;
     if (slot.error != null && slot.data == null) {
-      return ErrorState(message: slot.error!, onRetry: onRetry, compact: true);
+      return ErrorState(message: describeError(l, slot.error!), onRetry: onRetry, compact: true);
     }
     final items = slot.data;
     if (items != null && items.isEmpty) {
-      return const EmptyState(
+      return EmptyState(
         icon: Icons.diamond_outlined,
-        title: 'No hidden gems yet',
-        message: 'Be the first to suggest one in this city!',
+        title: l.homeNoGemsTitle,
+        message: l.homeNoGemsMessage,
         compact: true,
       );
     }
@@ -238,25 +241,26 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _nearbySection() {
     final location = context.watch<LocationProvider>();
+    final l = context.l10n;
     if (location.hasFix) {
       final items = _nearby.data;
       return Column(
         children: [
           SectionHeader(
-            title: 'Near you',
-            subtitle: 'Within 5 km of where you are',
-            onSeeAll: () => context.push(Uri(path: '/vendors', queryParameters: {'sort': 'distance', 'scope': 'all', 'title': 'Near you'}).toString()),
+            title: l.homeNearYou,
+            subtitle: l.homeNearYouSubtitle,
+            onSeeAll: () => context.push(Uri(path: '/vendors', queryParameters: {'sort': 'distance', 'scope': 'all', 'title': l.homeNearYou}).toString()),
           ),
           if (_nearby.error != null && items == null)
-            ErrorState(message: _nearby.error!, onRetry: () {
+            ErrorState(message: describeError(l, _nearby.error!), onRetry: () {
               _nearbyKey = null;
               _onLocationChanged();
             }, compact: true)
           else if (items != null && items.isEmpty)
-            const EmptyState(
+            EmptyState(
               icon: Icons.near_me_disabled_outlined,
-              title: 'Nothing mapped nearby yet',
-              message: 'We haven\'t mapped stalls within 5 km of you. Know one? Suggest it!',
+              title: l.homeNothingNearbyTitle,
+              message: l.homeNothingNearbyMessage,
               compact: true,
             )
           else
@@ -285,7 +289,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 await location.locate();
               }
             },
-            child: Text(location.status == LocationStatus.deniedForever ? 'Settings' : 'Enable'),
+            child: Text(location.status == LocationStatus.deniedForever ? l.homeLocationSettings : l.homeLocationEnable),
           );
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
@@ -312,10 +316,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('What\'s cooking near you?', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.ink)),
+                    Text(l.homeNearbyPromptTitle, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.ink)),
                     const SizedBox(height: 2),
                     Text(
-                      location.message.isNotEmpty ? location.message : 'Turn on location to see the closest stalls.',
+                      location.message.isNotEmpty ? location.message : l.homeNearbyPromptMessage,
                       style: const TextStyle(color: AppColors.inkSoft, fontSize: 12.5, height: 1.35),
                     ),
                     if (stacked) action,
@@ -332,15 +336,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _topList() {
     final items = _top.data;
+    final l = context.l10n;
     if (_top.error != null && items == null) {
-      return SliverToBoxAdapter(child: ErrorState(message: _top.error!, onRetry: _loadCitySections, compact: true));
+      return SliverToBoxAdapter(child: ErrorState(message: describeError(l, _top.error!), onRetry: _loadCitySections, compact: true));
     }
     if (items != null && items.isEmpty) {
-      return const SliverToBoxAdapter(
+      return SliverToBoxAdapter(
         child: EmptyState(
           icon: Icons.storefront_outlined,
-          title: 'No stalls here yet',
-          message: 'We\'re still mapping this city. Suggest a stall to get it started!',
+          title: l.homeNoStallsTitle,
+          message: l.homeNoStallsMessage,
           compact: true,
         ),
       );

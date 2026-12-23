@@ -1,8 +1,13 @@
-export const metadata = {
-  title: 'Add a hidden stall | Street Zaika',
-  description: 'Know a great street food stall? Drop a pin and share it with the Street Zaika community.',
-  alternates: { canonical: '/submit-vendor' },
-};
+import { getT } from '../../i18n/server';
+
+export async function generateMetadata() {
+  const t = await getT();
+  return {
+    title: t('submit.meta.title'),
+    description: t('submit.meta.description'),
+    alternates: { canonical: '/submit-vendor' },
+  };
+}
 
 export default function SubmitVendorLayout({ children }) {
   return children;

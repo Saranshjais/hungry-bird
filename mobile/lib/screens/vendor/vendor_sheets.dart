@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../services/street_zaika_api.dart';
 import '../../widgets/common.dart';
 
@@ -33,9 +34,23 @@ class _ReportSheetState extends State<_ReportSheet> {
   final _details = TextEditingController();
   bool _sending = false;
 
-  List<String> get _reasons => widget.targetType == 'review'
-      ? const ['Spam or advertising', 'Offensive or abusive', 'Fake review', 'Not about this stall', 'Other']
-      : const ['Permanently closed', 'Wrong location on map', 'Wrong details (hours, price, menu)', 'Duplicate listing', 'Inappropriate content', 'Other'];
+  /// Each reason as sent to the moderators (English) and as shown in the app's language.
+  List<(String, String)> _reasons(AppLocalizations l) => widget.targetType == 'review'
+      ? [
+          ('Spam or advertising', l.vendorSheetReasonSpam),
+          ('Offensive or abusive', l.vendorSheetReasonOffensive),
+          ('Fake review', l.vendorSheetReasonFakeReview),
+          ('Not about this stall', l.vendorSheetReasonNotAboutStall),
+          ('Other', l.vendorSheetReasonOther),
+        ]
+      : [
+          ('Permanently closed', l.vendorSheetReasonClosed),
+          ('Wrong location on map', l.vendorSheetReasonWrongLocation),
+          ('Wrong details (hours, price, menu)', l.vendorSheetReasonWrongDetails),
+          ('Duplicate listing', l.vendorSheetReasonDuplicate),
+          ('Inappropriate content', l.vendorSheetReasonInappropriate),
+          ('Other', l.vendorSheetReasonOther),
+        ];
 
   @override
   void dispose() {
@@ -54,10 +69,12 @@ class _ReportSheetState extends State<_ReportSheet> {
             details: _details.text.trim(),
           );
       if (!mounted) return;
+      final l = context.l10n;
       Navigator.of(context).pop();
-      showSnack(context, message);
+      // The server thanks in English; other languages say the same in their own words.
+      showSnack(context, l.localeName == 'en' ? message : l.vendorSheetReportThanks);
     } on ApiException catch (e) {
-      if (mounted) showSnack(context, e.message, error: true);
+      if (mounted) showSnack(context, describeError(context.l10n, e), error: true);
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -66,6 +83,7 @@ class _ReportSheetState extends State<_ReportSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SafeArea(
@@ -81,7 +99,7 @@ class _ReportSheetState extends State<_ReportSheet> {
               const SizedBox(height: 4),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Text('Our moderators review every report.',
+                child: Text(l.vendorSheetModeratorsNote,
                     style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
               ),
               const SizedBox(height: 8),
@@ -90,10 +108,10 @@ class _ReportSheetState extends State<_ReportSheet> {
                 onChanged: (v) => setState(() => _reason = v),
                 child: Column(
                   children: [
-                    for (final r in _reasons)
+                    for (final (value, label) in _reasons(l))
                       RadioListTile<String>(
-                        value: r,
-                        title: Text(r),
+                        value: value,
+                        title: Text(label),
                         activeColor: AppColors.brand,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                       ),
@@ -106,7 +124,7 @@ class _ReportSheetState extends State<_ReportSheet> {
                   controller: _details,
                   maxLines: 3,
                   maxLength: 500,
-                  decoration: const InputDecoration(hintText: 'Anything else we should know? (optional)'),
+                  decoration: InputDecoration(hintText: l.vendorSheetDetailsHint),
                 ),
               ),
               Padding(
@@ -115,7 +133,7 @@ class _ReportSheetState extends State<_ReportSheet> {
                   onPressed: _reason == null || _sending ? null : _send,
                   child: _sending
                       ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                      : const Text('Send report'),
+                      : Text(l.vendorSheetSend),
                 ),
               ),
             ],

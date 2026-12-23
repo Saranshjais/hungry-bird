@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../l10n/l10n.dart';
 import '../screens/about_screen.dart';
 import '../screens/auth/forgot_password_screen.dart';
 import '../screens/auth/login_screen.dart';
@@ -133,9 +134,9 @@ GoRouter buildRouter() {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Page not found', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            Text(context.l10n.shellPageNotFound, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
             const SizedBox(height: 12),
-            FilledButton(onPressed: () => context.go('/home'), child: const Text('Go home')),
+            FilledButton(onPressed: () => context.go('/home'), child: Text(context.l10n.shellGoHome)),
           ],
         ),
       ),

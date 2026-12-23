@@ -11,6 +11,7 @@ import '../../core/api_client.dart';
 import '../../core/formatters.dart';
 import '../../core/links.dart';
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../services/street_zaika_api.dart';
 import '../../state/app_config_provider.dart';
 import '../../state/auth_provider.dart';
@@ -27,6 +28,7 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final auth = context.watch<AuthProvider>();
     final config = context.watch<AppConfigProvider>();
     final settings = config.settings;
@@ -44,7 +46,7 @@ class ProfileScreen extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.only(left: 4, bottom: 16),
-              child: Text('Profile', style: theme.textTheme.headlineMedium),
+              child: Text(l.profileTitle, style: theme.textTheme.headlineMedium),
             ),
             auth.isLoggedIn ? const _UserCard() : const _GuestCard(),
             if (auth.needsEmailVerification) ...[
@@ -57,59 +59,59 @@ class ProfileScreen extends StatelessWidget {
             ],
             const SizedBox(height: 20),
             _Section(
-              title: 'Your activity',
+              title: l.profileYourActivity,
               children: [
                 _Tile(
                   icon: Icons.add_location_alt_outlined,
-                  title: 'Suggest a stall',
-                  subtitle: 'Add a hidden gem to the map',
+                  title: l.submitTitle,
+                  subtitle: l.profileSuggestStallHint,
                   onTap: () => context.push('/submit'),
                 ),
                 if (auth.isLoggedIn) ...[
-                  _Tile(icon: Icons.storefront_outlined, title: 'My suggestions', onTap: () => context.push('/profile/submissions')),
-                  _Tile(icon: Icons.rate_review_outlined, title: 'My reviews', onTap: () => context.push('/profile/reviews')),
+                  _Tile(icon: Icons.storefront_outlined, title: l.mySubmissionsTitle, onTap: () => context.push('/profile/submissions')),
+                  _Tile(icon: Icons.rate_review_outlined, title: l.myReviewsTitle, onTap: () => context.push('/profile/reviews')),
                 ],
-                _Tile(icon: Icons.favorite_border_rounded, title: 'Saved stalls', onTap: () => context.go('/saved')),
+                _Tile(icon: Icons.favorite_border_rounded, title: l.profileSavedStalls, onTap: () => context.go('/saved')),
               ],
             ),
             _Section(
-              title: 'Preferences',
+              title: l.profilePreferences,
               children: [
                 _Tile(
                   icon: Icons.location_city_outlined,
-                  title: 'City',
+                  title: l.profileCity,
                   trailingText: context.select<CityProvider, String?>((c) => c.selected?.name),
                   onTap: () => showCityPicker(context),
                 ),
                 _Tile(
                   icon: Icons.dark_mode_outlined,
-                  title: 'Appearance',
+                  title: l.settingsAppearance,
                   trailingText: switch (context.select<PreferencesProvider, ThemeMode>((p) => p.themeMode)) {
-                    ThemeMode.light => 'Light',
-                    ThemeMode.dark => 'Dark',
-                    ThemeMode.system => 'System',
+                    ThemeMode.light => l.settingsThemeLight,
+                    ThemeMode.dark => l.settingsThemeDark,
+                    ThemeMode.system => l.settingsThemeSystem,
                   },
                   onTap: () => context.push('/settings'),
                 ),
-                _Tile(icon: Icons.settings_outlined, title: 'Settings', onTap: () => context.push('/settings')),
+                _Tile(icon: Icons.settings_outlined, title: l.settingsTitle, onTap: () => context.push('/settings')),
               ],
             ),
             _Section(
-              title: 'Support',
+              title: l.profileSupport,
               children: [
-                _Tile(icon: Icons.support_agent_rounded, title: 'Help & support', onTap: () => context.push('/help')),
+                _Tile(icon: Icons.support_agent_rounded, title: l.helpTitle, onTap: () => context.push('/help')),
                 _Tile(
                   icon: Icons.share_outlined,
-                  title: 'Share Street Zaika',
+                  title: l.profileShareApp,
                   onTap: () => SharePlus.instance.share(ShareParams(
-                    text: 'Find the best street food & hidden gems near you on Street Zaika 🍢 ${storeUrl.isNotEmpty ? storeUrl : websiteUrl}',
+                    text: l.profileShareText(storeUrl.isNotEmpty ? storeUrl : websiteUrl),
                   )),
                 ),
                 if (storeUrl.isNotEmpty)
-                  _Tile(icon: Icons.star_outline_rounded, title: 'Rate the app', onTap: () => Links.open(context, storeUrl)),
-                _Tile(icon: Icons.info_outline_rounded, title: 'About Street Zaika', onTap: () => context.push('/about')),
-                _Tile(icon: Icons.privacy_tip_outlined, title: 'Privacy policy', onTap: () => Links.open(context, '$websiteUrl/privacy', inApp: true)),
-                _Tile(icon: Icons.description_outlined, title: 'Terms of use', onTap: () => Links.open(context, '$websiteUrl/terms', inApp: true)),
+                  _Tile(icon: Icons.star_outline_rounded, title: l.profileRateApp, onTap: () => Links.open(context, storeUrl)),
+                _Tile(icon: Icons.info_outline_rounded, title: l.profileAbout, onTap: () => context.push('/about')),
+                _Tile(icon: Icons.privacy_tip_outlined, title: l.profilePrivacy, onTap: () => Links.open(context, '$websiteUrl/privacy', inApp: true)),
+                _Tile(icon: Icons.description_outlined, title: l.profileTerms, onTap: () => Links.open(context, '$websiteUrl/terms', inApp: true)),
               ],
             ),
             if (auth.isLoggedIn)
@@ -121,21 +123,21 @@ class ProfileScreen extends StatelessWidget {
                     final ok = await showDialog<bool>(
                       context: context,
                       builder: (ctx) => AlertDialog(
-                        title: const Text('Log out?'),
-                        content: const Text('Your saved stalls stay in your account.'),
+                        title: Text(l.profileLogOutTitle),
+                        content: Text(l.profileLogOutBody),
                         actions: [
-                          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-                          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Log out')),
+                          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.commonCancel)),
+                          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l.commonLogOut)),
                         ],
                       ),
                     );
                     if (ok == true && context.mounted) {
                       await context.read<AuthProvider>().logout();
-                      if (context.mounted) showSnack(context, 'You\'re logged out');
+                      if (context.mounted) showSnack(context, context.l10n.profileLoggedOut);
                     }
                   },
                   icon: const Icon(Icons.logout_rounded),
-                  label: const Text('Log out'),
+                  label: Text(l.commonLogOut),
                 ),
               ),
             const SizedBox(height: 16),
@@ -181,6 +183,7 @@ class _UserCardState extends State<_UserCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final user = context.watch<AuthProvider>().user!;
     final saved = context.select<FavoritesProvider, int>((f) => f.count);
     return Container(
@@ -208,12 +211,12 @@ class _UserCardState extends State<_UserCard> {
                     Text(user.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleLarge?.copyWith(color: Colors.white)),
                     Text(user.email, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600)),
                     if (user.createdAt != null)
-                      Text('Member since ${Fmt.date(user.createdAt)}', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                      Text(l.profileMemberSince(Fmt.date(user.createdAt)), style: const TextStyle(color: Colors.white70, fontSize: 12)),
                   ],
                 ),
               ),
               IconButton.filled(
-                tooltip: 'Edit profile',
+                tooltip: l.settingsEditProfile,
                 style: IconButton.styleFrom(backgroundColor: Colors.white),
                 onPressed: () => context.push('/profile/edit'),
                 icon: const Icon(Icons.edit_rounded, color: AppColors.brandDark, size: 20),
@@ -226,9 +229,9 @@ class _UserCardState extends State<_UserCard> {
             decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(16)),
             child: Row(
               children: [
-                _Stat(value: '$saved', label: 'Saved', onTap: () => context.go('/saved')),
-                _Stat(value: _reviews?.toString() ?? '–', label: 'Reviews', onTap: () => context.push('/profile/reviews')),
-                _Stat(value: _suggestions?.toString() ?? '–', label: 'Suggestions', onTap: () => context.push('/profile/submissions')),
+                _Stat(value: '$saved', label: l.profileStatSaved, onTap: () => context.go('/saved')),
+                _Stat(value: _reviews?.toString() ?? '–', label: l.profileStatReviews, onTap: () => context.push('/profile/reviews')),
+                _Stat(value: _suggestions?.toString() ?? '–', label: l.profileStatSuggestions, onTap: () => context.push('/profile/submissions')),
               ],
             ),
           ),
@@ -272,6 +275,7 @@ class _GuestCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(24)),
@@ -279,7 +283,7 @@ class _GuestCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           LayoutBuilder(builder: (context, constraints) {
-            const title = 'Join the Street Zaika family';
+            final title = l.profileJoinTitle;
             final style = theme.textTheme.titleLarge?.copyWith(color: Colors.white);
             final logo = Container(
               width: 52,
@@ -304,22 +308,22 @@ class _GuestCard extends StatelessWidget {
             );
           }),
           const SizedBox(height: 10),
-          const Text(
-            'Sync your saved stalls, post reviews under your name and follow the gems you suggest.',
-            style: TextStyle(color: Colors.white70, height: 1.45),
+          Text(
+            l.profileJoinBody,
+            style: const TextStyle(color: Colors.white70, height: 1.45),
           ),
           const SizedBox(height: 16),
           Row(
             children: [
               Expanded(
-                child: FilledButton(onPressed: () => context.push('/register'), child: const Text('Sign up')),
+                child: FilledButton(onPressed: () => context.push('/register'), child: Text(l.profileSignUp)),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white38)),
                   onPressed: () => context.push('/login'),
-                  child: const Text('Log in'),
+                  child: Text(l.commonLogIn),
                 ),
               ),
             ],
@@ -338,6 +342,7 @@ class _VerifyEmailBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Material(
       color: AppColors.brandSoft,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: AppColors.brandLight)),
@@ -354,10 +359,10 @@ class _VerifyEmailBanner extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Email not verified', style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w800)),
+                    Text(l.profileEmailNotVerified, style: const TextStyle(color: AppColors.ink, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 2),
                     Text(
-                      'Verify $email so you can always reset your password${forPremium ? ' and buy Premium' : ''}.',
+                      forPremium ? l.profileVerifyEmailHintPremium(email) : l.profileVerifyEmailHint(email),
                       style: const TextStyle(color: AppColors.inkSoft, fontSize: 13, height: 1.35),
                     ),
                   ],
@@ -381,6 +386,7 @@ class _PremiumCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return SurfaceCard(
       onTap: () => context.push('/premium'),
       padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
@@ -397,12 +403,12 @@ class _PremiumCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(active ? 'Premium is active' : 'Get Premium', style: theme.textTheme.titleSmall),
+                Text(active ? l.profilePremiumActive : l.profileGetPremium, style: theme.textTheme.titleSmall),
                 const SizedBox(height: 2),
                 Text(
                   active
-                      ? (until == null ? 'Every hidden gem and food trail is unlocked' : 'Unlocked until ${Fmt.date(until)}')
-                      : 'Unlock every hidden gem and food trail',
+                      ? (until == null ? l.profilePremiumAllUnlocked : l.profilePremiumUntil(Fmt.date(until)))
+                      : l.profilePremiumPitch,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
               ],

@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Mail, Lock, ArrowRight } from 'lucide-react';
 import { errorMessage, safeNext } from '../../lib/api';
 import { Alert, AuthLayout, Field, PageSpinner, PasswordField, SubmitButton } from '../../components/ui/forms';
+import { useT } from '../../i18n/LanguageProvider';
 
 function LoginForm() {
   const params = useSearchParams();
@@ -17,7 +18,8 @@ function LoginForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { login } = useAuth();
   const router = useRouter();
-  const notice = params.get('reset') === '1' ? 'Your password has been changed. Log in with your new password.' : '';
+  const t = useT();
+  const notice = params.get('reset') === '1' ? t('auth.login.resetNotice') : '';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -28,7 +30,7 @@ function LoginForm() {
     if (res.success) {
       router.push(next);
     } else {
-      setError(errorMessage(res.error, { default: 'Failed to log in' }));
+      setError(errorMessage(res.error, { default: t('auth.login.failed') }));
       setIsSubmitting(false);
     }
   };
@@ -37,22 +39,21 @@ function LoginForm() {
 
   return (
     <AuthLayout
-      title="Welcome back"
-      subtitle={
-        <>
-          Don't have an account?{' '}
+      title={t('auth.login.title')}
+      subtitle={t.rich('auth.login.noAccount', {
+        link: (text) => (
           <Link href={`/register${qs}`} className="font-bold text-brand-500 hover:text-brand-600">
-            Sign up for free
+            {text}
           </Link>
-        </>
-      }
+        ),
+      })}
     >
       <form className="space-y-6" onSubmit={handleSubmit}>
         {notice && <Alert tone="success">{notice}</Alert>}
         <Alert>{error}</Alert>
 
         <Field
-          label="Email address"
+          label={t('auth.fields.email')}
           icon={Mail}
           id="email"
           type="email"
@@ -65,7 +66,7 @@ function LoginForm() {
 
         <div>
           <PasswordField
-            label="Password"
+            label={t('auth.fields.password')}
             icon={Lock}
             id="password"
             autoComplete="current-password"
@@ -79,13 +80,13 @@ function LoginForm() {
               href={`/forgot-password${email ? `?email=${encodeURIComponent(email.trim())}` : ''}`}
               className="inline-block py-1 text-sm font-bold text-brand-500 hover:text-brand-600"
             >
-              Forgot password?
+              {t('auth.login.forgot')}
             </Link>
           </div>
         </div>
 
         <SubmitButton loading={isSubmitting}>
-          Sign In <ArrowRight className="h-4 w-4" />
+          {t('auth.login.submit')} <ArrowRight className="h-4 w-4" />
         </SubmitButton>
       </form>
     </AuthLayout>

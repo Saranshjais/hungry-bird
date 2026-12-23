@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../l10n/l10n.dart';
+
 enum LocationStatus { unknown, granted, denied, deniedForever, serviceDisabled, unavailable }
 
 /// Wraps geolocator permission handling and remembers the last fix.
@@ -14,11 +16,12 @@ class LocationProvider extends ChangeNotifier {
   bool get busy => _busy;
   bool get hasFix => _position != null;
 
+  /// Why there's no location, in the current language ('' when nothing is wrong).
   String get message => switch (_status) {
-        LocationStatus.serviceDisabled => 'Location services are turned off. Enable them to see stalls near you.',
-        LocationStatus.denied => 'Location permission was denied.',
-        LocationStatus.deniedForever => 'Location is blocked for Street Zaika. Allow it from your phone settings.',
-        LocationStatus.unavailable => 'We could not get your location right now.',
+        LocationStatus.serviceDisabled => currentL10n.locationServicesOff,
+        LocationStatus.denied => currentL10n.locationDenied,
+        LocationStatus.deniedForever => currentL10n.locationBlocked,
+        LocationStatus.unavailable => currentL10n.locationUnavailable,
         _ => '',
       };
 

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Mail, ArrowRight, MailCheck } from 'lucide-react';
 import { api, errorMessage } from '../../lib/api';
 import { Alert, AuthLayout, Field, PageSpinner, SubmitButton } from '../../components/ui/forms';
+import { useT } from '../../i18n/LanguageProvider';
 
 function ForgotPassword() {
   const params = useSearchParams();
@@ -13,6 +14,7 @@ function ForgotPassword() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [sentTo, setSentTo] = useState('');
+  const t = useT();
 
   const submit = async (e) => {
     e.preventDefault();
@@ -25,7 +27,7 @@ function ForgotPassword() {
       await api('/api/auth/password/forgot', { method: 'POST', body: { email: value }, auth: false });
       setSentTo(value);
     } catch (err) {
-      setError(errorMessage(err, { default: "We couldn't send the code right now. Please try again." }));
+      setError(errorMessage(err, { default: t('auth.forgot.failed') }));
     } finally {
       setSending(false);
     }
@@ -34,10 +36,10 @@ function ForgotPassword() {
   if (sentTo) {
     return (
       <AuthLayout
-        title="Check your email"
+        title={t('auth.checkEmail')}
         below={
           <Link href="/login" className="font-bold text-stone-500 hover:text-stone-800 py-2 inline-block">
-            Back to login
+            {t('auth.backToLogin')}
           </Link>
         }
       >
@@ -45,19 +47,21 @@ function ForgotPassword() {
           <div className="flex items-start gap-3 bg-brand-50 border border-brand-100 rounded-2xl p-4">
             <MailCheck size={22} className="text-brand-500 flex-shrink-0 mt-0.5" />
             <p className="text-sm text-stone-700 m-0 min-w-0 break-words" style={{ color: 'inherit' }}>
-              If an account exists for <strong className="text-stone-900 break-all">{sentTo}</strong>, we&apos;ve sent it a
-              6-digit code. The code is valid for 10 minutes.
+              {t.rich('auth.forgot.sent', {
+                email: sentTo,
+                b: (text) => <strong className="text-stone-900 break-all">{text}</strong>,
+              })}
             </p>
           </div>
           <Link href={`/reset-password?email=${encodeURIComponent(sentTo)}`} className="btn-orange w-full">
-            Enter the code <ArrowRight size={16} />
+            {t('auth.forgot.enterCode')} <ArrowRight size={16} />
           </Link>
           <button
             type="button"
             onClick={() => setSentTo('')}
             className="w-full text-sm font-bold text-stone-500 hover:text-stone-800 py-2"
           >
-            Use a different email
+            {t('auth.forgot.differentEmail')}
           </button>
         </div>
       </AuthLayout>
@@ -66,21 +70,20 @@ function ForgotPassword() {
 
   return (
     <AuthLayout
-      title="Forgot your password?"
-      subtitle="Enter your account email and we'll send you a code to set a new password."
-      below={
-        <>
-          Remembered it?{' '}
+      title={t('auth.forgot.title')}
+      subtitle={t('auth.forgot.subtitle')}
+      below={t.rich('auth.forgot.remembered', {
+        link: (text) => (
           <Link href="/login" className="font-bold text-brand-500 hover:text-brand-600">
-            Back to login
+            {text}
           </Link>
-        </>
-      }
+        ),
+      })}
     >
       <form className="space-y-6" onSubmit={submit}>
         <Alert>{error}</Alert>
         <Field
-          label="Email address"
+          label={t('auth.fields.email')}
           icon={Mail}
           id="email"
           type="email"
@@ -91,16 +94,19 @@ function ForgotPassword() {
           placeholder="you@example.com"
         />
         <SubmitButton loading={sending}>
-          Send code <ArrowRight className="h-4 w-4" />
+          {t('auth.forgot.submit')} <ArrowRight className="h-4 w-4" />
         </SubmitButton>
         <p className="text-xs text-stone-500 text-center m-0">
-          Already have a code?{' '}
-          <Link
-            href={`/reset-password${email ? `?email=${encodeURIComponent(email.trim())}` : ''}`}
-            className="font-bold text-brand-500 hover:text-brand-600"
-          >
-            Enter it here
-          </Link>
+          {t.rich('auth.forgot.haveCode', {
+            link: (text) => (
+              <Link
+                href={`/reset-password${email ? `?email=${encodeURIComponent(email.trim())}` : ''}`}
+                className="font-bold text-brand-500 hover:text-brand-600"
+              >
+                {text}
+              </Link>
+            ),
+          })}
         </p>
       </form>
     </AuthLayout>

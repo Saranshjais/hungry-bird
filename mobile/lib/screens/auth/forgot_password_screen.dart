@@ -6,6 +6,7 @@ import '../../core/api_client.dart';
 import '../../services/street_zaika_api.dart';
 import '../../widgets/common.dart';
 import 'auth_widgets.dart';
+import '../../l10n/l10n.dart';
 
 /// Step 1 of "Forgot password?": ask for the email and send a 6-digit code.
 ///
@@ -43,7 +44,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       try {
         await context.read<StreetZaikaApi>().forgotPassword(email);
       } on ApiException catch (e) {
-        if (mounted) setState(() => _error = authErrorMessage(e, sending: true));
+        if (mounted) setState(() => _error = authErrorMessage(context.l10n, e, sending: true));
         return;
       } finally {
         if (mounted) setState(() => _busy = false);
@@ -58,6 +59,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Scaffold(
       appBar: AppBar(),
       body: SafeArea(
@@ -70,10 +72,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               children: [
                 const AuthIconBadge(icon: Icons.lock_reset_rounded),
                 const SizedBox(height: 20),
-                Text('Forgot your password?', style: theme.textTheme.headlineMedium),
+                Text(l.forgotTitle, style: theme.textTheme.headlineMedium),
                 const SizedBox(height: 6),
                 Text(
-                  'Enter the email on your account and we\'ll send you a 6-digit code to set a new password.',
+                  l.forgotBody,
                   style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 28),
@@ -83,7 +85,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   autofillHints: const [AutofillHints.email],
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _send(),
-                  decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.alternate_email_rounded)),
+                  decoration: InputDecoration(labelText: l.authEmailLabel, prefixIcon: const Icon(Icons.alternate_email_rounded)),
                   validator: validateEmail,
                 ),
                 if (_error != null) FormErrorBanner(message: _error!),
@@ -92,12 +94,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   onPressed: _busy ? null : _send,
                   child: _busy
                       ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                      : const Text('Send code'),
+                      : Text(l.forgotSendCode),
                 ),
                 const SizedBox(height: 8),
                 TextButton(
                   onPressed: _busy ? null : () => _send(alreadyHaveCode: true),
-                  child: const Text('I already have a code'),
+                  child: Text(l.forgotHaveCode),
                 ),
               ],
             ),

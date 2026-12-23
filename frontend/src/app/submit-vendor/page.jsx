@@ -10,15 +10,21 @@ import { useConfig } from '../../context/ConfigContext';
 import { useCategories, useCities } from '../../lib/hooks';
 import { api, errorMessage } from '../../lib/api';
 import { nearestCity } from '../../lib/vendors';
+import { useT } from '../../i18n/LanguageProvider';
 import {
   MapPin, Send, CheckCircle2, ChevronLeft, Loader2,
   AlertCircle, Store, ChefHat, Search, Crosshair, Star, Building2, User, Mail
 } from 'lucide-react';
 
+function MapLoading() {
+  const t = useT();
+  return <div className="w-full h-full bg-stone-100 flex items-center justify-center text-stone-400">{t('submit.loadingMap')}</div>;
+}
+
 // Dynamically import MapComponent so it doesn't break SSR
 const MapComponent = dynamic(() => import('./MapComponent'), {
   ssr: false,
-  loading: () => <div className="w-full h-full bg-stone-100 flex items-center justify-center text-stone-400">Loading Map...</div>
+  loading: () => <MapLoading />
 });
 
 // Centre of India, used only when no city coordinates are available.
@@ -32,6 +38,7 @@ export default function SubmitVendorPage() {
   const config = useConfig();
   const { cities, loading: citiesLoading } = useCities();
   const { categories } = useCategories();
+  const t = useT();
 
   // Form State
   const [stallName, setStallName] = useState('');
@@ -80,7 +87,7 @@ export default function SubmitVendorPage() {
   const handleAutoLocate = () => {
     setMapMsg('');
     if (!navigator.geolocation) {
-      setMapMsg('Location is not supported by this browser.');
+      setMapMsg(t('submit.locationUnsupported'));
       return;
     }
     setGettingLocation(true);
@@ -91,7 +98,7 @@ export default function SubmitVendorPage() {
         setGettingLocation(false);
       },
       () => {
-        setMapMsg('Unable to get your location. Please check browser permissions.');
+        setMapMsg(t('submit.locationFailed'));
         setGettingLocation(false);
       },
       { enableHighAccuracy: true, timeout: 10000 }
@@ -109,27 +116,27 @@ export default function SubmitVendorPage() {
         setLat(parseFloat(data[0].lat));
         setLng(parseFloat(data[0].lon));
       } else {
-        setMapMsg('Place not found. Try a nearby landmark or drop the pin on the map.');
+        setMapMsg(t('submit.placeNotFound'));
       }
     } catch (err) {
-      setMapMsg('Search is unavailable right now. Drop the pin on the map instead.');
+      setMapMsg(t('submit.searchDown'));
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!stallName.trim()) {
-      setErrorMsg('Vendor Name is required.');
+      setErrorMsg(t('submit.nameRequired'));
       setStatus('error');
       return;
     }
     if (!cityId) {
-      setErrorMsg('Please choose the city this stall is in.');
+      setErrorMsg(t('submit.cityRequired'));
       setStatus('error');
       return;
     }
     if (lat === null || lng === null) {
-      setErrorMsg('Please drop a pin on the map.');
+      setErrorMsg(t('submit.pinRequired'));
       setStatus('error');
       return;
     }
@@ -176,7 +183,7 @@ export default function SubmitVendorPage() {
         router.push(user ? '/user/submissions' : '/');
       }, 3000);
     } catch (err) {
-      setErrorMsg(errorMessage(err, { default: 'Failed to submit. Please try again.' }));
+      setErrorMsg(errorMessage(err, { default: t('submit.failed') }));
       setStatus('error');
     }
   };
@@ -199,14 +206,14 @@ export default function SubmitVendorPage() {
             <CheckCircle2 size={48} className="text-emerald-500" strokeWidth={1.5} />
           </motion.div>
           <h2 className="text-3xl font-extrabold text-stone-900 mb-3 tracking-tight">
-            Submitted!
+            {t('submit.success.title')}
           </h2>
           <p className="text-stone-500 font-medium leading-relaxed mb-10 text-sm">
-            Thanks! Our team will review your suggestion before it goes live.{' '}
-            {user ? 'Taking you to your submissions…' : 'Redirecting you back to home…'}
+            {t('submit.success.text')}{' '}
+            {user ? t('submit.success.toSubmissions') : t('submit.success.toHome')}
           </p>
           <Link href={user ? '/user/submissions' : '/'} className="btn-ghost w-full justify-center">
-            {user ? 'My submissions' : '← Back to Home'}
+            {user ? t('submit.success.mySubmissions') : t('submit.success.backHome')}
           </Link>
         </motion.div>
       </div>
@@ -231,7 +238,7 @@ export default function SubmitVendorPage() {
             }}
           />
         ) : (
-          <div className="w-full h-full bg-stone-100 flex items-center justify-center text-stone-400">Loading Map...</div>
+          <MapLoading />
         )}
         {/* Fixed center pointer simulating map pin if MapComponent doesn't have it natively centered */}
         <div className="absolute inset-0 pointer-events-none flex items-center justify-center z-10 pb-6">
@@ -250,7 +257,7 @@ export default function SubmitVendorPage() {
           <div className="p-5 border-b border-stone-100 bg-white">
             <div className="flex items-center justify-between gap-2 mb-4">
               <Link href="/" className="inline-flex items-center gap-1.5 text-stone-500 hover:text-stone-900 text-sm font-bold transition-colors">
-                <ChevronLeft size={16} /> Back to Home
+                <ChevronLeft size={16} /> {t('submit.backHome')}
               </Link>
               <button
                 type="button"
@@ -259,7 +266,7 @@ export default function SubmitVendorPage() {
                 className="text-brand-600 bg-brand-50 hover:bg-brand-100 px-3 py-1.5 rounded-full transition-colors flex items-center gap-1.5 text-[12px] font-bold flex-shrink-0"
               >
                 {gettingLocation ? <Loader2 size={14} className="animate-spin" /> : <Crosshair size={14} />}
-                Locate Me
+                {t('submit.locateMe')}
               </button>
             </div>
 
@@ -267,8 +274,8 @@ export default function SubmitVendorPage() {
               <Search size={18} className="text-stone-400 flex-shrink-0" />
               <input
                 type="text"
-                placeholder="Search place or address..."
-                aria-label="Search place or address"
+                placeholder={t('submit.searchPlaceholder')}
+                aria-label={t('submit.searchLabel')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="flex-1 min-w-0 ml-3 text-[14px] font-medium text-stone-900 bg-transparent outline-none placeholder:text-stone-400"
@@ -279,8 +286,8 @@ export default function SubmitVendorPage() {
 
           {/* Form Content */}
           <div className="p-6 overflow-y-auto no-scrollbar flex-1 bg-stone-50/50">
-            <h3 className="text-lg font-extrabold text-stone-900 mb-1">Add a Vendor</h3>
-            <p className="text-sm text-stone-500 font-medium mb-6">Drop a pin and share this hidden gem.</p>
+            <h3 className="text-lg font-extrabold text-stone-900 mb-1">{t('submit.title')}</h3>
+            <p className="text-sm text-stone-500 font-medium mb-6">{t('submit.subtitle')}</p>
 
             <AnimatePresence>
               {status === 'error' && (
@@ -298,7 +305,7 @@ export default function SubmitVendorPage() {
 
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
-                <label htmlFor="stall-name" className="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-2">Vendor Name</label>
+                <label htmlFor="stall-name" className="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-2">{t('submit.vendorName')}</label>
                 <div className="relative">
                   <Store size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" />
                   <input
@@ -306,7 +313,7 @@ export default function SubmitVendorPage() {
                     type="text"
                     required
                     maxLength={200}
-                    placeholder="e.g. Sharma Ji Chole Bhature"
+                    placeholder={t('submit.vendorNamePlaceholder')}
                     value={stallName}
                     onChange={(e) => setStallName(e.target.value)}
                     className="w-full bg-white border border-stone-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 rounded-xl py-3 pl-10 pr-4 text-[15px] text-stone-900 font-medium outline-none transition-all placeholder:text-stone-400 shadow-sm"
@@ -315,7 +322,7 @@ export default function SubmitVendorPage() {
               </div>
 
               <div>
-                <label htmlFor="cuisine" className="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-2">Cuisine Type</label>
+                <label htmlFor="cuisine" className="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-2">{t('submit.cuisine')}</label>
                 <div className="relative">
                   <ChefHat size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" />
                   <input
@@ -324,7 +331,7 @@ export default function SubmitVendorPage() {
                     required
                     maxLength={200}
                     list="category-suggestions"
-                    placeholder="e.g. North Indian, Snacks"
+                    placeholder={t('submit.cuisinePlaceholder')}
                     value={cuisineType}
                     onChange={(e) => setCuisineType(e.target.value)}
                     className="w-full bg-white border border-stone-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 rounded-xl py-3 pl-10 pr-4 text-[15px] text-stone-900 font-medium outline-none transition-all placeholder:text-stone-400 shadow-sm"
@@ -336,7 +343,7 @@ export default function SubmitVendorPage() {
               </div>
 
               <div>
-                <label htmlFor="city" className="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-2">City</label>
+                <label htmlFor="city" className="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-2">{t('submit.city')}</label>
                 <div className="relative">
                   <Building2 size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none" />
                   <select
@@ -346,39 +353,41 @@ export default function SubmitVendorPage() {
                     onChange={(e) => { setCityId(e.target.value); setCityTouched(true); }}
                     className="w-full appearance-none bg-white border border-stone-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 rounded-xl py-3 pl-10 pr-4 text-[15px] text-stone-900 font-medium outline-none transition-all shadow-sm"
                   >
-                    <option value="" disabled>{citiesLoading ? 'Loading cities…' : 'Choose a city'}</option>
+                    <option value="" disabled>{citiesLoading ? t('submit.loadingCities') : t('submit.chooseCity')}</option>
                     {cities.map(c => <option key={c.id} value={String(c.id)}>{c.name}</option>)}
                   </select>
                 </div>
-                <p className="text-[11px] text-stone-400 mt-1.5 mb-0">Picked automatically from the pin — change it if it's wrong.</p>
+                <p className="text-[11px] text-stone-400 mt-1.5 mb-0">{t('submit.cityHint')}</p>
               </div>
 
               {!user && (
                 <div className="space-y-3 bg-white border border-stone-200 rounded-xl p-4">
                   <p className="text-xs text-stone-500 m-0">
-                    <Link href={`/login?next=${encodeURIComponent('/submit-vendor')}`} className="font-bold text-brand-600">Log in</Link> to track your submission, or leave your details (optional) so we can tell you when it&apos;s live.
+                    {t.rich('submit.guestNote', {
+                      link: (text) => <Link href={`/login?next=${encodeURIComponent('/submit-vendor')}`} className="font-bold text-brand-600">{text}</Link>,
+                    })}
                   </p>
                   <div className="relative">
                     <User size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
-                    <input type="text" maxLength={100} placeholder="Your name (optional)" aria-label="Your name (optional)" value={guestName} onChange={(e) => setGuestName(e.target.value)} className="w-full bg-white border border-stone-200 focus:border-brand-500 rounded-xl py-2.5 pl-9 pr-3 text-[14px] text-stone-900 outline-none" />
+                    <input type="text" maxLength={100} placeholder={t('submit.guestName')} aria-label={t('submit.guestName')} value={guestName} onChange={(e) => setGuestName(e.target.value)} className="w-full bg-white border border-stone-200 focus:border-brand-500 rounded-xl py-2.5 pl-9 pr-3 text-[14px] text-stone-900 outline-none" />
                   </div>
                   <div className="relative">
                     <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
-                    <input type="email" maxLength={150} placeholder="Your email (optional)" aria-label="Your email (optional)" value={guestEmail} onChange={(e) => setGuestEmail(e.target.value)} className="w-full bg-white border border-stone-200 focus:border-brand-500 rounded-xl py-2.5 pl-9 pr-3 text-[14px] text-stone-900 outline-none" />
+                    <input type="email" maxLength={150} placeholder={t('submit.guestEmail')} aria-label={t('submit.guestEmail')} value={guestEmail} onChange={(e) => setGuestEmail(e.target.value)} className="w-full bg-white border border-stone-200 focus:border-brand-500 rounded-xl py-2.5 pl-9 pr-3 text-[14px] text-stone-900 outline-none" />
                   </div>
                 </div>
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4 mt-2">
-                <label className="text-[11px] font-bold text-stone-500 uppercase tracking-wider">Your Rating</label>
-                <div className="flex items-center gap-1 bg-white border border-stone-200 px-3 py-1.5 rounded-full shadow-sm" role="radiogroup" aria-label="Your rating">
+                <label className="text-[11px] font-bold text-stone-500 uppercase tracking-wider">{t('submit.yourRating')}</label>
+                <div className="flex items-center gap-1 bg-white border border-stone-200 px-3 py-1.5 rounded-full shadow-sm" role="radiogroup" aria-label={t('submit.yourRatingLabel')}>
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       key={star}
                       type="button"
                       role="radio"
                       aria-checked={rating === star}
-                      aria-label={`${star} star${star > 1 ? 's' : ''}`}
+                      aria-label={t('submit.stars', { count: star })}
                       onClick={() => setRating(star)}
                       className="p-1 transition-transform hover:scale-110 active:scale-95"
                     >
@@ -402,7 +411,7 @@ export default function SubmitVendorPage() {
                     <Loader2 size={18} className="animate-spin" />
                   ) : (
                     <>
-                      Submit Vendor
+                      {t('submit.submit')}
                       <Send size={16} className="ml-2" />
                     </>
                   )}

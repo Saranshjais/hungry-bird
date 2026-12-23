@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/config.dart';
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../services/location_service.dart';
 import '../../widgets/common.dart';
 
@@ -36,7 +37,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
     final pos = await location.locate();
     if (!mounted) return;
     if (pos == null) {
-      showSnack(context, location.message.isEmpty ? 'Could not get your location' : location.message, error: true);
+      showSnack(context, location.message.isEmpty ? context.l10n.locationCouldNotGet : location.message, error: true);
       return;
     }
     _map.move(LatLng(pos.latitude, pos.longitude), 17);
@@ -45,8 +46,9 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Pin the stall')),
+      appBar: AppBar(title: Text(l.locationPickerTitle)),
       body: Stack(
         children: [
           FlutterMap(
@@ -85,13 +87,13 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
               color: theme.colorScheme.surface,
               elevation: 3,
               borderRadius: BorderRadius.circular(14),
-              child: const Padding(
-                padding: EdgeInsets.all(12),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
                 child: Row(
                   children: [
-                    Icon(Icons.pan_tool_alt_outlined, color: AppColors.brand),
-                    SizedBox(width: 10),
-                    Expanded(child: Text('Move the map so the pin sits exactly on the stall.', style: TextStyle(fontWeight: FontWeight.w600))),
+                    const Icon(Icons.pan_tool_alt_outlined, color: AppColors.brand),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(l.locationPickerHint, style: const TextStyle(fontWeight: FontWeight.w600))),
                   ],
                 ),
               ),
@@ -102,7 +104,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
             bottom: 110,
             child: FloatingActionButton.small(
               heroTag: 'picker-me',
-              tooltip: 'My location',
+              tooltip: l.locationPickerMyLocation,
               backgroundColor: theme.colorScheme.surface,
               foregroundColor: AppColors.brand,
               onPressed: _locateMe,
@@ -128,7 +130,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                 child: FilledButton.icon(
                   onPressed: () => context.pop(_center),
                   icon: const Icon(Icons.check_rounded),
-                  label: const Text('Confirm this spot'),
+                  label: Text(l.locationPickerConfirm),
                 ),
               ),
             ],

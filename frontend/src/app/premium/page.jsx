@@ -8,41 +8,45 @@ import { Crown, Check, Lock, Loader2, CheckCircle2, Sparkles, Smartphone, Shield
 import { useAuth } from '../../context/AuthContext';
 import { useConfig } from '../../context/ConfigContext';
 import { api, errorMessage } from '../../lib/api';
-import { formatDate } from '../../lib/vendors';
 import { BRAND_COLOR } from '../../lib/site';
 import { formatDuration, loadRazorpay } from '../../lib/premium';
 import { loginHref } from '../../components/RequireAuth';
 import { Alert, PageSpinner } from '../../components/ui/forms';
+import { useI18n, useT } from '../../i18n/LanguageProvider';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const LONG_DATE = { day: 'numeric', month: 'long', year: 'numeric' };
+
 function Unavailable() {
+  const t = useT();
   return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-stone-50 px-4 pt-24 pb-16 text-center">
       <Crown size={40} className="text-stone-300" />
-      <h1 className="text-2xl font-extrabold text-stone-900 leading-tight">This page isn't available</h1>
-      <p className="text-stone-500 text-sm max-w-sm">Everything on Street Zaika is free to explore right now.</p>
-      <Link href="/" className="btn-primary">Back to home</Link>
+      <h1 className="text-2xl font-extrabold text-stone-900 leading-tight">{t('premium.unavailable.title')}</h1>
+      <p className="text-stone-500 text-sm max-w-sm">{t('premium.unavailable.text')}</p>
+      <Link href="/" className="btn-primary">{t('premium.unavailable.backHome')}</Link>
     </div>
   );
 }
 
 function SuccessView({ until, city }) {
+  const { t, formatDate } = useI18n();
   return (
     <div className="min-h-screen bg-[#FDF8EE] flex items-center justify-center px-4 pt-28 pb-16">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="panel bg-white p-8 sm:p-12 max-w-md w-full text-center">
         <div className="w-20 h-20 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center mx-auto mb-6">
           <Crown size={38} className="text-amber-500" />
         </div>
-        <h1 className="text-3xl font-extrabold text-stone-900 leading-tight mb-3">You're Premium!</h1>
+        <h1 className="text-3xl font-extrabold text-stone-900 leading-tight mb-3">{t('premium.success.title')}</h1>
         <p className="text-stone-600 mb-8">
-          Every hidden gem and food trail is now unlocked{until ? ` until ${formatDate(until, { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}.
+          {until ? t('premium.success.textUntil', { date: formatDate(until, LONG_DATE) }) : t('premium.success.text')}
         </p>
         <div className="flex flex-col gap-3">
           <Link href={city ? `/city/${city}` : '/'} className="btn-orange w-full">
-            <Sparkles size={16} /> Explore hidden gems
+            <Sparkles size={16} /> {t('premium.success.explore')}
           </Link>
-          <Link href="/account" className="btn-ghost w-full">Go to your account</Link>
+          <Link href="/account" className="btn-ghost w-full">{t('premium.success.account')}</Link>
         </div>
       </motion.div>
     </div>
@@ -54,6 +58,7 @@ function PremiumContent() {
   const { user, loading: authLoading, updateUser, refreshUser } = useAuth();
   const router = useRouter();
   const params = useSearchParams();
+  const { t, formatDate } = useI18n();
   const wanted = params.get('plan');
   const [busyPlan, setBusyPlan] = useState(null);
   const [phase, setPhase] = useState('idle'); // idle | ordering | checkout | verifying | success
@@ -84,7 +89,7 @@ function PremiumContent() {
   const confirmPayment = async (resp) => {
     paidRef.current = true;
     setPhase('verifying');
-    setMsg({ tone: 'info', text: 'Confirming your payment…' });
+    setMsg({ tone: 'info', text: t('premium.confirming') });
     try {
       const data = await api('/api/payments/verify', {
         method: 'POST',
@@ -121,8 +126,8 @@ function PremiumContent() {
         tone: 'error',
         text:
           err.code === 'PAYMENT_VERIFICATION_FAILED'
-            ? `${errorMessage(err)} Payment ID: ${resp.razorpay_payment_id}`
-            : `We received your payment but couldn't confirm it yet. It is usually activated within a few minutes — refresh this page shortly. If it isn't, contact support with payment ID ${resp.razorpay_payment_id}.`,
+            ? t('premium.verifyFailed', { message: errorMessage(err), id: resp.razorpay_payment_id })
+            : t('premium.notConfirmed', { id: resp.razorpay_payment_id }),
       });
     }
   };
@@ -157,7 +162,7 @@ function PremiumContent() {
         return;
       }
       if (err.code === 'PREMIUM_DISABLED' || err.code === 'PAYMENTS_NOT_CONFIGURED') config.reload();
-      setMsg({ tone: 'error', text: errorMessage(err, { default: "We couldn't start the payment. Please try again." }) });
+      setMsg({ tone: 'error', text: errorMessage(err, { default: t('premium.startFailed') }) });
       return;
     }
 
@@ -167,7 +172,7 @@ function PremiumContent() {
     } catch {
       setBusyPlan(null);
       setPhase('idle');
-      setMsg({ tone: 'error', text: "The payment window couldn't load. Check your connection (and any ad blocker) and try again." });
+      setMsg({ tone: 'error', text: t('premium.windowFailed') });
       return;
     }
 
@@ -190,14 +195,14 @@ function PremiumContent() {
           setPhase('idle');
           setMsg(
             failedRef.current
-              ? { tone: 'error', text: `Payment failed: ${failedRef.current} You have not been charged.` }
-              : { tone: 'info', text: 'Payment cancelled. You have not been charged.' }
+              ? { tone: 'error', text: t('premium.failed', { reason: failedRef.current }) }
+              : { tone: 'info', text: t('premium.cancelled') }
           );
         },
       },
     });
     rzp.on('payment.failed', (resp) => {
-      failedRef.current = (resp && resp.error && (resp.error.description || resp.error.reason)) || 'the payment did not go through.';
+      failedRef.current = (resp && resp.error && (resp.error.description || resp.error.reason)) || t('premium.failedReason');
     });
     setPhase('checkout');
     rzp.open();
@@ -209,34 +214,37 @@ function PremiumContent() {
       <div className="max-w-5xl mx-auto relative z-10">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <span className="eyebrow mb-4 inline-flex">
-            <Crown size={12} /> Street Zaika Premium
+            <Crown size={12} /> {t('premium.eyebrow')}
           </span>
           <h1 className="text-[clamp(2.25rem,9vw,3.5rem)] font-extrabold text-stone-900 leading-[1.05] mb-4">
-            Unlock every <span className="gradient-text">hidden gem</span>
+            {t.rich('premium.title', { hl: (text) => <span className="gradient-text">{text}</span> })}
           </h1>
           <p className="text-stone-600 text-base sm:text-lg">
-            Get the full address, directions and reviews for premium stalls, plus every food trail.
+            {t('premium.subtitle')}
           </p>
         </div>
 
         {active && (
           <div className="max-w-2xl mx-auto mb-8">
             <Alert tone="success">
-              You're Premium{user.premium_until ? ` until ${formatDate(user.premium_until, { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}. Buying another pass adds its days on top.
+              {user.premium_until
+                ? t('premium.activeNoticeUntil', { date: formatDate(user.premium_until, LONG_DATE) })
+                : t('premium.activeNotice')}
             </Alert>
           </div>
         )}
         {!authLoading && user && user.email_verified === false && (
           <div className="max-w-2xl mx-auto mb-8">
             <Alert tone="warning">
-              Verify your email before buying.{' '}
-              <Link href={`/verify-email?next=${encodeURIComponent('/premium')}`} className="font-bold underline">Verify now</Link>
+              {t.rich('premium.verifyFirst', {
+                link: (text) => <Link href={`/verify-email?next=${encodeURIComponent('/premium')}`} className="font-bold underline">{text}</Link>,
+              })}
             </Alert>
           </div>
         )}
         {!canPay && (
           <div className="max-w-2xl mx-auto mb-8">
-            <Alert tone="warning">Payments are temporarily unavailable. Please check back soon.</Alert>
+            <Alert tone="warning">{t('premium.paymentsDown')}</Alert>
           </div>
         )}
         {msg.text && (
@@ -248,7 +256,7 @@ function PremiumContent() {
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
           {premium.benefits.length > 0 && (
             <div className="lg:col-span-2 panel bg-white p-6 sm:p-8">
-              <h2 className="text-lg font-extrabold text-stone-900 mb-5">What you get</h2>
+              <h2 className="text-lg font-extrabold text-stone-900 mb-5">{t('premium.benefitsTitle')}</h2>
               <ul className="space-y-4">
                 {premium.benefits.map((b) => (
                   <li key={b} className="flex items-start gap-3 text-sm text-stone-700 font-medium">
@@ -265,14 +273,14 @@ function PremiumContent() {
           <div className={premium.benefits.length > 0 ? 'lg:col-span-3' : 'lg:col-span-5'}>
             {premium.plans.length === 0 ? (
               <div className="panel bg-white p-8 text-center">
-                <p className="text-stone-500 text-sm m-0">No passes are on sale right now. Please check back soon.</p>
+                <p className="text-stone-500 text-sm m-0">{t('premium.noPlans')}</p>
               </div>
             ) : (
               <div className={`grid grid-cols-1 ${premium.plans.length > 1 ? 'sm:grid-cols-2' : ''} gap-5`}>
                 {premium.plans.map((plan) => {
                   const isHi = highlighted === String(plan.id);
                   const busy = busyPlan === plan.id;
-                  const duration = formatDuration(plan.duration_days);
+                  const duration = formatDuration(plan.duration_days, t);
                   return (
                     <div
                       key={plan.id}
@@ -280,10 +288,10 @@ function PremiumContent() {
                       className={`panel bg-white p-6 flex flex-col ${isHi ? 'ring-2 ring-brand-500 ring-offset-2 ring-offset-[#FDF8EE]' : ''}`}
                     >
                       <h3 className="text-lg font-extrabold text-stone-900 mb-1 break-words">{plan.name}</h3>
-                      {duration && <p className="text-xs font-bold uppercase tracking-wider text-brand-600 mb-4">{duration} of Premium</p>}
+                      {duration && <p className="text-xs font-bold uppercase tracking-wider text-brand-600 mb-4">{t('premium.durationOf', { duration })}</p>}
                       <div className="flex items-end gap-1.5 mb-4">
                         <span className="text-4xl font-extrabold text-stone-900 leading-none">{plan.price_display}</span>
-                        <span className="text-sm text-stone-500 font-medium pb-1">one-time</span>
+                        <span className="text-sm text-stone-500 font-medium pb-1">{t('premium.oneTime')}</span>
                       </div>
                       {plan.description && <p className="text-sm text-stone-600 mb-6 break-words">{plan.description}</p>}
                       <button
@@ -294,16 +302,16 @@ function PremiumContent() {
                       >
                         {busy ? (
                           <>
-                            <Loader2 size={16} className="animate-spin" /> {phase === 'verifying' ? 'Confirming…' : 'Opening payment…'}
+                            <Loader2 size={16} className="animate-spin" /> {phase === 'verifying' ? t('premium.confirmingShort') : t('premium.opening')}
                           </>
                         ) : !user ? (
                           <>
-                            <Lock size={15} /> Log in to buy
+                            <Lock size={15} /> {t('premium.loginToBuy')}
                           </>
                         ) : active ? (
-                          `Extend by ${duration || 'this pass'}`
+                          duration ? t('premium.extendBy', { duration }) : t('premium.extendByPass')
                         ) : (
-                          `Buy ${plan.price_display}`
+                          t('premium.buy', { price: plan.price_display })
                         )}
                       </button>
                     </div>
@@ -315,15 +323,17 @@ function PremiumContent() {
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-stone-600 font-medium">
               <p className="flex items-start gap-2 m-0">
                 <Smartphone size={15} className="text-brand-500 flex-shrink-0" />
-                {upiOnly ? 'Pay securely with any UPI app through Razorpay.' : 'Pay securely through Razorpay.'}
+                {upiOnly ? t('premium.payUpi') : t('premium.pay')}
               </p>
               <p className="flex items-start gap-2 m-0">
                 <ShieldCheck size={15} className="text-brand-500 flex-shrink-0" />
-                One-time payment. No auto-renewal — your pass simply ends.
+                {t('premium.oneTimeNote')}
               </p>
             </div>
             <p className="mt-4 text-xs text-stone-500 m-0">
-              By buying a pass you agree to our <Link href="/terms" className="font-bold text-stone-700 hover:text-brand-600">Terms of Service</Link>.
+              {t.rich('premium.terms', {
+                link: (text) => <Link href="/terms" className="font-bold text-stone-700 hover:text-brand-600">{text}</Link>,
+              })}
             </p>
           </div>
         </div>
@@ -331,7 +341,7 @@ function PremiumContent() {
         {active && (
           <p className="text-center mt-10">
             <Link href="/account" className="inline-flex items-center gap-1.5 text-sm font-bold text-stone-600 hover:text-brand-600 py-2">
-              <CheckCircle2 size={15} /> See your Premium status and history
+              <CheckCircle2 size={15} /> {t('premium.seeStatus')}
             </Link>
           </p>
         )}

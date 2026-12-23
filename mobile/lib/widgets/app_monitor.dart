@@ -10,6 +10,7 @@ import '../core/formatters.dart';
 import '../core/links.dart';
 import '../core/router.dart';
 import '../core/theme.dart';
+import '../l10n/l10n.dart';
 import '../state/app_config_provider.dart';
 import '../state/auth_provider.dart';
 import '../state/preferences_provider.dart';
@@ -116,19 +117,22 @@ class _AppMonitorState extends State<AppMonitor> with WidgetsBindingObserver {
     final storeUrl = ios ? settings.appStoreUrl : settings.playStoreUrl;
     final update = await showDialog<bool>(
       context: navContext,
-      builder: (ctx) => AlertDialog(
-        scrollable: true,
-        icon: const Icon(Icons.system_update_rounded, color: AppColors.brand, size: 36),
-        title: const Text('A new version is available'),
-        content: Text(
-          'Street Zaika $latest has fixes and improvements. You\'re on $installed.'
-          '${storeUrl.isEmpty ? ' Update from the ${ios ? 'App Store' : 'Play Store'} when it suits you.' : ''}',
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(storeUrl.isEmpty ? 'OK' : 'Later')),
-          if (storeUrl.isNotEmpty) FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Update')),
-        ],
-      ),
+      builder: (ctx) {
+        final l = ctx.l10n;
+        return AlertDialog(
+          scrollable: true,
+          icon: const Icon(Icons.system_update_rounded, color: AppColors.brand, size: 36),
+          title: Text(l.monitorUpdateTitle),
+          content: Text(
+            '${l.monitorUpdateBody(latest, installed)}'
+            '${storeUrl.isEmpty ? ' ${l.monitorUpdateFromStore(ios ? 'App Store' : 'Play Store')}' : ''}',
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(storeUrl.isEmpty ? l.commonOk : l.monitorLater)),
+            if (storeUrl.isNotEmpty) FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l.monitorUpdate)),
+          ],
+        );
+      },
     );
     if (update == true) {
       if (navContext.mounted) await Links.open(navContext, storeUrl);

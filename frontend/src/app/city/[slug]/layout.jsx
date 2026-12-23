@@ -1,5 +1,6 @@
 import { serverGet } from '../../../lib/server-api';
 import { cityImage } from '../../../lib/site';
+import { getT } from '../../../i18n/server';
 
 async function activeCities(timeout = 8000) {
   const data = await serverGet('/api/cities', { revalidate: 3600, timeout });
@@ -16,10 +17,11 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
+  const t = await getT();
   const city = (await activeCities()).find((c) => c.slug === slug);
-  if (!city) return { title: 'City | Street Zaika' };
-  const title = `Best street food in ${city.name} — hidden gems & local favourites | Street Zaika`;
-  const description = city.description || `Discover street food stalls, hidden gems and food trails in ${city.name}, shared by the Street Zaika community.`;
+  if (!city) return { title: t('city.meta.fallbackTitle') };
+  const title = t('city.meta.title', { city: city.name });
+  const description = city.description || t('city.meta.description', { city: city.name });
   const image = cityImage(city);
   return {
     title,

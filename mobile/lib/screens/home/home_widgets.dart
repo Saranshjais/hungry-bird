@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../../core/formatters.dart';
 import '../../core/links.dart';
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../models/app_content.dart';
 import '../../models/review.dart';
 import '../../models/trail.dart';
@@ -45,6 +46,7 @@ class _HomeHeaderState extends State<HomeHeader> {
     final city = context.watch<CityProvider>().selected;
     final unread = context.select<NotificationsProvider, int>((n) => n.unreadCount);
     final theme = Theme.of(context);
+    final l = context.l10n;
 
     return Container(
       decoration: const BoxDecoration(
@@ -75,14 +77,14 @@ class _HomeHeaderState extends State<HomeHeader> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Exploring', style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text(l.homeExploring, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
                             Row(
                               children: [
                                 const Icon(Icons.location_on_rounded, color: Colors.white, size: 18),
                                 const SizedBox(width: 2),
                                 Flexible(
                                   child: Text(
-                                    city?.name ?? 'Choose city',
+                                    city?.name ?? l.homeChooseCity,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800),
                                   ),
@@ -96,7 +98,7 @@ class _HomeHeaderState extends State<HomeHeader> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Notifications',
+                    tooltip: l.notificationsTitle,
                     onPressed: () => context.push('/notifications'),
                     style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: 0.2)),
                     icon: Badge(
@@ -110,9 +112,9 @@ class _HomeHeaderState extends State<HomeHeader> {
               ),
               const SizedBox(height: 18),
               Text.rich(
-                const TextSpan(children: [
-                  TextSpan(text: 'Hungry? Find your next\n'),
-                  TextSpan(text: 'favourite street bite.', style: TextStyle(color: Color(0xFFFFEDD5))),
+                TextSpan(children: [
+                  TextSpan(text: '${l.homeHeadline}\n'),
+                  TextSpan(text: l.homeHeadlineHighlight, style: const TextStyle(color: Color(0xFFFFEDD5))),
                 ]),
                 style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white, height: 1.2, fontSize: 25),
               ),
@@ -128,14 +130,14 @@ class _HomeHeaderState extends State<HomeHeader> {
                     onSubmitted: _submit,
                     style: const TextStyle(color: AppColors.ink, fontWeight: FontWeight.w600),
                     decoration: InputDecoration(
-                      hintText: 'Search kachori, chai, lassi…',
+                      hintText: l.homeSearchHint,
                       hintStyle: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w500),
                       fillColor: Colors.white,
                       prefixIcon: const Icon(Icons.search_rounded, color: AppColors.muted),
                       suffixIcon: Padding(
                         padding: const EdgeInsets.all(6),
                         child: IconButton.filled(
-                          tooltip: 'Search',
+                          tooltip: l.homeSearch,
                           style: IconButton.styleFrom(backgroundColor: AppColors.ink, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                           onPressed: () => _submit(_search.text),
                           icon: const Icon(Icons.tune_rounded, color: Colors.white, size: 20),
@@ -406,7 +408,7 @@ class TrailCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stops = trail.stopsLabel;
+    final stops = trail.stopCount <= 0 ? '' : context.l10n.homeTrailStops(trail.stopCount);
     return SizedBox(
       width: 280,
       child: ClipRRect(
@@ -485,6 +487,7 @@ Future<void> showTrailSheet(BuildContext context, FoodTrail trail) {
     useSafeArea: true,
     builder: (sheetContext) {
       final theme = Theme.of(sheetContext);
+      final l = sheetContext.l10n;
       final muted = theme.colorScheme.onSurfaceVariant;
       // Long trails scroll instead of overflowing short screens.
       return SafeArea(
@@ -521,13 +524,13 @@ Future<void> showTrailSheet(BuildContext context, FoodTrail trail) {
               const SizedBox(height: 16),
               if (trail.locked) ...[
                 LockedHeading(
-                  title: trail.stopsLabel.isEmpty ? 'Premium food trail' : '${trail.stopsLabel} to discover',
-                  subtitle: 'The stops are part of Street Zaika Premium.',
+                  title: trail.stopCount <= 0 ? l.homeTrailPremium : l.homeTrailStopsToDiscover(trail.stopCount),
+                  subtitle: l.homeTrailStopsArePremium,
                 ),
                 const SizedBox(height: 16),
                 PaywallPanel(onUnlocked: () => Navigator.of(sheetContext).pop()),
               ] else if (trail.stops.isNotEmpty) ...[
-                Text('Stops', style: theme.textTheme.titleSmall),
+                Text(l.homeTrailStopsHeading, style: theme.textTheme.titleSmall),
                 const SizedBox(height: 4),
                 for (final (i, stop) in trail.stops.indexed)
                   ListTile(
@@ -627,6 +630,7 @@ class SuggestStallCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 28, 16, 0),
       child: Container(
@@ -641,18 +645,18 @@ class SuggestStallCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Know a hidden gem?', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
+                  Text(l.homeKnowAGem, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 6),
-                  const Text(
-                    'Add your favourite stall to the map and help fellow foodies find it.',
-                    style: TextStyle(color: Colors.white70, height: 1.4, fontWeight: FontWeight.w500),
+                  Text(
+                    l.homeKnowAGemMessage,
+                    style: const TextStyle(color: Colors.white70, height: 1.4, fontWeight: FontWeight.w500),
                   ),
                   const SizedBox(height: 14),
                   FilledButton.icon(
                     style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
                     onPressed: () => context.push('/submit'),
                     icon: const Icon(Icons.add_location_alt_rounded, size: 20),
-                    label: const Text('Suggest a stall'),
+                    label: Text(l.browserSuggestStall),
                   ),
                 ],
               ),

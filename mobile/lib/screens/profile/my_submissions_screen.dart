@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../services/street_zaika_api.dart';
 import '../../widgets/common.dart';
@@ -18,7 +19,7 @@ class MySubmissionsScreen extends StatefulWidget {
 
 class _MySubmissionsScreenState extends State<MySubmissionsScreen> {
   List<Submission>? _items;
-  String? _error;
+  ApiException? _error;
 
   @override
   void initState() {
@@ -32,34 +33,35 @@ class _MySubmissionsScreenState extends State<MySubmissionsScreen> {
       final items = await context.read<StreetZaikaApi>().mySubmissions();
       if (mounted) setState(() => _items = items);
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) setState(() => _error = e);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final items = _items;
     return Scaffold(
-      appBar: AppBar(title: const Text('My suggestions')),
+      appBar: AppBar(title: Text(l.mySubmissionsTitle)),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.brand,
         foregroundColor: Colors.white,
         onPressed: () => context.push('/submit'),
         icon: const Icon(Icons.add_location_alt_rounded),
-        label: const Text('Suggest a stall'),
+        label: Text(l.submitTitle),
       ),
       body: RefreshIndicator(
         onRefresh: _load,
         child: _error != null && items == null
-            ? ListView(children: [ErrorState(message: _error!, onRetry: _load)])
+            ? ListView(children: [ErrorState(message: describeError(l, _error!), onRetry: _load)])
             : items == null
                 ? const Center(child: CircularProgressIndicator())
                 : items.isEmpty
-                    ? ListView(children: const [
+                    ? ListView(children: [
                         EmptyState(
                           icon: Icons.add_location_alt_outlined,
-                          title: 'No suggestions yet',
-                          message: 'Know a stall that deserves to be on the map? Suggest it and we\'ll verify it.',
+                          title: l.mySubmissionsEmptyTitle,
+                          message: l.mySubmissionsEmptyMessage,
                         ),
                       ])
                     : ListView.separated(
@@ -81,10 +83,11 @@ class _SubmissionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final (label, fg, bg, icon) = switch (item.status) {
-      'approved' => ('Live on the map', AppColors.success, AppColors.successSoft, Icons.check_circle_rounded),
-      'rejected' => ('Not approved', AppColors.danger, AppColors.dangerSoft, Icons.cancel_rounded),
-      _ => ('Under review', const Color(0xFFB45309), const Color(0xFFFEF3C7), Icons.hourglass_top_rounded),
+      'approved' => (l.mySubmissionsLive, AppColors.success, AppColors.successSoft, Icons.check_circle_rounded),
+      'rejected' => (l.mySubmissionsRejected, AppColors.danger, AppColors.dangerSoft, Icons.cancel_rounded),
+      _ => (l.mySubmissionsPending, const Color(0xFFB45309), const Color(0xFFFEF3C7), Icons.hourglass_top_rounded),
     };
     return SurfaceCard(
       child: Column(
@@ -120,7 +123,7 @@ class _SubmissionCard extends StatelessWidget {
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 6),
-          Text('Suggested ${Fmt.timeAgo(item.createdAt)}',
+          Text(l.mySubmissionsSuggested(Fmt.timeAgo(item.createdAt)),
               style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           if (item.reviewNotes != null) ...[
             const SizedBox(height: 10),
@@ -128,7 +131,7 @@ class _SubmissionCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(12)),
-              child: Text('Note from our team: ${item.reviewNotes}', style: theme.textTheme.bodySmall),
+              child: Text(l.mySubmissionsTeamNote(item.reviewNotes!), style: theme.textTheme.bodySmall),
             ),
           ],
         ],

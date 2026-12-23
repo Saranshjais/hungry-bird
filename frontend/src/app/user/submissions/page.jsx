@@ -6,14 +6,14 @@ import { Clock, CheckCircle2, XCircle, MapPin, ArrowLeft, Loader2, Store } from 
 import Link from 'next/link';
 import RequireAuth from '../../../components/RequireAuth';
 import { api, errorMessage } from '../../../lib/api';
-import { formatDate } from '../../../lib/vendors';
+import { useI18n } from '../../../i18n/LanguageProvider';
 
-function renderStatus(status) {
+function renderStatus(status, t) {
   if (status === 'approved') {
     return (
       <div className="flex items-center gap-1.5 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200/50 w-fit">
         <CheckCircle2 size={12} className="text-emerald-500" />
-        <span className="text-emerald-600 font-bold text-[10px] uppercase tracking-wider mt-0.5">Approved</span>
+        <span className="text-emerald-600 font-bold text-[10px] uppercase tracking-wider mt-0.5">{t('account.submissions.status.approved')}</span>
       </div>
     );
   }
@@ -21,20 +21,21 @@ function renderStatus(status) {
     return (
       <div className="flex items-center gap-1.5 bg-red-50 px-2.5 py-1 rounded-md border border-red-200/50 w-fit">
         <XCircle size={12} className="text-red-500" />
-        <span className="text-red-600 font-bold text-[10px] uppercase tracking-wider mt-0.5">Not approved</span>
+        <span className="text-red-600 font-bold text-[10px] uppercase tracking-wider mt-0.5">{t('account.submissions.status.rejected')}</span>
       </div>
     );
   }
   return (
     <div className="flex items-center gap-1.5 bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200/50 w-fit">
       <Clock size={12} className="text-amber-500" />
-      <span className="text-amber-600 font-bold text-[10px] uppercase tracking-wider mt-0.5">In review</span>
+      <span className="text-amber-600 font-bold text-[10px] uppercase tracking-wider mt-0.5">{t('account.submissions.status.pending')}</span>
     </div>
   );
 }
 
 function Submissions() {
   const router = useRouter();
+  const { t, formatDate } = useI18n();
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -46,11 +47,11 @@ function Submissions() {
       const data = await api('/api/user/submissions');
       setSubmissions(data.submissions || []);
     } catch (err) {
-      setError(errorMessage(err, { default: 'Failed to load submissions.' }));
+      setError(errorMessage(err, { default: t('account.submissions.loadFailed') }));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => { fetchSubmissions(); }, [fetchSubmissions]);
 
@@ -63,14 +64,14 @@ function Submissions() {
           <button
             type="button"
             onClick={() => router.back()}
-            aria-label="Go back"
+            aria-label={t('account.submissions.goBack')}
             className="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-full border border-stone-200 bg-white text-stone-600 hover:bg-stone-50 hover:text-stone-900 transition-colors"
           >
             <ArrowLeft size={20} />
           </button>
           <div className="min-w-0">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-900 mb-1">My Submissions</h1>
-            <p className="text-sm text-stone-500 font-medium m-0">Track the stalls you have suggested.</p>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-900 mb-1">{t('account.submissions.title')}</h1>
+            <p className="text-sm text-stone-500 font-medium m-0">{t('account.submissions.subtitle')}</p>
           </div>
         </div>
 
@@ -79,18 +80,18 @@ function Submissions() {
           {loading ? (
             <div className="flex flex-col items-center justify-center py-20 gap-4" role="status">
               <Loader2 size={32} className="text-brand-500 animate-spin" />
-              <p className="text-stone-500 font-medium">Getting your submissions…</p>
+              <p className="text-stone-500 font-medium">{t('account.submissions.loading')}</p>
             </div>
           ) : error ? (
             <div className="bg-red-50 border border-red-100 rounded-xl p-6 text-center">
-              <p className="text-red-600 font-bold mb-2">Oops!</p>
+              <p className="text-red-600 font-bold mb-2">{t('account.submissions.oops')}</p>
               <p className="text-red-500 text-sm mb-4">{error}</p>
               <button
                 type="button"
                 onClick={fetchSubmissions}
                 className="px-4 py-2 bg-white text-red-600 rounded-lg text-sm font-bold border border-red-200 hover:bg-red-50 transition-colors"
               >
-                Try Again
+                {t('account.submissions.tryAgain')}
               </button>
             </div>
           ) : submissions.length === 0 ? (
@@ -98,12 +99,12 @@ function Submissions() {
               <div className="w-20 h-20 bg-stone-100 rounded-full flex items-center justify-center mb-6">
                 <Store size={32} className="text-stone-300" />
               </div>
-              <h3 className="text-xl font-extrabold text-stone-900 mb-2">No submissions yet</h3>
+              <h3 className="text-xl font-extrabold text-stone-900 mb-2">{t('account.submissions.emptyTitle')}</h3>
               <p className="text-stone-500 max-w-md mx-auto mb-8">
-                You haven't suggested any stalls yet. Help others discover great street food!
+                {t('account.submissions.emptyText')}
               </p>
               <Link href="/submit-vendor" className="btn-primary">
-                Submit a Gem
+                {t('account.submissions.submitGem')}
               </Link>
             </div>
           ) : (
@@ -121,23 +122,23 @@ function Submissions() {
                       )}
                     </div>
                     <div>
-                      {renderStatus(sub.status)}
+                      {renderStatus(sub.status, t)}
                     </div>
                   </div>
 
                   <div className="bg-stone-50 p-4 rounded-xl border border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <p className="text-stone-600 text-sm m-0 break-words">
-                      <span className="font-bold text-stone-800">Cuisine:</span> {sub.cuisine_type || '—'}
+                      <span className="font-bold text-stone-800">{t('account.submissions.cuisine')}</span> {sub.cuisine_type || '—'}
                     </p>
                     {sub.created_at && (
                       <p className="text-[11px] font-bold text-stone-400 uppercase tracking-wider m-0">
-                        Submitted {formatDate(sub.created_at)}
+                        {t('account.submissions.submitted', { date: formatDate(sub.created_at) })}
                       </p>
                     )}
                   </div>
                   {sub.review_notes && (
                     <p className="text-sm text-stone-600 mt-3 mb-0 break-words">
-                      <span className="font-bold text-stone-800">Note from our team:</span> {sub.review_notes}
+                      <span className="font-bold text-stone-800">{t('account.submissions.teamNote')}</span> {sub.review_notes}
                     </p>
                   )}
                 </div>

@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { Route, Lock, Crown, Clock, IndianRupee, MapPin, ChevronDown } from 'lucide-react';
 import { api } from '../lib/api';
 import { useConfig } from '../context/ConfigContext';
+import { useT } from '../i18n/LanguageProvider';
 
 const PLACEHOLDER = '/city-placeholder.svg';
 
@@ -19,6 +20,7 @@ function normStops(stops) {
 
 function TrailCard({ trail }) {
   const premiumOn = useConfig().premium.enabled;
+  const t = useT();
   const [open, setOpen] = useState(false);
   const locked = !!trail.locked;
   const stops = normStops(trail.stops);
@@ -35,7 +37,7 @@ function TrailCard({ trail }) {
         {locked ? (
           <>
             <span className="absolute top-3 left-3 bg-amber-400 text-stone-900 text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
-              <Crown size={10} /> Premium trail
+              <Crown size={10} /> {t('trails.premiumTrail')}
             </span>
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="w-11 h-11 rounded-full bg-white/90 flex items-center justify-center shadow-lg">
@@ -46,7 +48,7 @@ function TrailCard({ trail }) {
         ) : (
           premiumOn && trail.is_premium && (
             <span className="absolute top-3 left-3 bg-amber-400 text-stone-900 text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
-              <Crown size={10} /> Premium
+              <Crown size={10} /> {t('common.premium')}
             </span>
           )
         )}
@@ -58,13 +60,13 @@ function TrailCard({ trail }) {
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-bold text-stone-500">
           {duration && <span className="inline-flex items-center gap-1"><Clock size={11} className="text-brand-500" /> {duration}</span>}
           {price && <span className="inline-flex items-center gap-1"><IndianRupee size={11} className="text-brand-500" /> {price}</span>}
-          {stopCount > 0 && <span className="inline-flex items-center gap-1"><MapPin size={11} className="text-brand-500" /> {stopCount} stops</span>}
+          {stopCount > 0 && <span className="inline-flex items-center gap-1"><MapPin size={11} className="text-brand-500" /> {t('trails.stops', { count: stopCount })}</span>}
         </div>
 
         <div className="mt-auto pt-2">
           {locked ? (
             <Link href="/premium" className="w-full inline-flex items-center justify-center gap-1.5 min-h-[40px] rounded-full bg-stone-900 text-white text-xs font-bold hover:bg-stone-800 transition-colors">
-              <Lock size={12} /> Unlock with Premium
+              <Lock size={12} /> {t('trails.unlock')}
             </Link>
           ) : stops.length > 0 ? (
             <>
@@ -74,7 +76,7 @@ function TrailCard({ trail }) {
                 aria-expanded={open}
                 className="w-full inline-flex items-center justify-center gap-1.5 min-h-[40px] rounded-full border border-stone-200 text-stone-700 text-xs font-bold hover:bg-stone-50 transition-colors"
               >
-                {open ? 'Hide stops' : `See the ${stops.length} stops`} <ChevronDown size={13} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+                {open ? t('trails.hideStops') : t('trails.seeStops', { count: stops.length })} <ChevronDown size={13} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
               </button>
               {open && (
                 <ol className="mt-3 space-y-2">
@@ -83,7 +85,7 @@ function TrailCard({ trail }) {
                       <span className="w-5 h-5 rounded-full bg-brand-500 text-white text-[10px] font-black flex items-center justify-center flex-shrink-0 mt-0.5">{i + 1}</span>
                       <span className="min-w-0">
                         {s.vendor_id ? (
-                          <Link href={`/vendor/${s.vendor_id}`} className="font-bold text-stone-800 hover:text-brand-600 break-words">{s.name || 'View stall'}</Link>
+                          <Link href={`/vendor/${s.vendor_id}`} className="font-bold text-stone-800 hover:text-brand-600 break-words">{s.name || t('trails.viewStall')}</Link>
                         ) : (
                           <span className="font-bold text-stone-800 break-words">{s.name}</span>
                         )}
@@ -102,6 +104,7 @@ function TrailCard({ trail }) {
 }
 
 export default function TrailsSection({ citySlug, cityId, cityName }) {
+  const t = useT();
   const [trails, setTrails] = useState([]);
 
   useEffect(() => {
@@ -111,7 +114,7 @@ export default function TrailsSection({ citySlug, cityId, cityName }) {
       .then((d) => {
         if (!alive) return;
         const list = (Array.isArray(d) ? d : d.trails || []).filter(
-          (t) => t && t.title && t.is_active !== false && (cityId == null || t.city_id == null || t.city_id === cityId)
+          (trail) => trail && trail.title && trail.is_active !== false && (cityId == null || trail.city_id == null || trail.city_id === cityId)
         );
         setTrails(list);
       })
@@ -126,10 +129,10 @@ export default function TrailsSection({ citySlug, cityId, cityName }) {
   return (
     <div>
       <h2 className="text-[11px] font-black text-stone-400 tracking-[0.18em] uppercase mb-6 flex items-center gap-2">
-        <Route size={13} className="text-brand-600" /> Food trails{cityName ? ` in ${cityName}` : ''}
+        <Route size={13} className="text-brand-600" /> {cityName ? t('trails.headingCity', { city: cityName }) : t('trails.heading')}
       </h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        {trails.map((t) => <TrailCard key={t.id} trail={t} />)}
+        {trails.map((trail) => <TrailCard key={trail.id} trail={trail} />)}
       </div>
     </div>
   );

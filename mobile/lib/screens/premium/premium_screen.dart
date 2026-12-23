@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../models/premium.dart';
 import '../../state/auth_provider.dart';
 import '../../state/premium_provider.dart';
@@ -57,14 +58,15 @@ class _PremiumScreenState extends State<PremiumScreen> with WidgetsBindingObserv
     final premium = context.watch<PremiumProvider>();
     final auth = context.watch<AuthProvider>();
     final sells = PremiumProvider.storeAllowed;
+    final l = context.l10n;
 
     if (!premium.enabled) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Street Zaika Premium')),
-        body: const EmptyState(
+        appBar: AppBar(title: Text(l.premiumTitle)),
+        body: EmptyState(
           icon: Icons.workspace_premium_outlined,
-          title: 'Premium isn\'t available right now',
-          message: 'Every stall and food trail on Street Zaika is open to everyone at the moment.',
+          title: l.premiumUnavailableTitle,
+          message: l.premiumUnavailableMessage,
         ),
       );
     }
@@ -75,7 +77,7 @@ class _PremiumScreenState extends State<PremiumScreen> with WidgetsBindingObserv
     final active = premium.isPremium;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Street Zaika Premium')),
+      appBar: AppBar(title: Text(l.premiumTitle)),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: ListView(
@@ -86,13 +88,13 @@ class _PremiumScreenState extends State<PremiumScreen> with WidgetsBindingObserv
             const SizedBox(height: 16),
             _StatusCard(loggedIn: auth.isLoggedIn, active: active, until: premium.premiumUntil, sells: sells),
             if (premium.benefits.isNotEmpty && (sells || active)) ...[
-              _heading(context, active && !sells ? 'What\'s unlocked' : 'What you get'),
+              _heading(context, active && !sells ? l.premiumWhatsUnlocked : l.premiumWhatYouGet),
               SurfaceCard(
                 child: Column(children: [for (final b in premium.benefits) BenefitRow(text: b)]),
               ),
             ],
             if (sells) ...[
-              _heading(context, active ? 'Add more days' : 'Choose a pass'),
+              _heading(context, active ? l.premiumAddMoreDays : l.premiumChoosePass),
               if (!premium.paymentsAvailable || plans.isEmpty)
                 SurfaceCard(
                   child: Row(
@@ -101,7 +103,7 @@ class _PremiumScreenState extends State<PremiumScreen> with WidgetsBindingObserv
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'Premium passes can\'t be bought right now. Please try again a little later.',
+                          l.premiumCantBuy,
                           style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                         ),
                       ),
@@ -130,13 +132,13 @@ class _PremiumScreenState extends State<PremiumScreen> with WidgetsBindingObserv
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
                 child: Text(
-                  '${oneTimeNote(premium.config)} Buying again adds the days to your current pass.',
+                  '${oneTimeNote(l, premium.config)} ${l.premiumBuyAgainNote}',
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
               ),
             ],
             if (history.isNotEmpty) ...[
-              _heading(context, 'History'),
+              _heading(context, l.premiumHistory),
               Card(
                 clipBehavior: Clip.antiAlias,
                 child: Column(
@@ -161,7 +163,7 @@ class _PremiumScreenState extends State<PremiumScreen> with WidgetsBindingObserv
                   onPressed: premium.purchaseOffered && !premium.buying ? () => startPremiumPurchase(context, selected) : null,
                   child: premium.buying
                       ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                      : Text(payLabel(selected, premium.config), maxLines: 1, overflow: TextOverflow.ellipsis),
+                      : Text(payLabel(l, selected, premium.config), maxLines: 1, overflow: TextOverflow.ellipsis),
                 ),
               ),
             ),
@@ -197,15 +199,16 @@ class _Hero extends StatelessWidget {
             child: const Icon(Icons.workspace_premium_rounded, color: AppColors.premium, size: 28),
           ),
           const SizedBox(width: 14),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Street Zaika Premium', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
-                SizedBox(height: 4),
+                Text(context.l10n.premiumTitle,
+                    style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 4),
                 Text(
-                  'Every hidden gem and food trail, unlocked.',
-                  style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600, height: 1.35),
+                  context.l10n.premiumHeroTagline,
+                  style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600, height: 1.35),
                 ),
               ],
             ),
@@ -228,25 +231,26 @@ class _StatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
+    final l = context.l10n;
     final (IconData icon, Color color, String title, String message) = !loggedIn
         ? (
             Icons.person_outline_rounded,
             muted,
-            'Not logged in',
-            sells ? 'Log in to see your Premium status. You\'ll be asked to log in before paying.' : 'Log in to see your Premium status.',
+            l.premiumStatusLoggedOut,
+            sells ? l.premiumStatusLoggedOutSells : l.premiumStatusLoggedOutBody,
           )
         : active
             ? (
                 Icons.verified_rounded,
                 AppColors.success,
-                'Premium is active',
-                until == null ? 'Every hidden gem and food trail is unlocked.' : 'Unlocked until ${Fmt.date(until)}.',
+                l.premiumStatusActive,
+                until == null ? l.premiumStatusActiveBody : l.premiumStatusActiveUntil(Fmt.date(until)),
               )
             : (
                 Icons.lock_outline_rounded,
                 AppColors.premium,
-                sells ? 'You don\'t have Premium yet' : 'Premium isn\'t active on this account',
-                sells ? 'Pick a pass below — it starts as soon as you pay.' : 'Premium content unlocks automatically when your account has Premium.',
+                sells ? l.premiumStatusNone : l.premiumStatusInactive,
+                sells ? l.premiumStatusNoneBody : l.premiumStatusInactiveBody,
               );
     return SurfaceCard(
       child: Column(
@@ -274,7 +278,7 @@ class _StatusCard extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: () => context.push('/login?reason=premium'),
               icon: const Icon(Icons.login_rounded),
-              label: const Text('Log in'),
+              label: Text(l.commonLogIn),
             ),
           ],
         ],
@@ -298,7 +302,7 @@ class _HistoryRow extends StatelessWidget {
     final details = [
       if (event.createdAt != null) Fmt.date(event.createdAt),
       if (showAmount && event.amountPaise != null && event.amountPaise! > 0) Fmt.rupees(event.amountPaise!),
-      if (event.endsAt != null) 'ends ${Fmt.date(event.endsAt)}',
+      if (event.endsAt != null) context.l10n.premiumHistoryEnds(Fmt.date(event.endsAt)),
     ].join(' · ');
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

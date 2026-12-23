@@ -4,9 +4,11 @@
 
 import { useEffect, useRef } from 'react';
 import { Loader2 } from 'lucide-react';
+import { useT } from '../../i18n/LanguageProvider';
 
 export default function ConfirmDialog({ title, text, confirmLabel, busy = false, error = '', onConfirm, onCancel }) {
   const ref = useRef(null);
+  const t = useT();
 
   useEffect(() => {
     const dialog = ref.current;
@@ -30,7 +32,7 @@ export default function ConfirmDialog({ title, text, confirmLabel, busy = false,
         <p className="text-sm text-stone-500">{text}</p>
         {error && <p role="alert" className="text-xs text-red-600 font-semibold mt-3">{error}</p>}
         <div className="flex gap-2 mt-5">
-          <button type="button" onClick={onCancel} disabled={busy} className="btn-ghost flex-1 !px-3">Keep</button>
+          <button type="button" onClick={onCancel} disabled={busy} className="btn-ghost flex-1 !px-3">{t('reviewUi.keep')}</button>
           <button
             type="button"
             onClick={onConfirm}

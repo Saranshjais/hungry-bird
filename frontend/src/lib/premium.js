@@ -1,17 +1,21 @@
 // Premium helpers (CONTRACT §3, §7). Nothing premium is shown unless config.premium.enabled.
 
+import { tClient } from '../i18n/translate';
+
 export const premiumEnabled = (config) => !!(config && config.premium && config.premium.enabled);
 
 // is_premium on the user is independent of the admin switch (CONTRACT §1).
 export const isPremiumUser = (user, config) => premiumEnabled(config) && !!(user && user.is_premium);
 
-export function formatDuration(days) {
+// "1 year", "6 months", "2 weeks", "10 days". Components pass their `t` (useT) so the words follow
+// the visitor's language.
+export function formatDuration(days, t = tClient) {
   const d = Number(days) || 0;
   if (!d) return '';
-  if (d % 365 === 0) return d === 365 ? '1 year' : `${d / 365} years`;
-  if (d % 30 === 0) return d === 30 ? '1 month' : `${d / 30} months`;
-  if (d % 7 === 0) return d === 7 ? '1 week' : `${d / 7} weeks`;
-  return d === 1 ? '1 day' : `${d} days`;
+  if (d % 365 === 0) return t('vendor.duration.years', { count: d / 365 });
+  if (d % 30 === 0) return t('vendor.duration.months', { count: d / 30 });
+  if (d % 7 === 0) return t('vendor.duration.weeks', { count: d / 7 });
+  return t('vendor.duration.days', { count: d });
 }
 
 export function formatPaise(paise) {

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../l10n/l10n.dart';
 import '../models/app_content.dart';
 import '../models/vendor.dart';
 import '../state/app_config_provider.dart';
@@ -17,7 +18,7 @@ class Links {
     final uri = Uri.tryParse(url.startsWith('http') || url.contains(':') ? url : 'https://$url');
     if (uri == null) return;
     final ok = await launchUrl(uri, mode: inApp ? LaunchMode.inAppBrowserView : LaunchMode.externalApplication);
-    if (!ok && context.mounted) showSnack(context, 'Could not open the link', error: true);
+    if (!ok && context.mounted) showSnack(context, context.l10n.linkOpenFailed, error: true);
   }
 
   /// Turn-by-turn directions in Google Maps (falls back to the browser).
@@ -27,19 +28,19 @@ class Links {
         : Uri.encodeComponent('${vendor.name ?? ''} ${vendor.fullAddress}'.trim());
     final uri = Uri.parse('https://www.google.com/maps/dir/?api=1&destination=$destination&travelmode=walking');
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!ok && context.mounted) showSnack(context, 'Could not open maps', error: true);
+    if (!ok && context.mounted) showSnack(context, context.l10n.mapsOpenFailed, error: true);
   }
 
   static Future<void> call(BuildContext context, String phone) async {
     final cleaned = phone.replaceAll(RegExp(r'[^0-9+]'), '');
     final ok = await launchUrl(Uri(scheme: 'tel', path: cleaned));
-    if (!ok && context.mounted) showSnack(context, 'Calling is not available on this device', error: true);
+    if (!ok && context.mounted) showSnack(context, context.l10n.callUnavailable, error: true);
   }
 
   static Future<void> email(BuildContext context, String address, {String? subject}) async {
     final uri = Uri(scheme: 'mailto', path: address, query: subject == null ? null : 'subject=${Uri.encodeComponent(subject)}');
     final ok = await launchUrl(uri);
-    if (!ok && context.mounted) showSnack(context, 'No email app found. Write to $address', error: true);
+    if (!ok && context.mounted) showSnack(context, context.l10n.noEmailApp(address), error: true);
   }
 
   /// The public website: the admin's `website_url`, else the build-time default.

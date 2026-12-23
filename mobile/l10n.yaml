@@ -1,0 +1,8 @@
+# Translations: lib/l10n/app_en.arb (English, the template) and one app_<code>.arb per language.
+# `flutter gen-l10n` (also run by `flutter pub get` / `flutter run`) turns them into
+# lib/l10n/app_localizations*.dart. See docs/TRANSLATIONS.md.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false

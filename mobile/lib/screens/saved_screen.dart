@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
+import '../l10n/l10n.dart';
 import '../state/auth_provider.dart';
 import '../state/favorites_provider.dart';
 import '../widgets/common.dart';
@@ -14,6 +15,7 @@ class SavedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final favorites = context.watch<FavoritesProvider>();
     final loggedIn = context.watch<AuthProvider>().isLoggedIn;
     final items = favorites.items;
@@ -32,10 +34,10 @@ class SavedScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Saved', style: theme.textTheme.headlineMedium),
+                      Text(l.savedTitle, style: theme.textTheme.headlineMedium),
                       const SizedBox(height: 2),
                       Text(
-                        items.isEmpty ? 'Your shortlist of stalls to try' : '${items.length} ${items.length == 1 ? 'stall' : 'stalls'} on your list',
+                        items.isEmpty ? l.savedSubtitleEmpty : l.savedCount(items.length),
                         style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       ),
                     ],
@@ -53,11 +55,11 @@ class SavedScreen extends StatelessWidget {
                         children: [
                           const Icon(Icons.cloud_sync_outlined, color: AppColors.brand),
                           const SizedBox(width: 10),
-                          const Expanded(
-                            child: Text('Saved on this phone only. Log in to keep them safe across devices.',
-                                style: TextStyle(color: AppColors.inkSoft, fontWeight: FontWeight.w600, fontSize: 13)),
+                          Expanded(
+                            child: Text(l.savedLocalOnly,
+                                style: const TextStyle(color: AppColors.inkSoft, fontWeight: FontWeight.w600, fontSize: 13)),
                           ),
-                          TextButton(onPressed: () => context.push('/login?reason=saved'), child: const Text('Log in')),
+                          TextButton(onPressed: () => context.push('/login?reason=saved'), child: Text(l.commonLogIn)),
                         ],
                       ),
                     ),
@@ -78,9 +80,9 @@ class SavedScreen extends StatelessWidget {
                   hasScrollBody: false,
                   child: EmptyState(
                     icon: Icons.favorite_border_rounded,
-                    title: 'Nothing saved yet',
-                    message: 'Tap the heart on any stall to build your list of places to try.',
-                    actionLabel: 'Explore stalls',
+                    title: l.savedEmptyTitle,
+                    message: l.savedEmptyMessage,
+                    actionLabel: l.savedExploreStalls,
                     onAction: () => context.go('/explore'),
                   ),
                 )

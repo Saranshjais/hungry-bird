@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/l10n.dart';
 import '../services/street_zaika_api.dart';
 import '../state/app_config_provider.dart';
 import '../widgets/vendor_browser.dart';
@@ -30,7 +31,7 @@ class VendorListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final category = context.watch<AppConfigProvider>().categoryBySlug(filters.category);
-    final heading = title ?? (category != null ? '${category.icon ?? ''} ${category.name}'.trim() : 'Stalls');
+    final heading = title ?? (category != null ? '${category.icon ?? ''} ${category.name}'.trim() : context.l10n.browserStallsTitle);
     return Scaffold(
       appBar: AppBar(title: Text(heading)),
       body: VendorBrowser(initial: filters, showSearch: false),

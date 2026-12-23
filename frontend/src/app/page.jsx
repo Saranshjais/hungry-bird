@@ -13,6 +13,7 @@ import { useCategories, useCities } from '@/lib/hooks';
 import { api, errorMessage } from '@/lib/api';
 import { cityImage } from '@/lib/site';
 import { formatRating, isLocked, vendorArea, vendorCategory, vendorImageOrPlaceholder, vendorPrice } from '@/lib/vendors';
+import { useT } from '@/i18n/LanguageProvider';
 
 const THEME_COLORS = [
   "22 100% 50%", // Orange
@@ -24,10 +25,11 @@ const THEME_COLORS = [
 ];
 
 function CityCard({ city, index }) {
+  const t = useT();
   const isHero = index === 0;
   const color = THEME_COLORS[index % THEME_COLORS.length];
   const count = Number(city.vendor_count) || 0;
-  const stats = city.description || city.desc || (count > 0 ? `${count} ${count === 1 ? 'stall' : 'stalls'} to explore` : 'Street food guide');
+  const stats = city.description || city.desc || (count > 0 ? t('home.cities.stallsToExplore', { count }) : t('home.cities.guide'));
 
   return (
     <div
@@ -41,6 +43,8 @@ function CityCard({ city, index }) {
         stats={stats}
         href={`/city/${city.slug}`}
         themeColor={color}
+        ctaLabel={t('home.cityCard.cta')}
+        ariaLabel={t('home.cityCard.aria', { city: city.name })}
       />
     </div>
   );
@@ -48,10 +52,11 @@ function CityCard({ city, index }) {
 
 function SpecialtyCard({ vendor }) {
   const premiumOn = useConfig().premium.enabled;
+  const t = useT();
   if (isLocked(vendor)) return <LockedVendorCard vendor={vendor} />;
   const category = vendorCategory(vendor);
   const rating = formatRating(vendor);
-  const price = vendorPrice(vendor);
+  const price = vendorPrice(vendor, t);
   const area = vendorArea(vendor);
 
   return (
@@ -65,19 +70,19 @@ function SpecialtyCard({ vendor }) {
         )}
         {premiumOn && vendor.is_premium && (
           <div className="absolute top-3 right-3 bg-amber-400 text-stone-900 font-black px-2 py-0.5 rounded-full text-[10px] shadow-sm flex items-center gap-1">
-            <Crown size={10} /> Premium
+            <Crown size={10} /> {t('common.premium')}
           </div>
         )}
       </div>
       <div className="p-5 flex flex-col flex-1">
         <div className="flex justify-between items-start gap-3 mb-1">
           <h4 className="font-extrabold text-stone-900 text-lg leading-tight min-w-0 break-words group-hover:text-brand-600 transition-colors">{vendor.name}</h4>
-          {rating ? <span className="star-badge flex-shrink-0">★ {rating}</span> : <span className="text-[10px] font-bold text-stone-400 bg-stone-100 px-2 py-0.5 rounded-md flex-shrink-0">New</span>}
+          {rating ? <span className="star-badge flex-shrink-0">★ {rating}</span> : <span className="text-[10px] font-bold text-stone-400 bg-stone-100 px-2 py-0.5 rounded-md flex-shrink-0">{t('common.new')}</span>}
         </div>
         {area && <p className="text-sm text-stone-500 m-0 flex items-center gap-1"><MapPin size={12} className="text-brand-500 flex-shrink-0" /> <span className="truncate">{area}</span></p>}
         {price && (
           <div className="flex justify-between items-center gap-3 mt-auto pt-3 border-t border-stone-100" style={{ marginTop: 'auto' }}>
-            <span className="text-stone-500 font-medium text-sm">Price</span>
+            <span className="text-stone-500 font-medium text-sm">{t('home.feed.price')}</span>
             <span className="text-brand-600 font-bold text-right">{price}</span>
           </div>
         )}
@@ -99,14 +104,16 @@ function StateBox({ icon: Icon, title, text, action }) {
   );
 }
 
+// Titles and texts are message keys (home.how.*), translated when rendered.
 const HOW_IT_WORKS = [
-  { Icon: MapPinned, title: 'Drop a pin', text: 'Mark the stall on the map, or use your current location.' },
-  { Icon: MessageSquarePlus, title: "Tell us what's good", text: 'Add its name, what it serves and your rating.' },
-  { Icon: ShieldCheck, title: 'We take a look', text: 'Our team reviews every suggestion before it goes live.' },
+  { Icon: MapPinned, title: 'home.how.pinTitle', text: 'home.how.pinText' },
+  { Icon: MessageSquarePlus, title: 'home.how.tellTitle', text: 'home.how.tellText' },
+  { Icon: ShieldCheck, title: 'home.how.checkTitle', text: 'home.how.checkText' },
 ];
 
 export default function HomePage() {
   const config = useConfig();
+  const t = useT();
   const { user } = useAuth();
   const { cities, loading: citiesLoading, error: citiesError, reload: reloadCities } = useCities();
   const { categories } = useCategories();
@@ -161,16 +168,16 @@ export default function HomePage() {
               transition={{ duration: 0.8 }}
             >
               <h1 className="font-kalam font-bold text-6xl md:text-8xl leading-[1.1] text-[#2C2825] mb-6">
-                Discover. <br/>
-                <span className="text-brand-500">Explore.</span> <br/>
-                Eat Local.
+                {t('home.hero.discover')} <br/>
+                <span className="text-brand-500">{t('home.hero.explore')}</span> <br/>
+                {t('home.hero.eatLocal')}
               </h1>
               
               <p className="text-xl md:text-2xl text-stone-700 font-medium mb-2">
-                Find hidden street food gems around you.
+                {t('home.hero.tagline')}
               </p>
               <p className="text-xl md:text-2xl text-stone-700 font-medium mb-12">
-                <span className="text-brand-500 font-bold">Real</span> food. <span className="text-brand-500 font-bold">Real</span> people. <span className="text-brand-500 font-bold">Real</span> stories.
+                {t.rich('home.hero.real', { b: (text) => <span className="text-brand-500 font-bold">{text}</span> })}
               </p>
             </motion.div>
 
@@ -184,17 +191,17 @@ export default function HomePage() {
               <div className="absolute left-6 top-0 bottom-[-40px] w-4 bg-[#C1A27A] rounded border-x border-[#8A6A4B]" />
               <div className="flex items-center gap-2 relative z-10 translate-x-4">
                 <div className="bg-[#EAE0D0] border-2 border-[#8A6A4B] text-[#5C452C] font-bold px-6 py-2 rounded-sm shadow-md flex items-center justify-between min-w-[200px]">
-                  LOCAL FLAVORS <ChevronRight size={16} />
+                  {t('home.hero.signLocal')} <ChevronRight size={16} />
                 </div>
               </div>
               <div className="flex items-center gap-2 relative z-10 -translate-x-2">
                 <div className="bg-[#EAE0D0] border-2 border-[#8A6A4B] text-[#5C452C] font-bold px-6 py-2 rounded-sm shadow-md flex items-center justify-between min-w-[200px]">
-                  <ChevronRight size={16} className="rotate-180" /> HIDDEN GEMS
+                  <ChevronRight size={16} className="rotate-180" /> {t('home.hero.signGems')}
                 </div>
               </div>
               <div className="flex items-center gap-2 relative z-10 translate-x-8">
                 <div className="bg-[#EAE0D0] border-2 border-[#8A6A4B] text-[#5C452C] font-bold px-6 py-2 rounded-sm shadow-md flex items-center justify-between min-w-[200px]">
-                  GOOD VIBES <ChevronRight size={16} />
+                  {t('home.hero.signVibes')} <ChevronRight size={16} />
                 </div>
               </div>
             </motion.div>
@@ -212,7 +219,7 @@ export default function HomePage() {
             >
               {/* Phone Screen content - Map image */}
               <div className="w-full h-full rounded-[2rem] overflow-hidden relative">
-                <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=400&auto=format&fit=crop" className="w-full h-full object-cover" alt="Map" />
+                <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=400&auto=format&fit=crop" className="w-full h-full object-cover" alt={t('home.hero.mapAlt')} />
                 {/* Overlay map pins */}
                 <MapPin className="absolute top-1/4 left-1/4 text-brand-500 fill-brand-500 drop-shadow-md" size={32} />
                 <MapPin className="absolute top-1/2 left-2/3 text-brand-500 fill-brand-500 drop-shadow-md" size={32} />
@@ -227,7 +234,7 @@ export default function HomePage() {
               transition={{ duration: 0.8, delay: 0.6 }}
               className="absolute bottom-10 left-0 lg:-left-10 w-64 h-64 rounded-full border-[6px] border-[#FDF8EE] overflow-hidden shadow-2xl z-30"
             >
-              <img src="https://images.unsplash.com/photo-1626777552726-4c2810a41be7?q=80&w=600&auto=format&fit=crop" className="w-full h-full object-cover" alt="Pani Puri" />
+              <img src="https://images.unsplash.com/photo-1626777552726-4c2810a41be7?q=80&w=600&auto=format&fit=crop" className="w-full h-full object-cover" alt={t('home.hero.paniPuriAlt')} />
             </motion.div>
 
             {/* Food Platter 2: Samosa */}
@@ -237,7 +244,7 @@ export default function HomePage() {
               transition={{ duration: 0.8, delay: 0.8 }}
               className="absolute bottom-0 right-0 w-56 h-56 rounded-full border-[6px] border-[#FDF8EE] overflow-hidden shadow-2xl z-40 transform rotate-12"
             >
-              <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?q=80&w=600&auto=format&fit=crop" className="w-full h-full object-cover" alt="Samosa" />
+              <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?q=80&w=600&auto=format&fit=crop" className="w-full h-full object-cover" alt={t('home.hero.samosaAlt')} />
             </motion.div>
 
             {/* Large Map Pin graphic */}
@@ -264,13 +271,13 @@ export default function HomePage() {
         >
           <div className="text-center max-w-2xl mx-auto mb-16">
             <span className="eyebrow mb-4 inline-flex">
-              <TrendingUp size={12} className="mr-1.5" /> Trending Destinations
+              <TrendingUp size={12} className="mr-1.5" /> {t('home.cities.eyebrow')}
             </span>
             <h2 className="text-[38px] sm:text-[48px] font-extrabold text-stone-900 tracking-tight leading-tight mb-4">
-              Pick Your City
+              {t('home.cities.title')}
             </h2>
             <p className="text-stone-500 font-medium text-[15px] sm:text-[16px] leading-[1.7]">
-              Every city hides a thousand flavours. Dive into our street food guides and start exploring the ones you love.
+              {t('home.cities.text')}
             </p>
           </div>
 
@@ -281,12 +288,12 @@ export default function HomePage() {
           ) : citiesError ? (
             <StateBox
               icon={RefreshCw}
-              title="We couldn't load the cities"
+              title={t('home.cities.loadFailed')}
               text={errorMessage(citiesError)}
-              action={<button type="button" onClick={reloadCities} className="btn-primary"><RefreshCw size={15} /> Try again</button>}
+              action={<button type="button" onClick={reloadCities} className="btn-primary"><RefreshCw size={15} /> {t('common.tryAgain')}</button>}
             />
           ) : orderedCities.length === 0 ? (
-            <StateBox icon={MapPin} title="Cities are coming soon" text="We're mapping our first city right now. Know a great stall? Tell us about it." action={<Link href="/submit-vendor" className="btn-orange">Suggest a stall</Link>} />
+            <StateBox icon={MapPin} title={t('home.cities.soonTitle')} text={t('home.cities.soonText')} action={<Link href="/submit-vendor" className="btn-orange">{t('home.cities.suggestStall')}</Link>} />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 auto-rows-[240px]">
               {orderedCities.map((city, i) => <CityCard key={city.id ?? city.slug} city={city} index={i} />)}
@@ -311,12 +318,12 @@ export default function HomePage() {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
-            <span className="eyebrow mb-4 inline-flex"><Flame size={11} className="mr-1" /> Discover the Best</span>
+            <span className="eyebrow mb-4 inline-flex"><Flame size={11} className="mr-1" /> {t('home.feed.eyebrow')}</span>
             <h2 className="text-[36px] sm:text-[46px] font-extrabold text-stone-900 tracking-[-0.03em] leading-tight mb-2">
-              <span className="gradient-text">Legendary</span> Specialties
+              {t.rich('home.feed.title', { hl: (text) => <span className="gradient-text">{text}</span> })}
             </h2>
             <p className="text-stone-500 text-sm max-w-md mx-auto mb-8">
-              {homeCity ? `Top-rated stalls in ${homeCity.name}, rated by the Street Zaika community.` : 'Top-rated stalls, rated by the Street Zaika community.'}
+              {homeCity ? t('home.feed.subtitleCity', { city: homeCity.name }) : t('home.feed.subtitle')}
             </p>
 
             {/* Filter Buttons (admin-managed categories) */}
@@ -328,7 +335,7 @@ export default function HomePage() {
                   aria-pressed={!activeCategory}
                   className={`chip flex-shrink-0 ${!activeCategory ? 'active' : ''}`}
                 >
-                  All
+                  {t('home.feed.all')}
                 </button>
                 {categories.map((cat) => (
                   <button
@@ -346,7 +353,7 @@ export default function HomePage() {
           </div>
 
           {feedLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" aria-busy="true" aria-label="Loading stalls">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" aria-busy="true" aria-label={t('home.feed.loading')}>
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className="card overflow-hidden">
                   <div className="h-48 bg-stone-100 animate-pulse" />
@@ -360,16 +367,16 @@ export default function HomePage() {
           ) : feed.error ? (
             <StateBox
               icon={RefreshCw}
-              title="We couldn't load the stalls"
+              title={t('home.feed.loadFailed')}
               text={errorMessage(feed.error)}
-              action={<button type="button" onClick={() => setFeedKey(k => k + 1)} className="btn-primary"><RefreshCw size={15} /> Try again</button>}
+              action={<button type="button" onClick={() => setFeedKey(k => k + 1)} className="btn-primary"><RefreshCw size={15} /> {t('common.tryAgain')}</button>}
             />
           ) : feed.vendors.length === 0 ? (
             <StateBox
               icon={Store}
-              title={activeCategoryName ? `No ${activeCategoryName} stalls yet` : 'No stalls listed yet'}
-              text="Know a great one? Add it and help the community discover it."
-              action={<Link href="/submit-vendor" className="btn-orange">Add a stall</Link>}
+              title={activeCategoryName ? t('home.feed.emptyCategory', { category: activeCategoryName }) : t('home.feed.empty')}
+              text={t('home.feed.emptyText')}
+              action={<Link href="/submit-vendor" className="btn-orange">{t('home.feed.addStall')}</Link>}
             />
           ) : (
             <>
@@ -392,7 +399,7 @@ export default function HomePage() {
               {homeCity && (
                 <div className="text-center mt-10">
                   <Link href={`/city/${homeCity.slug}`} className="btn-primary">
-                    See all stalls in {homeCity.name} <ArrowRight size={15} />
+                    {t('home.feed.seeAll', { city: homeCity.name })} <ArrowRight size={15} />
                   </Link>
                 </div>
               )}
@@ -425,22 +432,22 @@ export default function HomePage() {
             <div className="relative grid grid-cols-1 lg:grid-cols-2">
               {/* Text */}
               <div className="p-8 sm:p-12 md:p-16 flex flex-col justify-center">
-                <span className="eyebrow mb-5 inline-flex w-fit"><Star size={11} /> Be a Food Hero</span>
+                <span className="eyebrow mb-5 inline-flex w-fit"><Star size={11} /> {t('home.cta.eyebrow')}</span>
                 <h2 className="text-[34px] md:text-[42px] font-extrabold text-stone-900 leading-tight tracking-[-0.03em] mb-4">
-                  Know a hidden gem?
+                  {t('home.cta.title')}
                   <br />
-                  <span className="gradient-text">Share it.</span>
+                  <span className="gradient-text">{t('home.cta.titleHighlight')}</span>
                 </h2>
                 <p className="text-stone-500 font-normal leading-[1.7] mb-9 max-w-[300px] text-[14px]">
-                  Help fellow foodies discover your favourite street stall. Every submission strengthens the community.
+                  {t('home.cta.text')}
                 </p>
                 <div className="flex flex-wrap gap-3">
                   <Link href="/submit-vendor" className="btn-orange w-fit gap-2 px-8 text-[0.875rem]" style={{ minHeight: 50 }}>
-                    <Award size={15} /> Submit a Vendor
+                    <Award size={15} /> {t('home.cta.submit')}
                   </Link>
                   {user && (
                     <Link href="/user/submissions" className="btn-ghost w-fit" style={{ minHeight: 50 }}>
-                      My submissions
+                      {t('home.cta.mySubmissions')}
                     </Link>
                   )}
                 </div>
@@ -458,9 +465,9 @@ export default function HomePage() {
                         <Icon size={20} />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-[10px] font-black text-brand-600 uppercase tracking-widest m-0">Step {i + 1}</p>
-                        <h4 className="font-extrabold text-stone-900 text-sm leading-snug">{title}</h4>
-                        <p className="text-stone-500 text-[12px] leading-[1.6] m-0">{text}</p>
+                        <p className="text-[10px] font-black text-brand-600 uppercase tracking-widest m-0">{t('home.how.step', { n: i + 1 })}</p>
+                        <h4 className="font-extrabold text-stone-900 text-sm leading-snug">{t(title)}</h4>
+                        <p className="text-stone-500 text-[12px] leading-[1.6] m-0">{t(text)}</p>
                       </div>
                     </li>
                   ))}

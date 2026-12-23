@@ -1,8 +1,13 @@
-export const metadata = {
-  title: 'Community reviews | Street Zaika',
-  description: 'What people say about street food stalls on Street Zaika, and about Street Zaika itself.',
-  alternates: { canonical: '/reviews' },
-};
+import { getT } from '../../i18n/server';
+
+export async function generateMetadata() {
+  const t = await getT();
+  return {
+    title: t('reviewsPage.meta.title'),
+    description: t('reviewsPage.meta.description'),
+    alternates: { canonical: '/reviews' },
+  };
+}
 
 export default function ReviewsLayout({ children }) {
   return children;

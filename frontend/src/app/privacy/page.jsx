@@ -1,20 +1,31 @@
 import Link from 'next/link';
 import SupportEmail from '../../components/SupportEmail';
 import { LEGAL_LAST_UPDATED } from '../../lib/site';
+import { getT } from '../../i18n/server';
 
-export const metadata = {
-  title: 'Privacy Policy | Street Zaika',
-  alternates: { canonical: '/privacy' },
-};
+export async function generateMetadata() {
+  const t = await getT();
+  return {
+    title: t('legal.meta.privacy.title'),
+    alternates: { canonical: '/privacy' },
+  };
+}
 
-export default function PrivacyPage() {
+// The policy text stays in English (see docs/TRANSLATIONS.md); only the title and the note are translated.
+export default async function PrivacyPage() {
+  const t = await getT();
   return (
     <div className="min-h-screen bg-stone-50 pt-28 pb-20 px-4">
       <div className="max-w-3xl mx-auto bg-white p-6 sm:p-8 md:p-12 rounded-3xl shadow-sm border border-stone-100">
-        <h1 className="text-3xl md:text-4xl font-black text-stone-900 mb-2">Privacy Policy</h1>
-        <p className="text-stone-500 mb-8 font-medium">Last updated: {LEGAL_LAST_UPDATED}</p>
+        {t.locale !== 'en' && (
+          <p lang={t.locale} className="mb-6 rounded-xl border border-brand-100 bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700">
+            {t('legal.englishOnly')}
+          </p>
+        )}
+        <h1 className="text-3xl md:text-4xl font-black text-stone-900 mb-2">{t('legal.privacy.title')}</h1>
+        <p className="text-stone-500 mb-8 font-medium">{t('legal.lastUpdated', { date: LEGAL_LAST_UPDATED })}</p>
 
-        <div className="prose prose-stone max-w-none text-stone-600 space-y-6 leading-relaxed">
+        <div lang="en" className="prose prose-stone max-w-none text-stone-600 space-y-6 leading-relaxed">
           <section>
             <h2 className="text-xl font-bold text-stone-900 mb-3">1. Information We Collect</h2>
             <p>
@@ -96,7 +107,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-xl font-bold text-stone-900 mb-3">9. Contact Us</h2>
             <p>
-              If you have any questions about this Privacy Policy, please contact us at <SupportEmail />.
+              If you have any questions about this Privacy Policy, please contact us at <SupportEmail fallbackText="our contact page" />.
             </p>
           </section>
         </div>

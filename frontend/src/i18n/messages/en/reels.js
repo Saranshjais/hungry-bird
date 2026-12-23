@@ -1,0 +1,27 @@
+// reels — English. See docs/TRANSLATIONS.md.
+// Community reels on the home page (components/ReelsSection.jsx).
+export default {
+  eyebrow: 'Shorts & Reels',
+  title: 'Watch & <hl>Drool</hl>',
+  subtitle: "Get up close with India's most mouth-watering street food, filmed by the community.",
+  upload: 'Upload Video',
+  views: '{views} views',
+  report: 'Report video',
+  reportTitle: 'Report this video',
+  shareTitle: 'Share Video',
+  shareAria: 'Share video',
+  shareText: 'Check out this street food video!',
+  modalTitle: 'Upload Video Reel',
+  nameLabel: 'Your Name / Handle',
+  namePlaceholder: 'e.g. Foodie123',
+  titleLabel: 'Video Title',
+  titlePlaceholder: 'e.g. Best Vada Pav!',
+  fileLabel: 'Video File (MP4/WebM, up to {mb} MB)',
+  uploading: 'Uploading...',
+  submit: 'Submit for Review',
+  chooseFile: 'Please choose a video file.',
+  wrongType: 'Please upload an MP4 or WebM video.',
+  tooLarge: 'Videos can be up to {mb} MB.',
+  thanks: 'Thanks! Your video will appear here once our team has reviewed it.',
+  uploadFailed: 'Upload failed. Please try again.',
+};

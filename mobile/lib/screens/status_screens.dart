@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../core/links.dart';
 import '../core/theme.dart';
+import '../l10n/l10n.dart';
 import '../state/app_config_provider.dart';
 
 class _StatusLayout extends StatelessWidget {
@@ -86,15 +87,16 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<AppConfigProvider>().settings;
+    final l = context.l10n;
     return _StatusLayout(
       icon: Icons.construction_rounded,
-      title: 'We\'ll be right back',
+      title: l.statusMaintenanceTitle,
       message: settings.maintenanceMessage,
       action: FilledButton(
         onPressed: _checking ? null : _retry,
         child: _checking
             ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-            : const Text('Check again'),
+            : Text(l.statusCheckAgain),
       ),
     );
   }
@@ -108,15 +110,14 @@ class UpdateRequiredScreen extends StatelessWidget {
     final settings = context.watch<AppConfigProvider>().settings;
     final isIos = defaultTargetPlatform == TargetPlatform.iOS;
     final storeUrl = isIos ? settings.appStoreUrl : settings.playStoreUrl;
+    final l = context.l10n;
     return _StatusLayout(
       icon: Icons.system_update_rounded,
-      title: 'Time for an update',
-      message: settings.forceUpdateMessage.isEmpty
-          ? 'This version of Street Zaika is no longer supported. Please update to continue.'
-          : settings.forceUpdateMessage,
+      title: l.statusUpdateTitle,
+      message: settings.forceUpdateMessage.isEmpty ? l.statusUpdateMessage : settings.forceUpdateMessage,
       action: FilledButton(
         onPressed: storeUrl.isEmpty ? null : () => Links.open(context, storeUrl),
-        child: Text(storeUrl.isEmpty ? 'Update from your app store' : 'Update now'),
+        child: Text(storeUrl.isEmpty ? l.statusUpdateFromStore : l.statusUpdateNow),
       ),
     );
   }

@@ -8,6 +8,7 @@ import { Mail, Lock, User, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { errorMessage, isStrongPassword, safeNext } from '../../lib/api';
 import { Alert, AuthLayout, Field, PageSpinner, PasswordField, PasswordRules, SubmitButton } from '../../components/ui/forms';
 import EmailCodeVerifier from '../../components/EmailCodeVerifier';
+import { useT } from '../../i18n/LanguageProvider';
 
 function RegisterFlow() {
   const params = useSearchParams();
@@ -21,6 +22,7 @@ function RegisterFlow() {
   const [codeSent, setCodeSent] = useState(true);
   const { register, user, loading } = useAuth();
   const router = useRouter();
+  const t = useT();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -38,7 +40,7 @@ function RegisterFlow() {
       // Older backends don't have email verification: nothing to verify.
       setStep(res.user && res.user.email_verified === false ? 'verify' : 'done');
     } else {
-      setError(errorMessage(res.error, { default: 'Failed to create account' }));
+      setError(errorMessage(res.error, { default: t('auth.register.failed') }));
     }
   };
 
@@ -47,17 +49,17 @@ function RegisterFlow() {
   if (step === 'verify') {
     return (
       <AuthLayout
-        title="Check your email"
-        subtitle="One last step: confirm your email address."
+        title={t('auth.checkEmail')}
+        subtitle={t('auth.register.verifySubtitle')}
         below={
           <button type="button" onClick={() => router.push(next)} className="font-bold text-stone-500 hover:text-stone-800 py-2">
-            Skip for now — I'll verify later
+            {t('auth.register.skip')}
           </button>
         }
       >
         {!codeSent && (
           <Alert tone="warning" className="mb-6">
-            Your account is ready, but we couldn't send the verification email just now. Try sending the code again.
+            {t('auth.register.notSent')}
           </Alert>
         )}
         <EmailCodeVerifier
@@ -72,16 +74,19 @@ function RegisterFlow() {
 
   if (step === 'done') {
     return (
-      <AuthLayout title="You're all set" subtitle={`Welcome to Street Zaika${user?.name ? `, ${user.name.split(' ')[0]}` : ''}!`}>
+      <AuthLayout
+        title={t('auth.register.doneTitle')}
+        subtitle={user?.name ? t('auth.register.welcomeName', { name: user.name.split(' ')[0] }) : t('auth.register.welcome')}
+      >
         <div className="text-center space-y-6">
           <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-100 flex items-center justify-center mx-auto">
             <CheckCircle2 size={32} className="text-emerald-500" />
           </div>
           <p className="text-sm text-stone-600">
-            {user?.email_verified ? 'Your email is verified.' : 'Your account has been created.'} Start exploring the best street food near you.
+            {user?.email_verified ? t('auth.register.doneVerified') : t('auth.register.doneCreated')}
           </p>
           <button type="button" onClick={() => router.push(next)} className="btn-orange w-full">
-            Continue <ArrowRight size={16} />
+            {t('auth.continue')} <ArrowRight size={16} />
           </button>
         </div>
       </AuthLayout>
@@ -90,10 +95,10 @@ function RegisterFlow() {
 
   if (!loading && user && !isSubmitting) {
     return (
-      <AuthLayout title="You're already signed in" subtitle={user.email}>
+      <AuthLayout title={t('auth.register.alreadyTitle')} subtitle={user.email}>
         <div className="space-y-3">
-          <Link href={next} className="btn-orange w-full">Continue</Link>
-          <Link href="/account" className="btn-ghost w-full">Go to your account</Link>
+          <Link href={next} className="btn-orange w-full">{t('auth.continue')}</Link>
+          <Link href="/account" className="btn-ghost w-full">{t('auth.goToAccount')}</Link>
         </div>
       </AuthLayout>
     );
@@ -101,21 +106,20 @@ function RegisterFlow() {
 
   return (
     <AuthLayout
-      title="Create an account"
-      subtitle={
-        <>
-          Already have an account?{' '}
+      title={t('auth.register.title')}
+      subtitle={t.rich('auth.register.haveAccount', {
+        link: (text) => (
           <Link href={`/login${qs}`} className="font-bold text-brand-500 hover:text-brand-600">
-            Sign in
+            {text}
           </Link>
-        </>
-      }
+        ),
+      })}
     >
       <form className="space-y-6" onSubmit={handleSubmit}>
         <Alert>{error}</Alert>
 
         <Field
-          label="Full Name"
+          label={t('auth.fields.fullName')}
           icon={User}
           id="name"
           type="text"
@@ -124,11 +128,11 @@ function RegisterFlow() {
           maxLength={100}
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Your name"
+          placeholder={t('auth.fields.namePlaceholder')}
         />
 
         <Field
-          label="Email address"
+          label={t('auth.fields.email')}
           icon={Mail}
           id="email"
           type="email"
@@ -142,7 +146,7 @@ function RegisterFlow() {
 
         <div>
           <PasswordField
-            label="Password"
+            label={t('auth.fields.password')}
             icon={Lock}
             id="password"
             autoComplete="new-password"
@@ -155,13 +159,14 @@ function RegisterFlow() {
         </div>
 
         <SubmitButton loading={isSubmitting} disabled={!isStrongPassword(password)}>
-          Create Account <ArrowRight className="h-4 w-4" />
+          {t('auth.register.submit')} <ArrowRight className="h-4 w-4" />
         </SubmitButton>
 
         <p className="text-xs text-stone-500 text-center m-0">
-          By creating an account you agree to our{' '}
-          <Link href="/terms" className="font-bold text-stone-700 hover:text-brand-600">Terms</Link> and{' '}
-          <Link href="/privacy" className="font-bold text-stone-700 hover:text-brand-600">Privacy Policy</Link>.
+          {t.rich('auth.register.agree', {
+            terms: (text) => <Link href="/terms" className="font-bold text-stone-700 hover:text-brand-600">{text}</Link>,
+            privacy: (text) => <Link href="/privacy" className="font-bold text-stone-700 hover:text-brand-600">{text}</Link>,
+          })}
         </p>
       </form>
     </AuthLayout>

@@ -1,8 +1,13 @@
-export const metadata = {
-  title: 'Get the Street Zaika app',
-  description: 'Street Zaika for Android and iOS: find street food near you, save favourite stalls and read community reviews.',
-  alternates: { canonical: '/download' },
-};
+import { getT } from '../../i18n/server';
+
+export async function generateMetadata() {
+  const t = await getT();
+  return {
+    title: t('download.meta.title'),
+    description: t('download.meta.description'),
+    alternates: { canonical: '/download' },
+  };
+}
 
 export default function DownloadLayout({ children }) {
   return children;

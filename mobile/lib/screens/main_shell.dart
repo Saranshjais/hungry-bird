@@ -3,23 +3,24 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
+import '../l10n/l10n.dart';
 import '../state/favorites_provider.dart';
 import '../widgets/common.dart';
 
 class _NavItem {
   const _NavItem(this.label, this.icon, this.activeIcon);
 
-  final String label;
+  final String Function(AppLocalizations l) label;
   final IconData icon;
   final IconData activeIcon;
 }
 
-const _items = [
-  _NavItem('Home', Icons.home_outlined, Icons.home_rounded),
-  _NavItem('Explore', Icons.search_rounded, Icons.manage_search_rounded),
-  _NavItem('Map', Icons.map_outlined, Icons.map_rounded),
-  _NavItem('Saved', Icons.favorite_border_rounded, Icons.favorite_rounded),
-  _NavItem('Profile', Icons.person_outline_rounded, Icons.person_rounded),
+final _items = [
+  _NavItem((l) => l.shellHome, Icons.home_outlined, Icons.home_rounded),
+  _NavItem((l) => l.shellExplore, Icons.search_rounded, Icons.manage_search_rounded),
+  _NavItem((l) => l.shellMap, Icons.map_outlined, Icons.map_rounded),
+  _NavItem((l) => l.shellSaved, Icons.favorite_border_rounded, Icons.favorite_rounded),
+  _NavItem((l) => l.shellProfile, Icons.person_outline_rounded, Icons.person_rounded),
 ];
 
 /// Hosts the five tabs with a floating pill navigation bar.
@@ -77,20 +78,22 @@ class _FloatingNavBar extends StatelessWidget {
   Widget _tabs(BuildContext context, double width, int savedCount) {
     // The selected tab gets 6 of 18 flex units, minus its padding, icon and gap.
     final labelWidth = width * 6 / 18 - 12 * 2 - 24 - 6;
+    final l = context.l10n;
     return Row(
       children: List.generate(_items.length, (i) {
         final item = _items[i];
+        final label = item.label(l);
         final selected = i == currentIndex;
         // Narrow cover screens and large text get an icon-only pill instead of a clipped word.
         final showLabel = selected &&
-            textWidth(context, item.label, DefaultTextStyle.of(context).style.merge(_labelStyle)) <= labelWidth;
+            textWidth(context, label, DefaultTextStyle.of(context).style.merge(_labelStyle)) <= labelWidth;
         return Expanded(
           flex: selected ? 6 : 3,
           child: Semantics(
             selected: selected,
             button: true,
             excludeSemantics: true,
-            label: i == 3 && savedCount > 0 ? '${item.label} ($savedCount)' : item.label,
+            label: i == 3 && savedCount > 0 ? '$label ($savedCount)' : label,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => onTap(i),
@@ -121,7 +124,7 @@ class _FloatingNavBar extends StatelessWidget {
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            item.label,
+                            label,
                             maxLines: 1,
                             overflow: TextOverflow.clip,
                             style: _labelStyle,

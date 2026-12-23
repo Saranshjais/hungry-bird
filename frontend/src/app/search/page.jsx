@@ -9,9 +9,11 @@ import { api, errorMessage } from '../../lib/api';
 import { formatRating, isLocked, vendorArea, vendorCuisine, vendorImage } from '../../lib/vendors';
 import LockedVendorCard from '../../components/vendors/LockedVendorCard';
 import { useConfig } from '../../context/ConfigContext';
+import { useT } from '../../i18n/LanguageProvider';
 
 function ResultCard({ vendor }) {
   const premiumOn = useConfig().premium.enabled;
+  const t = useT();
   if (isLocked(vendor)) return <LockedVendorCard vendor={vendor} />;
   const img = vendorImage(vendor);
   const rating = formatRating(vendor);
@@ -37,18 +39,18 @@ function ResultCard({ vendor }) {
 
           <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold shadow-sm flex items-center gap-1">
             <Star size={12} className="fill-brand-500 text-brand-500" />
-            {rating || 'New'}
+            {rating || t('common.new')}
           </div>
 
           <div className="absolute top-4 right-4 flex flex-col items-end gap-1.5">
             {premiumOn && vendor.is_premium && (
               <div className="bg-amber-400 text-stone-900 px-3 py-1 rounded-full text-xs font-bold shadow-sm flex items-center gap-1">
-                <Crown size={11} /> Premium
+                <Crown size={11} /> {t('common.premium')}
               </div>
             )}
             {vendor.is_hidden_gem && (
               <div className="bg-brand-500 text-white px-3 py-1 rounded-full text-xs font-bold shadow-sm">
-                Hidden Gem
+                {t('common.hiddenGem')}
               </div>
             )}
           </div>
@@ -78,6 +80,7 @@ function ResultCard({ vendor }) {
 function SearchResults() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const t = useT();
   const query = (searchParams.get('q') || '').trim();
   const [input, setInput] = useState(query);
   const [results, setResults] = useState([]);
@@ -113,11 +116,11 @@ function SearchResults() {
     <div className="min-h-screen bg-stone-50 pt-28 pb-20 px-4">
       <div className="max-w-5xl mx-auto">
         <h1 className="text-3xl md:text-4xl font-black text-stone-900 mb-2">
-          Search Results
+          {t('search.title')}
         </h1>
         {query && (
           <p className="text-stone-500 font-medium mb-6 break-words">
-            Showing results for <span className="text-brand-500 font-bold">"{query}"</span>
+            {t.rich('search.showing', { query, q: (text) => <span className="text-brand-500 font-bold">{text}</span> })}
           </p>
         )}
 
@@ -127,12 +130,12 @@ function SearchResults() {
             type="search"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Search stalls, dishes, areas..."
-            aria-label="Search"
+            placeholder={t('search.placeholder')}
+            aria-label={t('common.search')}
             className="w-full bg-white border-2 border-stone-100 rounded-2xl py-3 pl-11 pr-24 text-[15px] font-medium text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-brand-500 shadow-sm"
           />
           <button type="submit" className="absolute right-1.5 top-1/2 -translate-y-1/2 btn-orange" style={{ minHeight: 40, padding: '0 1rem' }}>
-            Search
+            {t('common.search')}
           </button>
         </form>
 
@@ -142,15 +145,15 @@ function SearchResults() {
           </div>
         ) : error ? (
           <div className="text-center py-16 bg-white rounded-3xl border border-stone-100 shadow-sm px-4">
-            <h3 className="text-xl font-bold text-stone-900 mb-2">Search isn't working right now</h3>
+            <h3 className="text-xl font-bold text-stone-900 mb-2">{t('search.errorTitle')}</h3>
             <p className="text-stone-500 mb-6">{errorMessage(error)}</p>
-            <button type="button" onClick={() => setAttempt(a => a + 1)} className="btn-primary"><RefreshCw size={15} /> Try again</button>
+            <button type="button" onClick={() => setAttempt(a => a + 1)} className="btn-primary"><RefreshCw size={15} /> {t('common.tryAgain')}</button>
           </div>
         ) : !query ? (
           <div className="text-center py-16 bg-white rounded-3xl border border-stone-100 shadow-sm px-4">
             <Search className="w-12 h-12 text-stone-300 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-stone-900 mb-2">What are you craving?</h3>
-            <p className="text-stone-500">Search for a stall, a dish like "kachori", or an area.</p>
+            <h3 className="text-xl font-bold text-stone-900 mb-2">{t('search.emptyTitle')}</h3>
+            <p className="text-stone-500">{t('search.emptyText')}</p>
           </div>
         ) : results.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -168,8 +171,8 @@ function SearchResults() {
         ) : (
           <div className="text-center py-20 bg-white rounded-3xl border border-stone-100 shadow-sm px-4">
             <Search className="w-12 h-12 text-stone-300 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-stone-900 mb-2">No results found</h3>
-            <p className="text-stone-500 break-words">We couldn't find anything matching "{query}". Try searching for another dish, area or stall name.</p>
+            <h3 className="text-xl font-bold text-stone-900 mb-2">{t('search.noResults')}</h3>
+            <p className="text-stone-500 break-words">{t('search.noResultsText', { query })}</p>
           </div>
         )}
       </div>

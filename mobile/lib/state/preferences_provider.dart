@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/local_store.dart';
 
-/// Device-local preferences (theme, onboarding, recent searches, chosen city).
+/// Device-local preferences (theme, language, onboarding, recent searches, chosen city).
 class PreferencesProvider extends ChangeNotifier {
   PreferencesProvider(this._store) {
     _themeMode = switch (_store.getString(_kTheme)) {
@@ -10,11 +10,14 @@ class PreferencesProvider extends ChangeNotifier {
       'dark' => ThemeMode.dark,
       _ => ThemeMode.system,
     };
+    final code = _store.getString(_kLocale);
+    _locale = code == null || code.isEmpty ? null : Locale(code);
   }
 
   final LocalStore _store;
 
   static const _kTheme = 'pref_theme';
+  static const _kLocale = 'pref_locale';
   static const _kOnboarding = 'pref_onboarding_done';
   static const _kRecent = 'pref_recent_searches';
   static const _kCity = 'pref_city';
@@ -22,8 +25,12 @@ class PreferencesProvider extends ChangeNotifier {
   static const _kDismissedUpdate = 'pref_update_dismissed';
 
   late ThemeMode _themeMode;
+  Locale? _locale;
 
   ThemeMode get themeMode => _themeMode;
+
+  /// The language chosen in the app, or null to follow the phone's language.
+  Locale? get locale => _locale;
   bool get onboardingDone => _store.getBool(_kOnboarding);
   List<String> get recentSearches => _store.getStringList(_kRecent);
   String? get citySlug => _store.getString(_kCity);
@@ -33,6 +40,12 @@ class PreferencesProvider extends ChangeNotifier {
     _themeMode = mode;
     notifyListeners();
     await _store.setString(_kTheme, mode == ThemeMode.system ? null : mode.name);
+  }
+
+  Future<void> setLocale(Locale? locale) async {
+    _locale = locale;
+    notifyListeners();
+    await _store.setString(_kLocale, locale?.languageCode);
   }
 
   Future<void> completeOnboarding() async {

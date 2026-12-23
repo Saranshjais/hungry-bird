@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../core/formatters.dart';
 import '../core/links.dart';
 import '../core/theme.dart';
+import '../l10n/l10n.dart';
 import '../models/app_content.dart';
 import '../state/city_provider.dart';
 import '../state/notifications_provider.dart';
@@ -38,8 +39,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<NotificationsProvider>();
     final items = provider.items;
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Notifications')),
+      appBar: AppBar(title: Text(l.notificationsTitle)),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: provider.loading && items.isEmpty
@@ -48,11 +50,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 ? ListView(children: [ErrorState(message: provider.error!, onRetry: _refresh)])
                 : items.isEmpty
                     ? ListView(
-                        children: const [
+                        children: [
                           EmptyState(
                             icon: Icons.notifications_none_rounded,
-                            title: 'You\'re all caught up',
-                            message: 'News about new stalls, food trails and offers will show up here.',
+                            title: l.notificationsEmptyTitle,
+                            message: l.notificationsEmptyMessage,
                           ),
                         ],
                       )
@@ -108,7 +110,7 @@ class _NotificationTile extends StatelessWidget {
                     Text(Fmt.timeAgo(item.createdAt), style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                     if (hasLink) ...[
                       const Spacer(),
-                      const Text('Open', style: TextStyle(color: AppColors.brand, fontWeight: FontWeight.w800, fontSize: 12.5)),
+                      Text(context.l10n.notificationsOpen, style: const TextStyle(color: AppColors.brand, fontWeight: FontWeight.w800, fontSize: 12.5)),
                       const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.brand),
                     ],
                   ],

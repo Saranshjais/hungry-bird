@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/l10n.dart';
 import '../state/city_provider.dart';
 import '../widgets/vendor_browser.dart';
 
@@ -12,7 +13,8 @@ class ExploreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final city = context.select<CityProvider, String>((c) => c.selected?.name ?? 'your city');
+    final l = context.l10n;
+    final city = context.select<CityProvider, String?>((c) => c.selected?.name);
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -23,10 +25,10 @@ class ExploreScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Explore', style: theme.textTheme.headlineMedium),
+                Text(l.exploreTitle, style: theme.textTheme.headlineMedium),
                 const SizedBox(height: 2),
                 Text(
-                  'Every stall we\'ve mapped in $city',
+                  city == null ? l.exploreSubtitleYourCity : l.exploreSubtitle(city),
                   style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
               ],

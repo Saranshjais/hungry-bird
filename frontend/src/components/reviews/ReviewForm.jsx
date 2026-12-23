@@ -12,7 +12,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useConfig } from '../../context/ConfigContext';
 import { loginHref } from '../RequireAuth';
 import ReviewMediaPicker from './ReviewMediaPicker';
-import { plural } from './reviewMedia';
+import { useT } from '../../i18n/LanguageProvider';
 import { useLeaveWarning, useMediaQueue } from './useMediaQueue';
 
 const NO_MEDIA = [];
@@ -24,6 +24,7 @@ const NO_MEDIA = [];
 export default function ReviewForm({ vendorId, myReview, onSubmitted, onMediaAdded, onMediaRemoved, onBusyChange }) {
   const { user } = useAuth();
   const { allowGuestReviews, reviewMedia } = useConfig();
+  const t = useT();
   const [selectedStar, setSelectedStar] = useState(myReview ? Math.round(myReview.rating_value) : 0);
   const [reviewText, setReviewText] = useState(myReview?.review_text || "");
   const [authorName, setAuthorName] = useState("");
@@ -58,10 +59,10 @@ export default function ReviewForm({ vendorId, myReview, onSubmitted, onMediaAdd
     return (
       <div className="panel bg-white p-5 sm:p-6 text-center">
         <h3 className="font-extrabold text-stone-900 text-base mb-2 flex items-center justify-center gap-2">
-          <MessageCircle size={18} className="text-brand-500" /> Rate this stall
+          <MessageCircle size={18} className="text-brand-500" /> {t('reviewUi.form.rateTitle')}
         </h3>
-        <p className="text-sm text-stone-500 mb-4">Log in to rate and review stalls.</p>
-        <Link href={loginHref(next)} className="btn-primary"><LogIn size={15} /> Log in to review</Link>
+        <p className="text-sm text-stone-500 mb-4">{t('reviewUi.form.loginPrompt')}</p>
+        <Link href={loginHref(next)} className="btn-primary"><LogIn size={15} /> {t('reviewUi.form.loginToReview')}</Link>
       </div>
     );
   }
@@ -70,9 +71,9 @@ export default function ReviewForm({ vendorId, myReview, onSubmitted, onMediaAdd
     setUploadNotice(null);
     const { failed, error: stoppedBy } = await queue.upload(reviewId, onlyKey);
     if (stoppedBy?.status === 401) {
-      setUploadNotice({ text: 'Your review is posted, but your session ended before the files were uploaded.', login: true });
+      setUploadNotice({ text: t('reviewUi.form.sessionEnded'), login: true });
     } else if (failed > 0) {
-      setUploadNotice({ text: `Your review is posted, but ${plural(failed, 'file')} didn't upload. Try again or remove ${failed === 1 ? 'it' : 'them'}.` });
+      setUploadNotice({ text: t('reviewUi.form.filesFailed', { count: failed }) });
     } else {
       setSaved(true);
     }
@@ -112,7 +113,7 @@ export default function ReviewForm({ vendorId, myReview, onSubmitted, onMediaAdd
         id: `local-${Date.now()}`,
         rating_value: selectedStar,
         review_text: reviewText.trim(),
-        author_name: user ? user.name : authorName.trim() || 'Anonymous',
+        author_name: user ? user.name : authorName.trim() || t('reviewUi.anonymous'),
         is_mine: !!user,
         created_at: new Date().toISOString(),
       },
@@ -138,17 +139,17 @@ export default function ReviewForm({ vendorId, myReview, onSubmitted, onMediaAdd
   return (
     <div className="panel bg-white p-5 sm:p-6">
       <h3 className="font-extrabold text-stone-900 text-base mb-1 flex items-center gap-2">
-        <MessageCircle size={18} className="text-brand-500" /> {myReview ? 'Update your review' : 'Rate this stall'}
+        <MessageCircle size={18} className="text-brand-500" /> {myReview ? t('reviewUi.form.updateTitle') : t('reviewUi.form.rateTitle')}
       </h3>
-      {myReview && <p className="text-xs text-stone-500 mb-3">You've reviewed this stall — posting again updates your review.</p>}
-      <div className="flex items-center -ml-[7px] mb-3 mt-2" role="radiogroup" aria-label="Your rating">
+      {myReview && <p className="text-xs text-stone-500 mb-3">{t('reviewUi.form.alreadyReviewed')}</p>}
+      <div className="flex items-center -ml-[7px] mb-3 mt-2" role="radiogroup" aria-label={t('reviewUi.form.yourRating')}>
         {[1, 2, 3, 4, 5].map(star => (
           <button
             key={star}
             type="button"
             role="radio"
             aria-checked={selectedStar === star}
-            aria-label={`${star} star${star > 1 ? 's' : ''}`}
+            aria-label={t('reviewUi.form.stars', { count: star })}
             onClick={() => setSelectedStar(star)}
             className="p-[7px] transition-transform hover:scale-110 active:scale-95"
           >
@@ -172,7 +173,7 @@ export default function ReviewForm({ vendorId, myReview, onSubmitted, onMediaAdd
             {!user && (
               <input
                 type="text"
-                placeholder="Your name (optional)"
+                placeholder={t('reviewUi.form.namePlaceholder')}
                 maxLength={100}
                 value={authorName}
                 onChange={e => setAuthorName(e.target.value)}
@@ -180,7 +181,7 @@ export default function ReviewForm({ vendorId, myReview, onSubmitted, onMediaAdd
               />
             )}
             <textarea
-              placeholder="What did you order? How was it?"
+              placeholder={t('reviewUi.form.textPlaceholder')}
               maxLength={1000}
               value={reviewText}
               onChange={e => setReviewText(e.target.value)}
@@ -199,41 +200,41 @@ export default function ReviewForm({ vendorId, myReview, onSubmitted, onMediaAdd
             )}
             {reviewMedia.enabled && !user && (
               <Link href={loginHref(next)} className="self-start min-h-[40px] inline-flex items-center gap-2 text-sm font-bold text-brand-600 hover:text-brand-700">
-                <Camera size={16} /> Log in to add photos or video
+                <Camera size={16} /> {t('reviewUi.form.loginForMedia')}
               </Link>
             )}
             {error && (
               <p className="text-xs text-red-500 font-semibold">
                 {error.status === 401 ? (
-                  <>Please <Link href={loginHref(next)} className="underline">log in</Link> to post a review.</>
+                  t.rich('reviewUi.form.loginToPost', { link: (text) => <Link href={loginHref(next)} className="underline">{text}</Link> })
                 ) : (
-                  errorMessage(error, { default: "Couldn't submit your review. Please try again." })
+                  errorMessage(error, { default: t('reviewUi.form.submitFailed') })
                 )}
               </p>
             )}
             {uploadNotice && (uploadNotice.login || queue.items.length > 0) && (
               <p role="status" className="text-xs text-amber-700 font-semibold">
                 {uploadNotice.text}
-                {uploadNotice.login && <> <Link href={loginHref(next)} className="underline">Log in</Link> to add them.</>}
+                {uploadNotice.login && <> {t.rich('reviewUi.form.loginToAddThem', { link: (text) => <Link href={loginHref(next)} className="underline">{text}</Link> })}</>}
               </p>
             )}
             {!user && (
               <p className="text-[11px] text-stone-400">
-                Posting as a guest. <Link href={loginHref(next)} className="font-bold text-stone-600 underline">Log in</Link> to post under your name.
+                {t.rich('reviewUi.form.guest', { link: (text) => <Link href={loginHref(next)} className="font-bold text-stone-600 underline">{text}</Link> })}
               </p>
             )}
             {progress && (
               <div className="flex items-center gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-bold text-stone-700 mb-1">
-                    <span role="status">Uploading {progress.current} of {progress.total}</span>
-                    <span className="text-stone-500 font-semibold tabular-nums"> · {percent < 100 ? `${percent}%` : 'finishing…'}</span>
+                    <span role="status">{t('reviewUi.form.uploadingProgress', { current: progress.current, total: progress.total })}</span>
+                    <span className="text-stone-500 font-semibold tabular-nums"> · {percent < 100 ? `${percent}%` : t('reviewUi.form.finishing')}</span>
                   </p>
-                  <div role="progressbar" aria-label="Upload progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} className="h-1.5 rounded-full bg-stone-200 overflow-hidden">
+                  <div role="progressbar" aria-label={t('reviewUi.form.uploadProgress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} className="h-1.5 rounded-full bg-stone-200 overflow-hidden">
                     <div className="h-full bg-brand-500 transition-[width] duration-200" style={{ width: `${percent}%` }} />
                   </div>
                 </div>
-                <button type="button" onClick={queue.stop} className="flex-shrink-0 min-h-[40px] px-2 text-xs font-bold text-stone-500 hover:text-red-600">Stop</button>
+                <button type="button" onClick={queue.stop} className="flex-shrink-0 min-h-[40px] px-2 text-xs font-bold text-stone-500 hover:text-red-600">{t('reviewUi.form.stop')}</button>
               </div>
             )}
             <button
@@ -241,13 +242,13 @@ export default function ReviewForm({ vendorId, myReview, onSubmitted, onMediaAdd
               disabled={isSubmitting || queue.checking}
               className="btn-orange justify-center mt-1 disabled:opacity-60 disabled:pointer-events-none"
             >
-              {isSubmitting ? <><Loader2 size={16} className="animate-spin" /> {uploading ? 'Uploading…' : 'Posting…'}</> : myReview ? 'Update Review' : 'Submit Review'}
+              {isSubmitting ? <><Loader2 size={16} className="animate-spin" /> {uploading ? t('reviewUi.form.uploading') : t('reviewUi.form.posting')}</> : myReview ? t('reviewUi.form.update') : t('reviewUi.form.submit')}
             </button>
           </motion.div>
         )}
       </AnimatePresence>
       {/* Outside the part above: it closes again once a guest's review is posted. */}
-      {saved && <p role="status" className="mt-3 text-xs text-emerald-600 font-semibold flex items-center gap-1"><Check size={13} /> Thanks — your review is posted.</p>}
+      {saved && <p role="status" className="mt-3 text-xs text-emerald-600 font-semibold flex items-center gap-1"><Check size={13} /> {t('reviewUi.form.thanks')}</p>}
     </div>
   );
 }

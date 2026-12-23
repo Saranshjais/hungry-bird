@@ -6,9 +6,11 @@
 import { useEffect, useState } from 'react';
 import { ImageIcon, Loader2, Play, TriangleAlert, Video } from 'lucide-react';
 import { formatDuration } from './reviewMedia';
+import { useT } from '../../i18n/LanguageProvider';
 
 export function ThumbContent({ media }) {
   const [broken, setBroken] = useState(false);
+  const t = useT();
   useEffect(() => setBroken(false), [media.thumb_url]);
   const isVideo = media.type === 'video';
 
@@ -16,7 +18,7 @@ export function ThumbContent({ media }) {
     return (
       <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-stone-500">
         <Loader2 size={18} className="animate-spin text-brand-500" />
-        <span className="text-[10px] font-bold leading-none">Processing</span>
+        <span className="text-[10px] font-bold leading-none">{t('reviewUi.thumb.processing')}</span>
       </span>
     );
   }
@@ -24,7 +26,7 @@ export function ThumbContent({ media }) {
     return (
       <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-red-50 text-red-600">
         <TriangleAlert size={18} />
-        <span className="text-[10px] font-bold leading-none">Failed</span>
+        <span className="text-[10px] font-bold leading-none">{t('reviewUi.thumb.failed')}</span>
       </span>
     );
   }

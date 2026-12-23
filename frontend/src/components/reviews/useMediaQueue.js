@@ -5,7 +5,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { errorMessage } from '../../lib/api';
-import { checkFile, isLostAnswer, plural, readVideoDuration, uploadReviewMedia, usedPlaces } from './reviewMedia';
+import { useT } from '../../i18n/LanguageProvider';
+import { checkFile, isLostAnswer, readVideoDuration, uploadReviewMedia, usedPlaces } from './reviewMedia';
 
 // Trying the same file again can't help with these.
 const PERMANENT = new Set(['UNSUPPORTED_MEDIA', 'VIDEO_TOO_LONG', 'FILE_TOO_LARGE']);
@@ -25,6 +26,7 @@ let nextKey = 1;
  * @param {Function} onUploaded (reviewId, media)
  */
 export function useMediaQueue({ limits, existing, onUploaded }) {
+  const t = useT();
   // item: { key, file, kind, url, duration, status: 'waiting' | 'uploading' | 'failed', error, canRetry, lost }
   const [items, setItems] = useState([]);
   const [messages, setMessages] = useState([]);
@@ -83,13 +85,16 @@ export function useMediaQueue({ limits, existing, onUploaded }) {
       // A second of slack: phones save a "60 second" clip as 60.1 s. The server decides.
       if (duration && duration > limits.maxVideoSeconds + 1) {
         URL.revokeObjectURL(url);
-        problems.push(`"${file.name}" is ${Math.round(duration)} seconds long. Videos can be up to ${limits.maxVideoSeconds} seconds.`);
+        problems.push(t('reviewUi.file.tooLong', { name: file.name, seconds: Math.round(duration), max: limits.maxVideoSeconds }));
         continue;
       }
       commit([...itemsRef.current, { key: nextKey++, file, kind, url, duration, status: 'waiting', error: '', canRetry: true }]);
     }
-    for (const [kind, max, word] of [['image', limits.maxPhotos, 'photo'], ['video', limits.maxVideos, 'video']]) {
-      if (skipped[kind]) problems.push(`You can add up to ${plural(max, word)}. ${plural(skipped[kind], word)} not added.`);
+    if (skipped.image) {
+      problems.push(`${t('reviewUi.file.limit', { max: t('reviewUi.file.photos', { count: limits.maxPhotos }) })} ${t('reviewUi.file.skippedPhotos', { count: skipped.image })}`);
+    }
+    if (skipped.video) {
+      problems.push(`${t('reviewUi.file.limit', { max: t('reviewUi.file.videos', { count: limits.maxVideos }) })} ${t('reviewUi.file.skippedVideos', { count: skipped.video })}`);
     }
     setMessages(problems);
     setChecking(false);
@@ -134,7 +139,7 @@ export function useMediaQueue({ limits, existing, onUploaded }) {
         }
         const failure = {
           status: 'failed',
-          error: errorMessage(err, { default: "This file didn't upload. Please try again." }),
+          error: errorMessage(err, { default: t('reviewUi.file.uploadFailed') }),
           canRetry: !PERMANENT.has(err.code),
         };
         patch(item.key, { ...failure, lost: isLostAnswer(err) });
@@ -158,6 +163,7 @@ export function useMediaQueue({ limits, existing, onUploaded }) {
 
 // While files are uploading, ask before a reload, tab close or a click on a link would cancel them.
 export function useLeaveWarning(active) {
+  const t = useT();
   useEffect(() => {
     if (!active) return undefined;
     const onUnload = (e) => {
@@ -168,7 +174,7 @@ export function useLeaveWarning(active) {
       const link = e.target.closest?.('a[href]');
       if (!link || link.target === '_blank' || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if (!/^https?:$/.test(link.protocol)) return; // tel:, mailto:
-      if (!window.confirm('Your photos or video are still uploading. Leave this page and cancel the upload?')) {
+      if (!window.confirm(t('reviewUi.file.leaveWarning'))) {
         e.preventDefault();
         e.stopPropagation();
       }
@@ -179,5 +185,5 @@ export function useLeaveWarning(active) {
       window.removeEventListener('beforeunload', onUnload);
       window.removeEventListener('click', onClick, true);
     };
-  }, [active]);
+  }, [active, t]);
 }
