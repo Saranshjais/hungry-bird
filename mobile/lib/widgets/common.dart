@@ -8,6 +8,7 @@ import 'package:shimmer/shimmer.dart';
 import '../core/formatters.dart';
 import '../core/theme.dart';
 import '../l10n/l10n.dart';
+import '../models/app_content.dart';
 
 /// Space reserved under scrollables for the floating bottom navigation bar.
 const double kNavBarSpace = 110;
@@ -152,6 +153,29 @@ class AppNetworkImage extends StatelessWidget {
     if (radius == 0) return image;
     return ClipRRect(borderRadius: BorderRadius.circular(radius), child: image);
   }
+}
+
+/// A category's round photo for chips. Shows the emoji while loading, or if the photo is broken;
+/// null when the category has neither.
+Widget? categoryAvatar(FoodCategory category) {
+  final icon = category.icon;
+  final emoji = icon == null ? null : FittedBox(child: Text(icon));
+  final url = category.imageUrl;
+  if (url == null || !url.startsWith('http')) return emoji;
+  return AspectRatio(
+    aspectRatio: 1,
+    child: ClipOval(
+      child: CachedNetworkImage(
+        imageUrl: url,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        memCacheWidth: 96,
+        placeholder: (_, __) => emoji ?? const SizedBox.shrink(),
+        errorWidget: (_, __, ___) => emoji ?? const Icon(Icons.restaurant_rounded, size: 16),
+      ),
+    ),
+  );
 }
 
 /// A Premium item's photo: blurred beyond recognition, darkened, with a lock on top.

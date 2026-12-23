@@ -365,7 +365,8 @@ class _VendorBrowserState extends State<VendorBrowser> {
       ),
       for (final c in categories)
         FilterChip(
-          label: Text('${c.icon ?? ''} ${c.name}'.trim()),
+          label: Text(c.name),
+          avatar: categoryAvatar(c),
           selected: _filters.category == c.slug,
           onSelected: (v) => _update(v ? _filters.copyWith(category: c.slug) : _filters.copyWith(clearCategory: true)),
         ),
@@ -482,7 +483,8 @@ class _Suggestions extends StatelessWidget {
               children: [
                 for (final c in categories.take(10))
                   ActionChip(
-                    label: Text('${c.icon ?? ''} ${c.name}'.trim(), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    label: Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    avatar: categoryAvatar(c),
                     onPressed: () => onCategory(c),
                   ),
               ],
