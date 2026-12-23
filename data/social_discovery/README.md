@@ -30,7 +30,7 @@ fast food 7 · small eatery 7 · paan 5 · kulfi 3 · Rajasthani 3 · namkeen 3 
 | `possible_duplicates.csv` | Pairs that might be the same shop. Kept separate until checked on site (project rule). |
 | `jaipur_already_in_project.csv` | Finds that turned out to be in the existing data (1: Karodiya Kachori Bhandar). |
 | `vendors.json` | Everything above in one JSON file (feeds the gallery). |
-| `vendor_photos_to_publish.csv` | 22 shops already on the live site whose address was matched, with the prepared photo (`images/ready/`, git-ignored), credit and source page. |
+| `vendor_photos_to_publish.csv` | 30 shops already on the live site whose address was matched, with the prepared photo (`images/ready/`, git-ignored), credit and source page. |
 | `publish_vendor_photos.py` | Uploads those photos through the admin API. Checks only, unless run with `--publish`. Only publish photos whose creators gave permission. |
 
 ## What the key columns mean

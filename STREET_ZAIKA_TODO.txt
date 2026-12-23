@@ -1,0 +1,181 @@
+STREET ZAIKA - WHAT IS LEFT TO DO
+=================================
+Written 23 December 2026. Commands are for Windows PowerShell.
+Do the steps in this order. Only step 3 (the APK) really needs the powerful PC.
+
+
+WHERE THINGS STAND TODAY
+------------------------
+  - All app, website and server code is on GitHub (branch: main).
+  - The live server has 1,027 stalls. ALL of them still show stock photos.
+  - 30 real stall photos are ready to upload. They are NOT live yet.
+  - There is no finished APK. The last build was stopped.
+  - 4 new home screen banners are already live. Older versions of the app draw
+    the title on top of them, so phones need the new APK (step 3).
+  - Switched off on the live server: review photos/videos, UPI payments,
+    Premium and phone push notifications.
+
+
+[ ] 1. MOVE THE PROJECT TO THE NEW PC
+-------------------------------------
+Install: Git, Python 3.11, Node.js 22, Flutter 3.47.2, Android Studio.
+The PC should have 16 GB of memory or more for the APK build.
+
+Get the code:
+    git clone https://github.com/Saranshjais/hungry-bird.git
+    cd hungry-bird
+Stay on the "main" branch. The old laptop guide names another branch; that is
+out of date.
+
+Add the files that are NOT on GitHub:
+  1. Copy StreetZaika_New_PC_Files.zip (sent on WhatsApp) to the new PC.
+  2. Right-click it > Extract All, and choose the "hungry-bird" folder that
+     git clone made.
+  3. When Windows asks, choose "Replace the files in the destination".
+The zip has all the photos, the new list of 30 stalls and this file.
+(The list on GitHub has only 22.) It has no passwords in it.
+
+Only if you will run the website on the new PC: also copy frontend\.env.local
+from the old laptop by pen drive, not on WhatsApp.
+
+Leave backend\.env on the old laptop. It has a database address in it. If that
+is the live database, a test on the new PC could change your live data.
+Without the file, the server uses its own small test database.
+
+WARNING: never run "git add data" or "git add .". It would put images.zip
+(other people's photos) on GitHub. To save the new list, use:
+    git add data/social_discovery/vendor_photos_to_publish.csv
+    git add data/social_discovery/README.md STREET_ZAIKA_TODO.txt
+    git commit -m "Add eight more stall photos to the upload list"
+    git push
+
+
+[ ] 2. PUT THE 30 REAL PHOTOS LIVE   (any PC, no APK needed)
+------------------------------------------------------------
+You need your Super Admin username and password.
+    cd data\social_discovery
+    pip install requests
+    python publish_vendor_photos.py              (only checks, changes nothing)
+    python publish_vendor_photos.py --publish    (uploads the photos)
+
+You should see:  30 updated, 0 skipped, 0 failed
+If some fail, run the last command again. Finished stalls are skipped.
+Then pull down to refresh the app and open "Jagannath Sharma Pakodi Wale".
+Keep photos_replaced.csv. It has the old picture links, in case you want to undo.
+
+
+[ ] 3. BUILD THE APK   (use the powerful PC)
+--------------------------------------------
+    cd mobile
+    flutter doctor --android-licenses
+    flutter pub get
+    flutter analyze
+    flutter test
+    flutter build apk --release
+The APK will be here:
+    mobile\build\app\outputs\flutter-apk\app-release.apk
+
+The first build downloads extra Android tools, so keep the internet on.
+This version has never been built for Android with the new photo and video
+feature. If the build fails, save the full error text.
+
+Without your own signing key (step 7) this APK is for testing only.
+If the phone refuses to install it, uninstall the old Street Zaika app first.
+
+Install it on a phone and check:
+    [ ] the new banners show on the home screen
+    [ ] the stalls from step 2 show their real photos
+    [ ] creating an account works and the email code arrives
+    [ ] writing a review works
+    [ ] the map and the directions button work
+
+
+[ ] 4. CHECK THE COSTS AND MAKE A BACKUP
+----------------------------------------
+    [ ] Render > Billing: is a card saved? Without a card, Render pauses free
+        services when you pass the monthly limit. With a card, it charges you
+        for extra data.
+    [ ] Where is the live database? On Render, open the API service >
+        Environment > DATABASE_URL and look at the address.
+          Supabase: the free plan allows 500 MB. The 30 photos need about 2 MB.
+          Render free database: it EXPIRES 30 days after it was created and is
+          later deleted with all its data. If you have this one, move the data
+          before that date.
+    [ ] Make a backup of the live database. None was made before the last update.
+        With the PostgreSQL tools installed:
+            pg_dump "<your DATABASE_URL>" -Fc -f streetzaika_backup.dump
+        Keep the file private. It has your users' details in it.
+
+
+[ ] 5. DECIDE ABOUT THE OTHER STALLS
+------------------------------------
+    [ ] 997 live stalls will still have stock photos after step 2.
+        Suggestion: remove those stock photos, so the app shows a plain shop icon
+        until you add a real one. This needs a small script. It is not written yet.
+
+    [ ] 69 more researched shops with photos could be added as new stalls.
+        The app would show them as "verified", but nobody has visited them.
+        Do NOT upload the full admin_import_READY.csv, even though step 3 of the
+        old laptop guide says so. Many of its 109 shops are already live and
+        could appear twice. A list with only the 69 has to be made first.
+
+    [ ] Do not upload admin_import_HOLD_needs_checks.csv (42 shops) yet.
+        Those shops still need checking.
+
+    [ ] 35 hidden gems were never checked on Zomato and Swiggy. Search each name.
+        If it is listed there, it is not a hidden gem.
+
+
+[ ] 6. SWITCH ON THE FEATURES THAT ARE OFF
+------------------------------------------
+    [ ] Review photos and videos: create a Cloudinary account (it has a free plan;
+        check its limits). On Render, add CLOUDINARY_CLOUD_NAME,
+        CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET, then deploy.
+        Then add a photo and a video to a review. This was never tested with a
+        real Cloudinary account.
+
+    [ ] Email codes: I could not check whether email is set up. Create a test
+        account in the app. If no code arrives, add the email details in
+        Admin > Mobile App Settings > Configuration > Integrations, then use the
+        test button there.
+
+    [ ] UPI payments: create a Razorpay account and finish KYC. Enter the keys on
+        the same Integrations page. Use test keys and the test button first.
+        Razorpay takes a fee from each payment. The webhook steps are in README.md,
+        under "Premium".
+
+    [ ] Premium: set your real prices, then switch on "Premium enabled".
+        Do this only after a test payment works.
+
+    [ ] Phone push notifications are off and need their own setup.
+        The app's inbox does not need this.
+
+    [ ] App settings: the support phone, social media links and store links are
+        empty. Also check that support@streetzaika.in really receives email.
+
+    Do not change SECRET_KEY on Render. The saved email and Razorpay details would
+    stop working, and you would have to enter them again.
+
+
+[ ] 7. BEFORE THE PLAY STORE
+----------------------------
+    [ ] Read the Privacy and Terms pages on the website. The wording was changed.
+    [ ] Create your own signing key (keystore) and mobile\android\key.properties.
+        The steps are in mobile\README.md. Back up the key and its passwords in two
+        safe places, and never put them on GitHub.
+    [ ] Build the store file:   flutter build appbundle --release
+    [ ] After publishing, paste the store link in Admin > App Settings >
+        Configuration, so "Update now" and "Rate the app" work.
+
+
+8. IDEAS FOR LATER (NOT STARTED)
+--------------------------------
+    - Show YouTube videos on the stall pages.
+    - Add a photo upload button for stalls in the admin panel. For now you paste a
+      picture link.
+
+
+KEEP PRIVATE
+------------
+Never share these in a chat or put them on GitHub: the admin password, .env files,
+the signing key, and Razorpay, Cloudinary or email passwords.
