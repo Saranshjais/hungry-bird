@@ -1874,6 +1874,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vendorDetailOpenInMaps => 'Open in Maps';
 
   @override
+  String get vendorDetailVideo => 'Watch this stall';
+
+  @override
+  String get vendorDetailWatchOnYoutube => 'Watch on YouTube';
+
+  @override
+  String get vendorDetailGooglePhotos => 'See photos on Google Maps';
+
+  @override
   String get vendorDetailReviews => 'Reviews';
 
   @override

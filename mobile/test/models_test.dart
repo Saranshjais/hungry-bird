@@ -48,6 +48,13 @@ void main() {
       expect(v.rating, 4.2);
     });
 
+    test('video and Google Maps link are optional', () {
+      final v = Vendor.fromJson({'id': 1, 'name': 'X', 'youtube_id': '5X4v_jy4h-E', 'google_maps_url': 'https://www.google.com/maps/search/?api=1'});
+      expect(v.copyWith(rating: 4).youtubeId, '5X4v_jy4h-E');
+      expect(v.googleMapsUrl, startsWith('https://www.google.com/maps/'));
+      expect(Vendor.fromJson({'id': 1, 'name': 'X', 'youtube_id': null}).youtubeId, isNull);
+    });
+
     test('price label prefers the numeric range', () {
       final v = Vendor.fromJson({'id': 1, 'name': 'X', 'price_min': 20, 'price_max': 80, 'price_level': '₹'});
       expect(v.priceLabel, '₹20 – ₹80');

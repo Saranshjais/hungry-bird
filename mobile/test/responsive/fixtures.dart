@@ -217,6 +217,8 @@ Map<String, dynamic> stressVendorDetail() => {
         'phone': '+91 98290 12345',
         'website': 'https://www.rawatmishthanbhandar-jaipur-official-website.com/menu/kachori-and-sweets',
         'instagram': '@rawat_mishthan_bhandar_official_jaipur',
+        'youtube_id': '5X4v_jy4h-E',
+        'google_maps_url': 'https://www.google.com/maps/search/?api=1&query=Rawat',
         'total_ratings': 12873,
         'rating': 4.6,
       },

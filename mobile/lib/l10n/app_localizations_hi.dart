@@ -1873,6 +1873,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get vendorDetailOpenInMaps => 'मैप में खोलें';
 
   @override
+  String get vendorDetailVideo => 'इस स्टॉल का वीडियो देखें';
+
+  @override
+  String get vendorDetailWatchOnYoutube => 'YouTube पर देखें';
+
+  @override
+  String get vendorDetailGooglePhotos => 'Google Maps पर फ़ोटो देखें';
+
+  @override
   String get vendorDetailReviews => 'रिव्यू';
 
   @override

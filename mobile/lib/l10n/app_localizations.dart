@@ -3212,6 +3212,24 @@ abstract class AppLocalizations {
   /// **'Open in Maps'**
   String get vendorDetailOpenInMaps;
 
+  /// No description provided for @vendorDetailVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch this stall'**
+  String get vendorDetailVideo;
+
+  /// No description provided for @vendorDetailWatchOnYoutube.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch on YouTube'**
+  String get vendorDetailWatchOnYoutube;
+
+  /// No description provided for @vendorDetailGooglePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'See photos on Google Maps'**
+  String get vendorDetailGooglePhotos;
+
   /// No description provided for @vendorDetailReviews.
   ///
   /// In en, this message translates to:

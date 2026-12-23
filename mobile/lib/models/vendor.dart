@@ -34,6 +34,8 @@ class Vendor {
     this.openingHours,
     this.closedDays,
     this.imageUrl,
+    this.youtubeId,
+    this.googleMapsUrl,
     this.isHiddenGem = false,
     this.isFamous = false,
     this.isVerified = false,
@@ -68,6 +70,12 @@ class Vendor {
   final String? openingHours;
   final String? closedDays;
   final String? imageUrl;
+
+  /// YouTube video about this stall.
+  final String? youtubeId;
+
+  /// Opens the stall on Google Maps, where people post its photos.
+  final String? googleMapsUrl;
   final bool isHiddenGem;
   final bool isFamous;
 
@@ -151,6 +159,8 @@ class Vendor {
       openingHours: asString(json['opening_hours']),
       closedDays: asString(json['closed_days']),
       imageUrl: asString(json['image_url']),
+      youtubeId: asString(json['youtube_id']),
+      googleMapsUrl: asString(json['google_maps_url']),
       isHiddenGem: asBool(json['is_hidden_gem']),
       isFamous: asBool(json['is_famous']),
       isVerified: asBool(json['is_verified']),
@@ -210,6 +220,8 @@ class Vendor {
         openingHours: openingHours,
         closedDays: closedDays,
         imageUrl: imageUrl,
+        youtubeId: youtubeId,
+        googleMapsUrl: googleMapsUrl,
         isHiddenGem: isHiddenGem,
         isFamous: isFamous,
         isVerified: isVerified,

@@ -318,7 +318,9 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
                 SliverToBoxAdapter(child: _quickActions(vendor)),
                 SliverToBoxAdapter(child: _infoCard(vendor)),
                 if (vendor.description != null) SliverToBoxAdapter(child: _about(vendor)),
+                if (vendor.youtubeId != null) SliverToBoxAdapter(child: _video(vendor)),
                 if (vendor.hasLocation) SliverToBoxAdapter(child: _miniMap(vendor)),
+                if (vendor.googleMapsUrl != null) SliverToBoxAdapter(child: _googlePhotos(vendor)),
                 if (media.isNotEmpty)
                   SliverToBoxAdapter(child: CustomerMediaStrip(entries: media, onOpen: (i) => _openMedia(media, i))),
                 SliverToBoxAdapter(child: _reviewsSection(vendor)),
@@ -552,6 +554,66 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> with WidgetsBin
               child: Text(_expandAbout ? context.l10n.vendorDetailShowLess : context.l10n.vendorDetailReadMore),
             ),
         ],
+      ),
+    );
+  }
+
+  /// Opens in the YouTube app (or the browser).
+  Widget _video(Vendor vendor) {
+    final l = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 10),
+            child: Text(l.vendorDetailVideo, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 19)),
+          ),
+          Semantics(
+            button: true,
+            label: l.vendorDetailWatchOnYoutube,
+            child: GestureDetector(
+              onTap: () => Links.open(context, 'https://www.youtube.com/watch?v=${vendor.youtubeId}'),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      AppNetworkImage(
+                        url: 'https://i.ytimg.com/vi/${vendor.youtubeId}/hqdefault.jpg',
+                        placeholderIcon: Icons.play_circle_outline_rounded,
+                      ),
+                      const Center(
+                        child: CircleAvatar(
+                          radius: 30,
+                          backgroundColor: AppColors.brand,
+                          child: Icon(Icons.play_arrow_rounded, color: Colors.white, size: 38),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _googlePhotos(Vendor vendor) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: SizedBox(
+        width: double.infinity,
+        child: OutlinedButton.icon(
+          onPressed: () => Links.open(context, vendor.googleMapsUrl!),
+          icon: const Icon(Icons.photo_library_outlined, size: 20),
+          label: Text(context.l10n.vendorDetailGooglePhotos, textAlign: TextAlign.center),
+        ),
       ),
     );
   }
